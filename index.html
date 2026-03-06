@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <!-- ✅ Ye line mobile pe screen zoom fix karti hai -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+
+  <!-- ✅ Browser tab ka title -->
+  <title>SmartSpin — Exclusive Rewards</title>
+
+  <!-- ✅ Hamari CSS file link kar rahe hain -->
+  <link rel="stylesheet" href="style.css"/>
+
+  <!-- ✅ Google se font load ho raha hai (Plus Jakarta Sans) -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+</head>
+
+<body>
+
+  <!-- ===========================================================
+       SCREEN 0: INVALID LINK PAGE
+       Ye tab dikhega jab link galat ho ya directly khola ho
+       Lock icon + "Link Not Valid" message
+  =========================================================== -->
+  <div id="screen-invalid" class="screen hidden">
+    <div class="invalid-wrap">
+
+      <!-- Lock icon ke 3 ring circles (animated) -->
+      <div class="lock-stage">
+        <div class="lock-ring r1"></div>
+        <div class="lock-ring r2"></div>
+        <div class="lock-ring r3"></div>
+        <span class="lock-emoji">🔒</span>
+      </div>
+
+      <!-- Heading aur message -->
+      <h1 class="invalid-h1">Link Not Valid</h1>
+      <p class="invalid-p">Please scan the official SmartSpin sticker at the store counter to access your reward.</p>
+
+      <!-- Hint box — sticker kahan milega -->
+      <div class="invalid-hint">📍 Find the sticker near the billing counter</div>
+
+    </div>
+  </div>
+  <!-- ===== SCREEN 0 KHATAM ===== -->
+
+
+  <!-- ===========================================================
+       MAIN APP
+       Sab screens iske andar hain
+       Jab tak URL validate nahi hota, ye hidden rehta hai
+  =========================================================== -->
+  <div id="app" class="hidden">
+
+    <!-- Background floating circles (decorative, ignore kar sakte ho) -->
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+    <div class="bubble b4"></div>
+
+    <!-- Floating particles container (JS se fill hota hai) -->
+    <div id="particles"></div>
+
+
+    <!-- ===========================================================
+         SPONSOR BANNER
+         Top pe dikhne wala ad banner
+         ✏️ CHANGE KARNA HO TO: script.js mein showSmartSponsor() function dekho
+    =========================================================== -->
+    <div id="sponsor-banner-container">
+      <span class="banner-label">SPONSORED</span>
+      <img src="https://placehold.co/430x110/4f46e5/ffffff?text=Your+Brand+Ad+Here" alt="Sponsor"/>
+    </div>
+
+
+    <!-- ===========================================================
+         SHOP BADGE (top pe "VERIFIED SECURE • LIVE" wali pill)
+         ✏️ Text change karna ho to: id="shop-id-display" ke andar
+    =========================================================== -->
+    <div id="shop-badge">
+      <span>🛡️</span>
+      <span id="shop-id-display">VERIFIED SECURE</span>
+      <span class="live-dot"></span>
+      <span class="live-label">LIVE</span>
+    </div>
+
+
+    <!-- ===========================================================
+         SCREEN 1: FORM
+         Yahan user apna naam aur WhatsApp number bharta hai
+         "Spin the Wheel" button dabata hai
+    =========================================================== -->
+    <div id="screen-form" class="screen">
+
+      <!-- App logo + title section -->
+      <div class="brand-hero">
+        <div class="brand-icon-shell">
+          <div class="brand-icon-bg"></div>
+          <span class="brand-icon">🎰</span>
+        </div>
+        <!-- ✏️ App ka naam change karna ho to neeche wali line edit karo -->
+        <h1 class="brand-name">SMART<span>SPIN</span></h1>
+        <p class="brand-tag">Fill in your details to spin the wheel</p>
+      </div>
+
+      <!-- Scrolling prizes marquee (ticker tape) -->
+      <!-- ✏️ Prizes change karne ho to <span> ke andar text edit karo -->
+      <div class="marquee-wrap">
+        <div class="marquee">
+          <span>10% OFF</span><span>Mystery Gift</span><span>₹50 OFF</span>
+          <span>Free Upgrade</span><span>5% OFF</span><span>Lucky Draw</span>
+          <!-- Duplicate spans hain taaki seamless loop ho -->
+          <span>10% OFF</span><span>Mystery Gift</span><span>₹50 OFF</span>
+          <span>Free Upgrade</span><span>5% OFF</span><span>Lucky Draw</span>
+        </div>
+      </div>
+
+      <!-- Form card (white box) -->
+      <div class="card">
+
+        <div class="card-section-lbl">Your Information</div>
+
+        <!-- Name field -->
+        <div class="fg">
+          <label for="input-name">Full Name</label>
+          <div class="fi">
+            <!-- Person icon (SVG) -->
+            <svg class="fi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+            </svg>
+            <!-- ✏️ Placeholder text change karna ho to "placeholder" attribute edit karo -->
+            <input type="text" id="input-name" placeholder="e.g. Rahul Sharma" autocomplete="name" maxlength="40"/>
+          </div>
+          <!-- Error message (JS se fill hoti hai) -->
+          <span class="ferr" id="err-name"></span>
+        </div>
+
+        <!-- WhatsApp number field -->
+        <div class="fg">
+          <label for="input-whatsapp">WhatsApp Number</label>
+          <div class="fi">
+            <!-- WhatsApp icon (SVG) -->
+            <svg class="fi-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 0C5.373 0 0 5.373 0 12c0 2.025.507 3.933 1.395 5.605L0 24l6.584-1.369A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.028-1.382l-.36-.214-3.733.977.998-3.646-.235-.374A9.818 9.818 0 012.182 12C2.182 6.575 6.575 2.182 12 2.182S21.818 6.575 21.818 12 17.425 21.818 12 21.818z"/>
+            </svg>
+            <input type="tel" id="input-whatsapp" placeholder="10-digit mobile number" autocomplete="tel" maxlength="15"/>
+          </div>
+          <span class="ferr" id="err-wa"></span>
+        </div>
+
+        <!-- Data protection + Terms link (ek line mein) -->
+        <div class="data-row">
+          <!-- Shield icon -->
+          <svg width="14" height="14" viewBox="0 0 24 24">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.25C16.6 22.15 20 17.25 20 12V6l-8-4z" fill="#4f46e5"/>
+            <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Your data is protected.</span>
+          <!-- "View Terms" link — T&C modal kholta hai -->
+          <a href="#" id="tc-reopen-link">View Terms</a>
+        </div>
+
+        <!-- Main CTA button -->
+        <!-- ✏️ Button text change karna ho to <span> ke andar edit karo -->
+        <button id="btn-spin-now" class="btn-main">
+          <span>🎯 Spin the Wheel</span>
+          <span class="btn-shine"></span>
+        </button>
+
+        <!-- Small note below button -->
+        <p class="fine-txt">One spin per visit · No purchase required</p>
+
+      </div>
+    </div>
+    <!-- ===== SCREEN 1 KHATAM ===== -->
+
+
+    <!-- ===========================================================
+         SCREEN 2: WHEEL
+         Spin karne ka screen
+         Canvas pe wheel draw hoti hai (JS karta hai)
+    =========================================================== -->
+    <div id="screen-wheel" class="screen hidden">
+
+      <h2 class="s-title">Your Wheel is Ready!</h2>
+
+      <!-- Greeting (JS se update hota hai, e.g. "Hey Rahul, tap to spin!") -->
+      <p class="s-sub" id="wheel-greeting">Tap to spin your luck!</p>
+
+      <!-- Neeche pointing arrow (pointer) -->
+      <div class="ptr-wrap">
+        <span class="wheel-ptr">▼</span>
+      </div>
+
+      <!-- Wheel canvas container -->
+      <div class="wheel-stage">
+        <div class="w-halo"></div>
+        <!-- ✏️ Wheel size change karna ho to width/height change karo (JS mein bhi update karna hoga) -->
+        <canvas id="wheel-canvas" width="290" height="290"></canvas>
+      </div>
+
+      <!-- Spin button -->
+      <button id="btn-tap-spin" class="btn-spin">
+        <span>🌀 TAP TO SPIN</span>
+      </button>
+
+      <p class="fine-txt mt10">Wheel stops automatically · Good luck!</p>
+
+    </div>
+    <!-- ===== SCREEN 2 KHATAM ===== -->
+
+
+    <!-- ===========================================================
+         SCREEN 3: RESULT
+         Spin karne ke baad prize dikhta hai
+         "Claim at Counter" button hota hai
+    =========================================================== -->
+    <div id="screen-result" class="screen hidden">
+
+      <div class="res-emoji">🎊</div>
+      <h2 class="res-title">Congratulations!</h2>
+
+      <!-- Prize display card (gold border wala box) -->
+      <div class="prize-card">
+        <div class="prize-tag">YOU WON</div>
+        <!-- Prize text JS se bharta hai -->
+        <div class="prize-val" id="result-prize-text">--</div>
+        <div class="prize-shine"></div>
+      </div>
+
+      <!-- User ka naam (JS se update hota hai) -->
+      <p class="res-name" id="result-name-line">Congratulations!</p>
+      <p class="res-guide">Show this to the shopkeeper, then tap Claim.</p>
+
+      <!-- Claim button (pehle disabled hota hai, rating dene ke baad enable hota hai) -->
+      <button id="btn-claim" class="btn-claim">
+        <span>🏷️ Claim at Counter</span>
+      </button>
+
+      <p class="caution-txt">⚠️ Valid today only · Do not close this screen</p>
+
+    </div>
+    <!-- ===== SCREEN 3 KHATAM ===== -->
+
+
+    <!-- ===========================================================
+         SCREEN 4: TIMER
+         Shopkeeper ko dikhane wala live countdown timer
+         5 minute ka timer hota hai
+    =========================================================== -->
+    <div id="screen-timer" class="screen hidden">
+
+      <!-- Top label "LIVE VERIFICATION" -->
+      <div class="timer-eyebrow">
+        <span class="pulse-dot"></span>LIVE VERIFICATION
+      </div>
+
+      <!-- Main timer card -->
+      <div class="timer-card" id="timer-frame">
+
+        <!-- Top-right colored dots (decorative) -->
+        <div class="timer-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        <p class="timer-msg">Show this live screen to the<br/>shopkeeper right now</p>
+
+        <!-- Prize reminder (JS se update hota hai, e.g. "🎁 10% OFF") -->
+        <div class="timer-prize" id="timer-prize-reminder">🎁 --</div>
+
+        <!-- Countdown clock (JS se update hota hai) -->
+        <div class="clock-shell">
+          <div class="clock-face" id="timer-display">05:00</div>
+        </div>
+
+        <!-- "LIVE · NOT A SCREENSHOT" pill -->
+        <div class="live-pill" id="timer-status">
+          <span class="pulse-dot green"></span>LIVE · NOT A SCREENSHOT
+        </div>
+
+      </div>
+
+      <!-- Staff note below card -->
+      <p class="staff-note">Staff: Confirm the timer is counting down live before redeeming.</p>
+
+      <!-- Expired message (tab dikhta hai jab timer 0 ho jaye) -->
+      <div id="timer-expired" class="hidden">
+        <p style="font-size:52px; text-align:center; margin-top:20px">⏰</p>
+        <p class="expired-msg">This offer has expired.<br/>Please revisit the counter.</p>
+      </div>
+
+    </div>
+    <!-- ===== SCREEN 4 KHATAM ===== -->
+
+
+    <!-- ===========================================================
+         T&C BOTTOM SHEET (popup)
+         "View Terms" dabane pe slide up hota hai
+         ✏️ Terms change karne ho to <li> items edit karo
+    =========================================================== -->
+    <div id="tc-modal-overlay" class="tc-overlay hidden">
+      <div class="tc-sheet">
+        <div class="tc-grip"></div>
+        <button id="tc-modal-close" class="tc-close">✕ Close</button>
+        <h3 class="tc-ttl">Terms &amp; Conditions</h3>
+        <ul class="tc-list">
+          <li>Your <strong>name &amp; WhatsApp number</strong> will be stored securely for customer service.</li>
+          <li>Store may send <strong>offers via WhatsApp</strong>. Reply "STOP" to opt out.</li>
+          <li>Data will <strong>never be sold</strong> or shared with third parties.</li>
+          <li><strong>One spin per visit.</strong> Prize valid today only.</li>
+          <li>Subject to store's <strong>discretion &amp; availability</strong>.</li>
+        </ul>
+      </div>
+    </div>
+    <!-- ===== T&C KHATAM ===== -->
+
+
+  </div>
+  <!-- ===== MAIN APP KHATAM ===== -->
+
+
+  <!-- JavaScript file load ho rahi hai (sabse last mein hona chahiye) -->
+  <script src="script.js"></script>
+
+</body>
+</html>

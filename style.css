@@ -1,0 +1,1183 @@
+/* ============================================================
+   SmartSpin — style.css  (BEGINNER FRIENDLY VERSION)
+
+   KAISE PADHE YE FILE:
+   - Yahan likhe comments explanation hain (run nahi hote)
+   - Pencil emoji wali lines = aap wahan change kar sakte ho
+   - Har section clearly labeled hai
+   ============================================================ */
+
+
+/* ============================================================
+   SECTION 1: COLOR VARIABLES
+   Saare colors ek jagah — sirf yahan badlo
+   var(--p) likhne se indigo color aata hai
+   ============================================================ */
+:root {
+  --bg:    #f0f2f8;
+  --bg2:   #e8eaf2;
+  --white: #ffffff;
+
+  --p:        #4f46e5;
+  --p2:       #6366f1;
+  --p-lt:     #eef2ff;
+  --p-glow:   rgba(79,70,229,0.18);
+
+  --ok:       #10b981;
+  --ok-dk:    #059669;
+  --ok-glow:  rgba(16,185,129,0.25);
+
+  --gold:     #f59e0b;
+  --gold-lt:  #fffbeb;
+  --gold-glow:rgba(245,158,11,0.25);
+
+  --red:      #ef4444;
+  --red-lt:   #fef2f2;
+
+  --t1: #111827;
+  --t2: #6b7280;
+  --t3: #9ca3af;
+  --t4: #d1d5db;
+
+  --bd:  rgba(0,0,0,0.07);
+  --bd2: rgba(0,0,0,0.04);
+
+  /* Pencil: Shadow change karna ho to yahan edit karo */
+  --sh-card:  0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+  --sh-btn:   0 4px 0 #3730a3, 0 6px 24px rgba(79,70,229,0.35);
+  --sh-claim: 0 4px 0 #065f46, 0 6px 24px rgba(16,185,129,0.35);
+  --sh-prize: 0 2px 12px rgba(245,158,11,0.2), 0 8px 32px rgba(0,0,0,0.08);
+
+  /* Pencil: Font change karna ho to yahan Google Font ka naam likho */
+  --font: 'Plus Jakarta Sans', sans-serif;
+
+  --ease:   cubic-bezier(0.4,0,0.2,1);
+  --spring: cubic-bezier(0.34,1.56,0.64,1);
+}
+
+
+/* ============================================================
+   SECTION 2: RESET
+   Har element ka default margin/padding hatata hai
+   Isko mat chhedo
+   ============================================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
+body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Kisi bhi element ko .hidden class lagane se chhupaaya ja sakta hai */
+.hidden {
+  display: none !important;
+}
+
+
+/* ============================================================
+   SECTION 3: BACKGROUND BUBBLES
+   Page ke peeche dikhne wale decorative circles
+   Pencil: Size change = width/height badlo
+   Pencil: Color change = background mein rgba values badlo
+   ============================================================ */
+.bubble {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  animation: bFloat ease-in-out infinite alternate;
+}
+.b1 { width:340px; height:340px; top:-80px;   left:-100px; background:radial-gradient(circle,rgba(79,70,229,.08),transparent 70%);  animation-duration:10s; }
+.b2 { width:260px; height:260px; top:38%;     right:-70px; background:radial-gradient(circle,rgba(16,185,129,.07),transparent 70%); animation-duration:13s; animation-delay:-5s; }
+.b3 { width:200px; height:200px; bottom:15%;  left:-50px;  background:radial-gradient(circle,rgba(245,158,11,.07),transparent 70%); animation-duration:9s;  animation-delay:-3s; }
+.b4 { width:180px; height:180px; bottom:30%;  right:10px;  background:radial-gradient(circle,rgba(79,70,229,.05),transparent 70%);  animation-duration:11s; animation-delay:-7s; }
+
+@keyframes bFloat {
+  from { transform: translateY(0) scale(1); }
+  to   { transform: translateY(-28px) scale(1.06); }
+}
+
+
+/* ============================================================
+   SECTION 4: PARTICLES
+   Floating tiny dots — JS se bante hain
+   ============================================================ */
+#particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: pUp linear infinite;
+  opacity: 0;
+}
+@keyframes pUp {
+  0%   { transform: translateY(0);      opacity: 0; }
+  8%   { opacity: .14; }
+  90%  { opacity: .06; }
+  100% { transform: translateY(-108vh); opacity: 0; }
+}
+
+
+/* ============================================================
+   SECTION 5: APP SHELL
+   Sab screens ka baap container
+   Pencil: Max width change = max-width value badlo (430px = iPhone size)
+   ============================================================ */
+#app {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  max-width: 430px;
+  margin: 0 auto;
+  padding-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(180deg,rgba(79,70,229,.04) 0%,transparent 30%), var(--bg);
+}
+
+/* Har screen ka base style + entry animation */
+.screen {
+  width: 100%;
+  padding: 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: scIn .4s var(--ease) both;
+}
+@keyframes scIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ============================================================
+   SECTION 6: SCREEN 0 — INVALID LINK
+   Jab URL galat ho tab dikhta hai
+   Lock icon + "Link Not Valid" message
+   ============================================================ */
+#screen-invalid {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 24px;
+}
+.invalid-wrap {
+  text-align: center;
+  max-width: 300px;
+}
+
+/* Lock icon + 3 animated rings ka container */
+.lock-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 130px;
+  height: 130px;
+  margin-bottom: 22px;
+}
+.lock-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid;
+  animation: lrPulse 2.2s ease-out infinite;
+}
+.lock-ring.r1 { width:56px;  height:56px;  border-color:rgba(239,68,68,.7);  animation-delay:0s; }
+.lock-ring.r2 { width:84px;  height:84px;  border-color:rgba(239,68,68,.4);  animation-delay:.55s; }
+.lock-ring.r3 { width:118px; height:118px; border-color:rgba(239,68,68,.18); animation-delay:1.1s; }
+@keyframes lrPulse {
+  0%   { transform: scale(.65); opacity: 1; }
+  100% { transform: scale(1.2); opacity: 0; }
+}
+
+.lock-emoji {
+  font-size: 52px;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 4px 16px rgba(239,68,68,.35));
+  animation: lockWig .5s ease .4s both;
+}
+@keyframes lockWig {
+  0%,100% { transform: rotate(0); }
+  25%     { transform: rotate(-8deg); }
+  75%     { transform: rotate(8deg); }
+}
+
+/* Pencil: "Link Not Valid" ka size/color */
+.invalid-h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--red);
+  margin-bottom: 12px;
+  letter-spacing: -.3px;
+}
+.invalid-p {
+  font-size: 15px;
+  color: var(--t2);
+  line-height: 1.65;
+  margin-bottom: 20px;
+}
+
+/* Dashed box "Find the sticker near billing counter" */
+.invalid-hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--white);
+  border: 1.5px dashed var(--t4);
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--p);
+  box-shadow: var(--sh-card);
+}
+
+
+/* ============================================================
+   SECTION 7: SPONSOR BANNER
+   Top pe dikhne wala ad banner
+   Pencil: Border radius = border-radius value badlo
+   Pencil: Margin = margin value badlo
+   ============================================================ */
+#sponsor-banner-container {
+  width: calc(100% - 24px);
+  margin: 12px 0 4px;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,.1);
+  border: 1px solid var(--bd);
+  background: #000;
+}
+#sponsor-banner-container img,
+#sponsor-banner-container a img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+#sponsor-banner-container a {
+  display: block;
+  line-height: 0;
+}
+
+/* "SPONSORED" label top-right corner pe */
+.banner-label {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 2;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,.85);
+  background: rgba(0,0,0,.5);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255,255,255,.15);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-family: var(--font);
+}
+
+
+/* ============================================================
+   SECTION 8: SHOP BADGE
+   "VERIFIED SECURE + LIVE" pill — top mein dikhti hai
+   ============================================================ */
+#shop-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 0;
+  background: var(--white);
+  border: 1.5px solid var(--bd);
+  border-radius: 100px;
+  padding: 7px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--t2);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: var(--sh-card);
+}
+
+/* Green blinking dot */
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  animation: lp 1.4s ease infinite;
+}
+.live-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ok);
+  letter-spacing: 2px;
+}
+@keyframes lp {
+  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.6); }
+  50%     { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+}
+
+
+/* ============================================================
+   SECTION 9: BRAND HERO
+   Logo icon + "SMARTSPIN" heading section
+   Pencil: App name change = HTML mein .brand-name ke andar
+   Pencil: Icon change = HTML mein .brand-icon ke andar emoji
+   ============================================================ */
+.brand-hero {
+  text-align: center;
+  margin: 18px 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Icon ka container (rounded square) */
+.brand-icon-shell {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-icon-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: linear-gradient(135deg,var(--p-lt),#ddd6fe);
+  box-shadow: 0 4px 16px var(--p-glow);
+}
+.brand-icon {
+  font-size: 42px;
+  position: relative;
+  z-index: 1;
+  animation: iconFloat 3.5s ease-in-out infinite alternate;
+}
+@keyframes iconFloat {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-6px); }
+}
+
+/* Pencil: "SMARTSPIN" ka font size */
+.brand-name {
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: var(--t1);
+  line-height: 1;
+}
+/* "SPIN" part indigo color mein */
+.brand-name span {
+  color: var(--p);
+}
+.brand-tag {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--t2);
+}
+
+
+/* ============================================================
+   SECTION 10: MARQUEE
+   Scrolling prizes ticker tape
+   Pencil: Speed = animation-duration badlo (12s = slow, 6s = fast)
+   Pencil: Prizes = HTML mein span ke andar text edit karo
+   ============================================================ */
+.marquee-wrap {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  margin-bottom: 16px;
+}
+.marquee {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+  animation: mq 12s linear infinite;
+}
+@keyframes mq {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Har ek prize badge/pill */
+.marquee span {
+  flex-shrink: 0;
+  background: var(--white);
+  border: 1.5px solid var(--p-lt);
+  color: var(--p);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 16px;
+  border-radius: 100px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px var(--p-glow);
+}
+
+
+/* ============================================================
+   SECTION 11: FORM CARD
+   White box jisme form fields hain
+   Pencil: Padding = padding value badlo
+   Pencil: Corner roundness = border-radius value badlo
+   ============================================================ */
+.card {
+  background: var(--white);
+  border: 1px solid var(--bd);
+  border-radius: 22px;
+  padding: 24px 20px;
+  width: 100%;
+  box-shadow: var(--sh-card);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shimmer line card ke top pe */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: linear-gradient(90deg,transparent,rgba(79,70,229,.25),transparent);
+  border-radius: 2px;
+}
+
+/* "YOUR INFORMATION" label */
+.card-section-lbl {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2.5px;
+  color: var(--t3);
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--bd);
+}
+
+/* Form group = label + input + error ek saath */
+.fg { margin-bottom: 16px; }
+
+/* Field label (jaise "FULL NAME") */
+.fg label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--t2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 7px;
+}
+
+/* Input ka container (icon aur input ek saath) */
+.fi {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Icon jo input ke andar left side mein hota hai */
+.fi-icon {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: var(--t3);
+  flex-shrink: 0;
+}
+
+/* Input box */
+.fg input {
+  width: 100%;
+  background: #f8faff;
+  border: 1.5px solid var(--bd);
+  border-radius: 13px;
+  color: var(--t1);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 500;
+  padding: 13px 16px 13px 43px;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.04);
+}
+.fg input::placeholder {
+  color: var(--t3);
+  font-weight: 400;
+}
+
+/* Input pe click karne ke baad (focus state) */
+.fg input:focus {
+  border-color: var(--p);
+  background: #fff;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.04), 0 0 0 3px rgba(79,70,229,.12);
+}
+
+/* Error message below input */
+.ferr {
+  display: block;
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 600;
+  margin-top: 5px;
+  min-height: 16px;
+}
+
+
+/* ============================================================
+   SECTION 12: DATA ROW
+   "Your data is protected. View Terms" — ek line
+   Pencil: Background = background value badlo
+   ============================================================ */
+.data-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--p-lt);
+  border: 1px solid rgba(79,70,229,.15);
+  border-radius: 11px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--p);
+  margin-bottom: 18px;
+  flex-wrap: nowrap;
+}
+.data-row a {
+  color: var(--p);
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-left: 2px;
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   SECTION 13: MAIN BUTTON — "Spin the Wheel"
+   Pencil: Color change = background gradient badlo
+   Pencil: Size change = padding aur font-size badlo
+   ============================================================ */
+.btn-main {
+  position: relative;
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--p), #3730a3);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .3px;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: var(--sh-btn);
+  transition: transform .15s, box-shadow .15s;
+}
+/* Button dabane ka effect */
+.btn-main:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #3730a3, 0 4px 12px rgba(79,70,229,.3);
+}
+
+/* Button pe shiny sweep animation */
+.btn-shine {
+  position: absolute;
+  top: 0;
+  left: -80%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,.2), transparent);
+  transform: skewX(-15deg);
+  animation: shine 3s ease-in-out infinite;
+}
+@keyframes shine {
+  0%,100% { left: -80%; }
+  50%     { left: 120%; }
+}
+
+/* Small text below button */
+.fine-txt {
+  font-size: 12px;
+  color: var(--t3);
+  text-align: center;
+  margin-top: 12px;
+  font-weight: 500;
+}
+.mt10 { margin-top: 10px; }
+
+
+/* ============================================================
+   SECTION 14: WHEEL SCREEN
+   Spin karne wala screen
+   ============================================================ */
+.s-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--t1);
+  text-align: center;
+  margin: 20px 0 4px;
+  letter-spacing: -.3px;
+}
+.s-sub {
+  font-size: 14px;
+  color: var(--t2);
+  text-align: center;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+/* Neeche pointing arrow (pointer) */
+.ptr-wrap { text-align: center; z-index: 5; }
+.wheel-ptr {
+  font-size: 24px;
+  color: var(--p);
+  display: inline-block;
+  margin-bottom: -5px;
+  filter: drop-shadow(0 3px 6px rgba(79,70,229,.3));
+  animation: pBob 1s ease-in-out infinite alternate;
+}
+@keyframes pBob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(8px); }
+}
+
+/* Wheel canvas wrapper */
+.wheel-stage {
+  position: relative;
+  width: 306px;
+  height: 306px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Rotating glow halo wheel ke peeche */
+.w-halo {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: conic-gradient(rgba(79,70,229,.14),rgba(16,185,129,.1),rgba(245,158,11,.1),rgba(239,68,68,.1),rgba(79,70,229,.14));
+  animation: hSpin 6s linear infinite;
+  filter: blur(10px);
+  z-index: 0;
+}
+@keyframes hSpin { to { transform: rotate(360deg); } }
+
+/* Actual wheel canvas */
+#wheel-canvas {
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 5px rgba(255,255,255,.8), 0 8px 40px rgba(0,0,0,.15), 0 2px 8px rgba(0,0,0,.08);
+  transition: filter .3s;
+}
+#wheel-canvas.spinning {
+  filter: drop-shadow(0 0 16px rgba(79,70,229,.4));
+}
+
+/* "TAP TO SPIN" button */
+.btn-spin {
+  margin-top: 22px;
+  padding: 14px 50px;
+  background: linear-gradient(135deg, var(--p), #3730a3);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  box-shadow: var(--sh-btn);
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+}
+.btn-spin:disabled { opacity: .4; cursor: not-allowed; }
+.btn-spin:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #3730a3;
+}
+
+
+/* ============================================================
+   SECTION 15: RESULT SCREEN
+   Prize jeetnye ke baad wala screen
+   ============================================================ */
+.res-emoji {
+  font-size: 68px;
+  margin-top: 28px;
+  animation: popIn .6s var(--spring) both;
+}
+@keyframes popIn {
+  from { transform: scale(0) rotate(-10deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0);      opacity: 1; }
+}
+
+.res-title {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -.5px;
+  color: var(--t1);
+  text-align: center;
+  margin: 8px 0 18px;
+}
+
+/* Gold border wala prize card */
+.prize-card {
+  background: var(--white);
+  border: 2px solid rgba(245,158,11,.3);
+  border-radius: 20px;
+  padding: 24px 28px;
+  text-align: center;
+  width: 100%;
+  box-shadow: var(--sh-prize);
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.prize-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.prize-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%);
+  background-size: 200% 200%;
+  animation: pShine 3.5s ease-in-out infinite;
+}
+@keyframes pShine {
+  0%,100% { background-position: 0 0; }
+  50%     { background-position: 100% 100%; }
+}
+.prize-tag {
+  font-size: 11px;
+  color: var(--t3);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+/* Pencil: Prize text ka size change karo */
+.prize-val {
+  font-size: 44px;
+  font-weight: 900;
+  color: var(--p);
+  letter-spacing: -.5px;
+  line-height: 1.1;
+}
+
+.res-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--t1);
+  text-align: center;
+  margin-bottom: 6px;
+}
+.res-guide {
+  font-size: 13px;
+  color: var(--t2);
+  text-align: center;
+  margin-bottom: 22px;
+  font-weight: 500;
+}
+
+/* Green "Claim at Counter" button */
+.btn-claim {
+  width: 100%;
+  padding: 16px;
+  background: linear-gradient(135deg, var(--ok), var(--ok-dk));
+  color: #fff;
+  font-family: var(--font);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 15px;
+  cursor: pointer;
+  box-shadow: var(--sh-claim);
+  transition: transform .15s, box-shadow .15s, opacity .15s;
+  animation: clPulse 2.2s ease-in-out infinite;
+}
+.btn-claim:disabled { opacity: .4; animation: none; cursor: not-allowed; }
+.btn-claim:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #065f46;
+}
+@keyframes clPulse {
+  0%,100% { box-shadow: 0 4px 0 #065f46, 0 0 16px var(--ok-glow); }
+  50%     { box-shadow: 0 4px 0 #065f46, 0 0 36px rgba(16,185,129,.5); }
+}
+.caution-txt {
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 700;
+  text-align: center;
+  margin-top: 12px;
+}
+
+
+/* ============================================================
+   SECTION 16: TIMER SCREEN
+   Shopkeeper ko dikhane wala live countdown screen
+   Pencil: Timer duration = script.js mein TIMER_SECONDS = 300
+   ============================================================ */
+#screen-timer {
+  padding: 12px 16px 48px;
+  gap: 14px;
+}
+
+/* "LIVE VERIFICATION" top label */
+.timer-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--ok);
+  margin-top: 12px;
+}
+
+/* Main timer card */
+.timer-card {
+  width: 100%;
+  border-radius: 22px;
+  padding: 22px 14px 20px;
+  background: var(--white);
+  border: 2.5px solid var(--ok);
+  box-shadow: 0 0 0 4px rgba(16,185,129,.08), var(--sh-card);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  animation: tBlink 1s step-start infinite;
+}
+@keyframes tBlink {
+  0%,  49% { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(16,185,129,.08),var(--sh-card); }
+  50%, 100% { border-color: var(--red); box-shadow: 0 0 0 4px rgba(239,68,68,.08),var(--sh-card); }
+}
+
+/* 3 colored dots top-right corner pe */
+.timer-dots {
+  display: flex;
+  gap: 5px;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.timer-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ok);
+  animation: tDot 1s ease-in-out infinite alternate;
+}
+.timer-dots span:nth-child(2) { background: #fbbf24; animation-delay: .2s; }
+.timer-dots span:nth-child(3) { background: var(--red); animation-delay: .4s; }
+@keyframes tDot {
+  from { opacity: .4; }
+  to   { opacity: 1; }
+}
+
+.timer-msg {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--t1);
+  line-height: 1.65;
+}
+.timer-prize {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--p);
+  letter-spacing: .3px;
+}
+
+/* Clock container — overflow nahi hone deta */
+.clock-shell {
+  width: 100%;
+  padding: 0 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Big countdown numbers "05:00" */
+.clock-face {
+  font-size: clamp(56px, 17vw, 84px);
+  font-weight: 900;
+  letter-spacing: 4px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  white-space: nowrap;
+  animation: cBlink 1s step-start infinite;
+}
+@keyframes cBlink {
+  0%,  49% { color: var(--ok); text-shadow: 0 0 20px rgba(16,185,129,.35); }
+  50%, 100% { color: var(--red); text-shadow: 0 0 20px rgba(239,68,68,.35); }
+}
+
+/* "LIVE NOT A SCREENSHOT" pill */
+.live-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ok);
+  background: rgba(16,185,129,.07);
+  border: 1px solid rgba(16,185,129,.2);
+  border-radius: 100px;
+  padding: 6px 16px;
+}
+
+/* Animated blinking dot */
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: lp .9s ease infinite;
+  flex-shrink: 0;
+}
+.pulse-dot.green { background: var(--ok); }
+
+.staff-note {
+  font-size: 12px;
+  color: var(--t3);
+  text-align: center;
+  padding: 0 8px;
+  line-height: 1.6;
+  font-weight: 500;
+}
+.expired-msg {
+  font-size: 16px;
+  color: var(--red);
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  margin-top: 8px;
+}
+
+
+/* ============================================================
+   SECTION 17: SOCIAL BUTTONS
+   Timer screen pe community join buttons
+   Ye JS se inject hote hain (script.js se)
+   ============================================================ */
+#dynamic-social-container {
+  width: 100%;
+  padding: 0 16px;
+  margin-top: 24px;
+}
+.soc-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--t3);
+  text-align: center;
+  margin-bottom: 12px;
+}
+.soc-btn {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 13px 16px !important;
+  text-decoration: none !important;
+  border-radius: 15px !important;
+  font-family: var(--font) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  letter-spacing: .2px !important;
+  transition: transform .15s, box-shadow .15s !important;
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.15) !important;
+}
+.soc-btn:active { transform: translateY(2px) !important; }
+.soc-icon-box {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.soc-icon-box svg { width: 20px; height: 20px; }
+.soc-btn-lbl { flex: 1; font-weight: 700; }
+.soc-btn-arr { font-size: 14px; opacity: .7; margin-right: 4px; }
+
+
+/* ============================================================
+   SECTION 18: T&C BOTTOM SHEET
+   "View Terms" dabane pe neeche se slide hoti hai
+   Pencil: Terms change karna ho = HTML mein li items edit karo
+   ============================================================ */
+.tc-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.5);
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.tc-sheet {
+  background: var(--white);
+  border-radius: 26px 26px 0 0;
+  padding: 14px 20px 44px;
+  width: 100%;
+  max-width: 430px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 -12px 50px rgba(0,0,0,.12);
+  animation: shUp .3s var(--ease);
+}
+@keyframes shUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+.tc-grip {
+  width: 38px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--t4);
+  margin: 0 auto 14px;
+}
+.tc-close {
+  display: block;
+  margin: 0 auto 14px;
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: 100px;
+  color: var(--t2);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 7px 20px;
+  cursor: pointer;
+  letter-spacing: .5px;
+}
+.tc-ttl {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--t1);
+  text-align: center;
+  margin-bottom: 16px;
+  letter-spacing: -.3px;
+}
+.tc-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tc-list li {
+  background: var(--bg);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 11px 14px 11px 28px;
+  font-size: 13.5px;
+  color: var(--t2);
+  line-height: 1.55;
+  position: relative;
+}
+/* Purple bullet dot */
+.tc-list li::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  top: 18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--p);
+}
+.tc-list strong {
+  color: var(--t1);
+  font-weight: 700;
+}
+
+
+/* ============================================================
+   SECTION 19: STAR RATING
+   Result screen pe 5 star rating UI
+   ============================================================ */
+#star-rating-container p {
+  font-size: 13px !important;
+  color: var(--t2) !important;
+  font-weight: 600 !important;
+}
+
+
+/* ============================================================
+   SECTION 20: RESPONSIVE
+   Bade phones pe thoda larger font
+   ============================================================ */
+@media (min-width: 390px) {
+  .brand-name { font-size: 58px; }
+}
+
+/* Accessibility: User ne animations off ki hain to sab ruk jaayega */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
