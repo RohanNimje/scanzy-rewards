@@ -18,13 +18,29 @@ const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzyce-XYld2Neu
 
 // ✏️ Wheel ke segments (prize options)
 // label = prize text, color = segment color, weight = kitni baar aane ki chance (zyada = zyada chance)
+// const WHEEL_SEGMENTS = [
+//   { label: "10% OFF",      color: "#4f46e5", weight: 3 },
+//   { label: "Mystery Gift", color: "#7c3aed", weight: 2 },
+//   { label: "₹50 OFF",      color: "#0891b2", weight: 2 },
+//   { label: "Try Again",    color: "#94a3b8", weight: 4 }, // zyada weight = zyada baar aayega
+//   { label: "Free Upgrade", color: "#d97706", weight: 1 },
+//   { label: "5% OFF",       color: "#db2777", weight: 3 },
+// ];
 const WHEEL_SEGMENTS = [
-  { label: "10% OFF",      color: "#4f46e5", weight: 3 },
-  { label: "Mystery Gift", color: "#7c3aed", weight: 2 },
-  { label: "₹50 OFF",      color: "#0891b2", weight: 2 },
-  { label: "Try Again",    color: "#94a3b8", weight: 4 }, // zyada weight = zyada baar aayega
-  { label: "Free Upgrade", color: "#d97706", weight: 1 },
-  { label: "5% OFF",       color: "#db2777", weight: 3 },
+  // 1. THE RETURN HOOK (2% Chance - Customer ko wapas bulane ka trap)
+  { label: "₹500 NEXT VISIT VOUCHER", color: "#f59e0b", weight: 2 },
+
+  // 2. THE STOCK CLEARANCE (8% Chance - VIP feel ke sath)
+  { label: "VIP: BUY 1 GET 1 FREE",   color: "#ef4444", weight: 8 },
+
+  // 3. THE PHYSICAL JOY (15% Chance - Dead stock clear karne ka best tarika)
+  { label: "FREE MYSTERY GIFT 🎁",  color: "#7c3aed", weight: 15 },
+
+  // 4. THE HARD CASH (25% Chance - Direct paisa dikhao, percentage nahi)
+  { label: "FLAT ₹100 CASHBACK*",     color: "#0891b2", weight: 25 },
+
+  // 5. THE UPSELL WIN (50% Chance - The 999 Magic Rule!)
+  { label: "FLAT ₹200 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
 ];
 
 // ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
