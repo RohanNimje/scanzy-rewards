@@ -643,6 +643,15 @@ body {
    SECTION 14: WHEEL SCREEN
    Spin karne wala screen
    ============================================================ */
+
+/* ============================================================
+   FIX: Remove Blue Tap Highlight Box on Wheel & Buttons
+   ============================================================ */
+#wheel-canvas, .btn-spin, .btn-claim {
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  user-select: none;
+}
 .s-title {
   font-size: 26px;
   font-weight: 800;
