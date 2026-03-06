@@ -238,20 +238,41 @@ function playClickSound() {
   const shopId      = urlParams.get("id");    // URL se id nikalo
   const securityPin = urlParams.get("pin");   // URL se pin nikalo
 
-  // Agar id nahi hai, invalid screen dikho
-  if (!shopId || shopId.trim() === "") {
-    screenInvalid.classList.remove("hidden");
-    return; // Yahan se bahar nahi jaana
-  }
+  // // Agar id nahi hai, invalid screen dikho
+  // if (!shopId || shopId.trim() === "") {
+  //   screenInvalid.classList.remove("hidden");
+  //   return; // Yahan se bahar nahi jaana
+  // }
 
-  // Pin calculate karo aur match karo
-  const expectedPin = (Number(shopId) * 847) + 3921;
+  // // Pin calculate karo aur match karo
+  // const expectedPin = (Number(shopId) * 847) + 3921;
 
-  if (!securityPin || Number(securityPin) !== expectedPin) {
-    console.warn("Security check failed — wrong pin.");
-    document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
-    return;
-  }
+  // if (!securityPin || Number(securityPin) !== expectedPin) {
+  //   console.warn("Security check failed — wrong pin.");
+  //   document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
+  //   return;
+  // }
+
+  // 1. Agar id ya pin nahi hai (Base URL pe)
+    if (!shopId || !securityPin || shopId.trim() === "") {
+        const loader = document.getElementById('premium-loader');
+        if (loader) loader.style.display = 'none'; // Sabse pehle loader hatayenge!
+        
+        document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
+        return; 
+    }
+
+    // Pin calculate karo aur match karo (Hacker Check)
+    const expectedPin = (Number(shopId) * 847) + 3921;
+
+    if (Number(securityPin) !== expectedPin) {
+        const loader = document.getElementById('premium-loader');
+        if (loader) loader.style.display = 'none'; // Yahan bhi pehle loader hatayenge!
+        
+        console.warn("Security check failed - wrong pin.");
+        document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
+        return;
+    }
 
   // ID valid hai, save kar lo
   currentQrId = shopId;
