@@ -44,13 +44,13 @@ const WHEEL_SEGMENTS = [
 ];
 
 // ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
-const SPIN_DURATION_MS = 4500;
+const SPIN_DURATION_MS = 7500;
 
 // ✏️ Timer kitne seconds ka ho (300 = 5 minutes)
 const TIMER_SECONDS = 300;
 
 // ✏️ Wheel minimum kitne chakkar lage (5 = at least 5 full rotations)
-const MIN_FULL_SPINS = 5;
+const MIN_FULL_SPINS = 7;
 
 
 // ================================================================
@@ -530,7 +530,22 @@ function drawWheelAtAngle(rotation) {
 //  SECTION 10: SPIN LOGIC (Wheel spin karna)
 // ================================================================
 
+// let isCurrentlySpinning = false;
+// let lastTickedSegment   = -1;
+
+// // "TAP TO SPIN" button ya canvas click pe spin shuru
+// btnTapSpin.addEventListener("click", startSpinning);
+// wheelCanvas.addEventListener("click", startSpinning);
+
+// function startSpinning() {
+//   if (isCurrentlySpinning) return; // Already spin ho raha hai to kuch mat karo
+
+//   isCurrentlySpinning = true;
+//   btnTapSpin.disabled = true;
+//   wheelCanvas.classList.add("spinning");
+
 let isCurrentlySpinning = false;
+let hasSpun = false; // NAYA LOCK: Ek baar spin hua toh dobara nahi hoga
 let lastTickedSegment   = -1;
 
 // "TAP TO SPIN" button ya canvas click pe spin shuru
@@ -538,9 +553,11 @@ btnTapSpin.addEventListener("click", startSpinning);
 wheelCanvas.addEventListener("click", startSpinning);
 
 function startSpinning() {
-  if (isCurrentlySpinning) return; // Already spin ho raha hai to kuch mat karo
+  // NAYA LOGIC: Agar ghum raha hai, YA pehle ghum chuka hai, toh click ignore karo!
+  if (isCurrentlySpinning || hasSpun) return; 
 
   isCurrentlySpinning = true;
+  hasSpun = true; // Permanent lock lag gaya
   btnTapSpin.disabled = true;
   wheelCanvas.classList.add("spinning");
 
