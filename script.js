@@ -260,7 +260,12 @@ function playClickSound() {
   fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
     .then(function(response) { return response.json(); })
     .then(function(data) {
-
+      
+  // 👇 NAYA CODE: YAHAN LOADER KO GAYAB KARNA HAI 👇
+      const loader = document.getElementById('premium-loader');
+      if (loader) loader.style.display = 'none';
+      // 👆 ========================================== 👆
+      
       if (data.status === "used") {
         // Already claimed — "Already Claimed!" screen dikho
         document.body.innerHTML = buildAlreadyClaimedHTML();
