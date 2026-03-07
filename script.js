@@ -26,7 +26,7 @@ const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzyce-XYld2Neu
 //   { label: "Free Upgrade", color: "#d97706", weight: 1 },
 //   { label: "5% OFF",       color: "#db2777", weight: 3 },
 // ];
-const WHEEL_SEGMENTS = [
+let WHEEL_SEGMENTS = [
   // 1. THE RETURN HOOK (2% Chance - Customer ko wapas bulane ka trap)
   { label: "₹500 NEXT VISIT VOUCHER", color: "#f59e0b", weight: 2 },
 
@@ -291,12 +291,26 @@ function playClickSound() {
         // Already claimed — "Already Claimed!" screen dikho
         document.body.innerHTML = buildAlreadyClaimedHTML();
 
-      } else if (data.status === "pending") {
-        // User pehle spin kar chuka hai, result screen pe land karo
-        userName    = data.name;
-        wonPrize    = data.prize;
-        shopReviewUrl       = data.review_url   || "";
-        dynamicLinksFromSheet = data.social_links || [];
+        
+      // } else if (data.status === "pending") {
+      //   // User pehle spin kar chuka hai, result screen pe land karo
+      //   userName    = data.name;
+      //   wonPrize    = data.prize;
+      //   shopReviewUrl       = data.review_url   || "";
+      //   dynamicLinksFromSheet = data.social_links || [];
+
+        } else if (data.status === "pending") {
+      
+      // 🚀 NAYA TRIGGER 1: Pending (Return) user ke liye wheel update karo
+      if (data.offers && data.offers.length > 0) {
+          updateWheelWithLiveOffers(data.offers);
+      }
+
+      // User pehle spin kar chuka hai, result screen pe land karo
+      userName    = data.name;
+      wonPrize    = data.prize;
+      shopReviewUrl       = data.review_url   || "";
+      dynamicLinksFromSheet = data.social_links || [];
 
         showSponsorBanner(data.sponsors);
         appContainer.classList.remove("hidden");
@@ -309,10 +323,16 @@ function playClickSound() {
         setupStarRatingUI();
         createFloatingParticles();
 
-      } else {
-        // Normal flow — form screen dikhao
-        shopReviewUrl       = data.review_url   || "";
-        dynamicLinksFromSheet = data.social_links || [];
+        } else {
+
+      // 🚀 NAYA TRIGGER 2: Naye user ke liye wheel update karo
+      if (data.offers && data.offers.length > 0) {
+          updateWheelWithLiveOffers(data.offers);
+      }
+
+      // Normal flow — form screen dikhao
+      shopReviewUrl       = data.review_url   || "";
+      dynamicLinksFromSheet = data.social_links || [];
 
         showSponsorBanner(data.sponsors);
         appContainer.classList.remove("hidden");
@@ -438,13 +458,45 @@ btnSpinNow.addEventListener("click", function() {
 
 
 // ================================================================
+// 🚀 NAYA JADOO: Backend ke offers ko wheel par paint karne wala function
+// ================================================================
+function updateWheelWithLiveOffers(liveOffers) {
+    // 6 Slices ke liye Premium Colors (Aakhiri wala Jackpot Black & Gold hai)
+    const premiumColors = [
+        { bg: "#FF3366" }, // Offer 1 (40% chance)
+        { bg: "#33CCFF" }, // Offer 2 (30% chance)
+        { bg: "#FF9900" }, // Offer 3 (15% chance)
+        { bg: "#9933CC" }, // Offer 4 (10% chance)
+        { bg: "#33CC66" }, // Offer 5 (4% chance)
+        { bg: "#111118" }  // Offer 6 (1% Jackpot)
+    ];
+
+    // Purane WHEEL_SEGMENTS ko API wale data se replace karo
+    WHEEL_SEGMENTS = liveOffers.map((offer, index) => {
+        return {
+            label: offer.text,   // API ka 'text' yahan 'label' ban jayega
+            weight: offer.weight,
+            color: premiumColors[index].bg // API ke liye naya premium color
+        };
+    });
+
+    // Wheel ke angles ko wapas calculate karo (Ab yeh 6 hisson mein katega)
+    SEGMENT_COUNT = WHEEL_SEGMENTS.length;
+    SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT;
+
+    // Wheel ko screen par fresh draw karo (Angle 0 se shuru)
+    drawWheelAtAngle(0); 
+}
+// ================================================================
 //  SECTION 9: WHEEL DRAWING (Canvas pe wheel banana)
 //  Canvas = HTML ka drawing area
 // ================================================================
 
 const canvasCtx = wheelCanvas.getContext("2d"); // Drawing context
-const SEGMENT_COUNT = WHEEL_SEGMENTS.length;    // Kitne segments hain
-const SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT; // Har segment ka angle (radians)
+// const SEGMENT_COUNT = WHEEL_SEGMENTS.length;    // Kitne segments hain
+// const SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT; // Har segment ka angle (radians)
+let SEGMENT_COUNT = WHEEL_SEGMENTS.length;
+let SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT;
 const CENTER_X      = wheelCanvas.width / 2;   // Center X coordinate
 const CENTER_Y      = wheelCanvas.height / 2;  // Center Y coordinate
 const WHEEL_RADIUS  = CENTER_X - 5;            // Wheel radius (5px margin)
