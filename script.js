@@ -601,9 +601,21 @@ function startSpinning() {
   // Random se jeeta hua segment choose karo
   const winningIndex = prizePool[Math.floor(Math.random() * prizePool.length)];
 
-  // Total rotation calculate karo taaki winning segment top pe aaye
-  const totalRotation = (MIN_FULL_SPINS + Math.random() * 3) * 2 * Math.PI
-                      + (-Math.PI / 2 - (winningIndex * SEGMENT_ARC + SEGMENT_ARC / 2));
+  // // Total rotation calculate karo taaki winning segment top pe aaye
+  // const totalRotation = (MIN_FULL_SPINS + Math.random() * 3) * 2 * Math.PI
+  //                     + (-Math.PI / 2 - (winningIndex * SEGMENT_ARC + SEGMENT_ARC / 2));
+  
+
+  // 1. Exact pure chakkar calculate karo (No decimals)
+        const extraSpins = Math.floor(Math.random() * 4); // 0, 1, 2, ya 3 pure extra spins
+        const baseRotation = (MIN_FULL_SPINS + extraSpins) * 2 * Math.PI;
+
+        // 2. Thoda sa natural random feel (taaki border par touch na ho)
+        const safeOffset = (Math.random() * 0.5 - 0.25) * SEGMENT_ARC; 
+
+        // 3. Final total rotation (Base spins + exact target slice + natural offset)
+        const totalRotation = baseRotation - (Math.PI / 2) - (winningIndex * SEGMENT_ARC + (SEGMENT_ARC / 2)) + safeOffset;
+  
 
   const animationStartTime = performance.now();
 
