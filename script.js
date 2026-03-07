@@ -40,7 +40,7 @@ const WHEEL_SEGMENTS = [
   { label: "FLAT ₹100 CASHBACK*",     color: "#0891b2", weight: 25 },
 
   // 5. THE UPSELL WIN (50% Chance - The 999 Magic Rule!)
-  { label: "FLAT ₹200 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
+  { label: "FLAT ₹100 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
 ];
 
 // ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
