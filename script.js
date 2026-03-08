@@ -1058,138 +1058,47 @@ function saveDataToGoogleSheet(actionType, qrId, name, phone, prize, rating) {
   .catch(function(error)   { console.error("Save error:", error); });
 }
 
-// // ================================================================
-// //  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (PREMIUM UI)
-// // ================================================================
-
-// function setupVoucherScreen() {
-//   if (!timerDisplay) return;
-
-//   // 🚀 THE RED ZONE UI (PROFESSIONAL): Solid border aur responsive fonts
-//   timerDisplay.innerHTML = `
-//     <div style="background:#fff1f2; border:1.5px solid #fecaca; border-radius:12px; padding:12px 16px; margin-bottom:20px; text-align:left; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.05);">
-//       <h3 style="color:#b91c1c; margin:0 0 6px 0; font-size:16px; font-weight:800; display:flex; align-items:center; gap:6px;">
-//         <span style="font-size:18px;">⚠️</span> STOP! DO NOT CLICK AT HOME
-//       </h3>
-//       <p style="color:#ef4444; font-size:13px; margin:0; font-weight:600; line-height:1.6; word-wrap: break-word;">
-//         This is your saved reward. Click the button below <b>ONLY</b> when you are standing in front of the Cashier.
-//       </p>
-//     </div>
-    
-//     <button id="btn-real-claim" style="background:#10b981; color:white; padding:16px 20px; border:none; border-radius:12px; font-weight:800; font-size:16px; cursor:pointer; width:100%; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); text-transform: uppercase; letter-spacing: 0.5px; transition: background 0.2s;">
-//       🛒 REDEEM AT COUNTER
-//     </button>
-    
-//     <div style="font-size: 12px; color: #6b7280; margin-top: 14px; font-weight:600; font-family:'Plus Jakarta Sans', sans-serif;">
-//       Valid for your next visit. Show this screen to claim.
-//     </div>
-//   `;
-
-//   // Jab cashier ke saamne button dabega:
-//   document.getElementById("btn-real-claim").addEventListener("click", function() {
-      
-//       // 🚀 SCARY WARNING POPUP (BILINGUAL): English + Hindi Bracket mein
-//       const userAgrees = confirm(
-//         "🚨 FINAL WARNING! 🚨\n\n" +
-//         "Are you standing at the shop counter right now?\n" +
-//         "If you click 'OK' at home, your offer will EXPIRE in 5 minutes forever!\n\n" +
-//         "(क्या आप अभी दुकान के काउंटर पर खड़े हैं? अगर आपने घर पर 'OK' क्लिक किया, तो आपका ऑफर हमेशा के लिए 5 मिनट में खत्म हो जाएगा!)"
-//       );
-
-//       if(userAgrees) {
-//           // AB DATABASE MEIN SAVE KARO KI CLAIM HO GAYA!
-//           saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-          
-//           // Live Timer chalu karo (Cashier ko proof dene ke liye)
-//           startCountdownTimer(300); // 5 minutes
-//       }
-//   });
-// }
-
-// function startCountdownTimer(totalSeconds) {
-//   let remainingSeconds = totalSeconds;
-//   updateTimerDisplay(remainingSeconds);
-
-//   timerInterval = setInterval(function() {
-//     remainingSeconds--;
-//     updateTimerDisplay(remainingSeconds);
-
-//     if (remainingSeconds <= 0) {
-//       clearInterval(timerInterval);
-//       onTimerExpired();
-//     }
-//   }, 1000);
-// }
-
-// function updateTimerDisplay(totalSeconds) {
-//   if (!timerDisplay) return;
-  
-//   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-//   const seconds = String(totalSeconds % 60).padStart(2, "0");
-  
-//   // Live Ticking Animation UI (Cashier ke liye - Professional Fonts)
-//   timerDisplay.innerHTML = `
-//     <div style="color:#10b981; font-size:13px; font-weight:800; letter-spacing:0.5px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:6px; font-family:'Plus Jakarta Sans', sans-serif; max-width:100%;">
-//        <span style="display:inline-block; width:8px; height:8px; background:#10b981; border-radius:50%; animation: pulse 1s infinite;"></span>
-//        LIVE VERIFICATION
-//     </div>
-//     <div style="font-size:50px; font-weight:900; color:#111827; line-height:1; font-family:'Plus Jakarta Sans', sans-serif;">${minutes}:${seconds}</div>
-//     <div style="font-size:13px; color:#6b7280; margin-top:10px; font-weight:600; font-family:'Plus Jakarta Sans', sans-serif; line-height:1.5;">
-//       Show this ticking timer to the cashier.<br>They don't need to wait for it to end.
-//     </div>
-//     <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
-//   `;
-
-//   // Frame colors
-//   if (timerCardFrame) {
-//     timerCardFrame.style.borderColor = "#10b981";
-//     timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
-//     timerCardFrame.style.borderRadius = "16px";
-//   }
-// }
-
-// function onTimerExpired() {
-//   if(timerCardFrame) timerCardFrame.classList.add("hidden");    
-//   if(timerExpiredDiv) timerExpiredDiv.classList.remove("hidden"); 
-// }
-
 
 // ================================================================
-//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (SIMPLE & PROFESSIONAL)
+//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (NORMAL FONT FIX)
 // ================================================================
-
-// Is section mein containers ko flexible banaya hai taaki text na kate
 
 function setupVoucherScreen() {
   if (!timerDisplay) return;
 
-  // Global Professional Font Stack (Bina external fonts ke clean look)
-  const proFontStack = `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"`;
+  // 🚀 THE MAGIC HACK: Purane CSS ko block karne wala code
+  const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
 
-  // 🚀 THE RED ZONE UI (FLEXIBLE): Professional borders aur Responsive PADDING logic
+  // Container ki height auto karo taaki text bahar na gire
+  if (timerCardFrame) {
+    timerCardFrame.style.height = "auto";
+    timerCardFrame.style.minHeight = "fit-content";
+    timerCardFrame.style.padding = "20px 15px";
+    timerCardFrame.style.display = "block";
+  }
+  timerDisplay.style.width = "100%";
+  timerDisplay.style.display = "block";
+
   timerDisplay.innerHTML = `
-    <div style="background:#fff1f2; border:1.5px solid #fecaca; border-radius:14px; padding:20px; margin-bottom:24px; text-align:left; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.04); font-family: ${proFontStack}; max-width:100%; box-sizing:border-box;">
-      <h3 style="color:#b91c1c; margin:0 0 10px 0; font-size:18px; font-weight:900; display:flex; align-items:center; gap:8px;">
-        <span style="font-size:20px;">⚠️</span> STOP! DO NOT CLICK AT HOME
+    <div style="background:#fff1f2; border:2px solid #fecaca; border-radius:12px; padding:16px; margin-bottom:20px; text-align:center; width:100%; box-sizing:border-box;">
+      <h3 style="color:#b91c1c; margin:0 0 8px 0; font-size:16px; font-weight:bold; ${normalText}">
+        ⚠️ STOP! DO NOT CLICK AT HOME
       </h3>
-      <p style="color:#ef4444; font-size:14px; margin:0; font-weight:600; line-height:1.65; word-wrap: break-word; overflow-wrap: break-word;">
-        This is your saved reward. Click the button below <b>ONLY</b> when you are standing in front of the Cashier.
+      <p style="color:#ef4444; font-size:14px; margin:0; font-weight:bold; ${normalText}">
+        This is your saved reward. Click the button below ONLY when you are standing with the Cashier.
       </p>
     </div>
     
-    <button id="btn-real-claim" style="background:#10b981; color:white; padding:18px 20px; border:none; border-radius:12px; font-weight:800; font-size:17px; cursor:pointer; width:100%; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); text-transform: uppercase; letter-spacing: 0.8px; transition: background 0.2s; font-family: ${proFontStack}; box-sizing:border-box;">
+    <button id="btn-real-claim" style="background:#10b981; color:white; padding:16px; border:none; border-radius:10px; font-weight:bold; font-size:16px; cursor:pointer; width:100%; box-sizing:border-box; ${normalText} text-transform:uppercase !important;">
       🛒 REDEEM AT COUNTER
     </button>
     
-    <div style="font-size: 12px; color: #6b7280; margin-top: 16px; font-weight:600; font-family: ${proFontStack}; letter-spacing:0.2px;">
+    <div style="color: #6b7280; font-size: 13px; margin-top: 15px; text-align:center; font-weight:bold; ${normalText}">
       Valid for your next visit. Show this screen to claim.
     </div>
   `;
 
-  // Jab cashier ke saamne button dabega:
   document.getElementById("btn-real-claim").addEventListener("click", function() {
-      
-      // 🚀 SCARY WARNING POPUP (BILINGUAL - Hinglish): Sabse pasandida feature
       const userAgrees = confirm(
         "🚨 FINAL WARNING! 🚨\n\n" +
         "Are you standing at the shop counter right now?\n" +
@@ -1198,11 +1107,8 @@ function setupVoucherScreen() {
       );
 
       if(userAgrees) {
-          // AB DATABASE MEIN SAVE KARO KI CLAIM HO GAYA!
           saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-          
-          // Live Timer chalu karo (Cashier ko proof dene ke liye)
-          startCountdownTimer(300); // 5 minutes
+          startCountdownTimer(300); 
       }
   });
 }
@@ -1227,18 +1133,18 @@ function updateTimerDisplay(totalSeconds) {
   
   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
   const seconds = String(totalSeconds % 60).padStart(2, "0");
-  const proFontStack = `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"`;
-
-  // Live Ticking Animation UI (Cashier ke liye - Standard Simple Fonts + Responsive PADDING)
-  // Maine yahan bottom padding badha di hai taaki text na kate
+  const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
+  
   timerDisplay.innerHTML = `
-    <div style="background:#fff; padding: 24px 20px 28px 20px; border-radius:16px; font-family: ${proFontStack}; max-width:100%; box-sizing:border-box; width:100%;">
-        <div style="color:#10b981; font-size:14px; font-weight:800; letter-spacing:0.8px; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:8px;">
-           <span style="display:inline-block; width:8px; height:8px; background:#10b981; border-radius:50%; animation: pulse 1s infinite;"></span>
+    <div style="width:100%; box-sizing:border-box; text-align:center;">
+        <div style="color:#10b981; font-size:14px; font-weight:bold; margin-bottom:12px; ${normalText}">
+           <span style="display:inline-block; width:10px; height:10px; background:#10b981; border-radius:50%; animation: pulse 1s infinite; margin-right:5px;"></span>
            LIVE VERIFICATION
         </div>
-        <div style="font-size:56px; font-weight:900; color:#111827; line-height:1; letter-spacing:-1px; margin-bottom: 4px;">${minutes}:${seconds}</div>
-        <div style="font-size:13px; color:#6b7280; margin-top:14px; font-weight:600; line-height:1.65; max-width:100%; box-sizing:border-box;">
+        <div style="font-size:52px; font-weight:bold; color:#111827; margin-bottom:12px; line-height:1; letter-spacing: -1px !important; font-family: Arial, sans-serif !important;">
+          ${minutes}:${seconds}
+        </div>
+        <div style="font-size:14px; color:#6b7280; font-weight:bold; padding:0 10px; ${normalText}">
           Show this ticking timer to the cashier.<br>
           They don't need to wait for it to end.
         </div>
@@ -1246,13 +1152,13 @@ function updateTimerDisplay(totalSeconds) {
     <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
   `;
 
-  // Frame colors
   if (timerCardFrame) {
-    timerCardFrame.style.borderColor = "#10b981";
-    timerCardFrame.style.boxShadow   = "0 0 20px rgba(16, 185, 129, 0.16)";
-    timerCardFrame.style.borderRadius = "20px";
-    timerCardFrame.style.padding = "0"; // Reset purani strict heights
     timerCardFrame.style.height = "auto";
+    timerCardFrame.style.minHeight = "fit-content";
+    timerCardFrame.style.borderColor = "#10b981";
+    timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
+    timerCardFrame.style.borderRadius = "16px";
+    timerCardFrame.style.padding = "25px 15px";
   }
 }
 
@@ -1260,6 +1166,7 @@ function onTimerExpired() {
   if(timerCardFrame) timerCardFrame.classList.add("hidden");    
   if(timerExpiredDiv) timerExpiredDiv.classList.remove("hidden"); 
 }
+
 
 // ================================================================
 //  SECTION 17: SPONSOR BANNER (Ad banner show karna)
