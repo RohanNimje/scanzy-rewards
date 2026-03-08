@@ -28,22 +28,19 @@ const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzyce-XYld2Neu
 // ];
 let WHEEL_SEGMENTS = [
   // 1. THE RETURN HOOK (2% Chance - Customer ko wapas bulane ka trap)
-  { label: "₹500 NEXT VISIT VOUCHER", color: "#f59e0b", weight: 1 },
+  { label: "₹500 NEXT VISIT VOUCHER", color: "#f59e0b", weight: 2 },
 
   // 2. THE STOCK CLEARANCE (8% Chance - VIP feel ke sath)
-  { label: "VIP: BUY 1 GET 1 FREE",   color: "#ef4444", weight: 4 },
+  { label: "VIP: BUY 1 GET 1 FREE",   color: "#ef4444", weight: 8 },
 
   // 3. THE PHYSICAL JOY (15% Chance - Dead stock clear karne ka best tarika)
-  { label: "FREE MYSTERY GIFT 🎁",  color: "#7c3aed", weight: 10 },
+  { label: "FREE MYSTERY GIFT 🎁",  color: "#7c3aed", weight: 15 },
 
   // 4. THE HARD CASH (25% Chance - Direct paisa dikhao, percentage nahi)
-  { label: "FLAT ₹100 CASHBACK*",     color: "#0891b2", weight: 15 },
+  { label: "FLAT ₹100 CASHBACK*",     color: "#0891b2", weight: 25 },
 
   // 5. THE UPSELL WIN (50% Chance - The 999 Magic Rule!)
-  { label: "FLAT ₹100 OFF (On ₹999)*",color: "#4f46e5", weight: 25 }
-  
-  // 6. Offer_6_Jackpot_1 (Sirf 1% Chance - Jackpot)
-  { label: "₹500 NEXT VISIT VOUCHER",  color: "#f59e0b", weight: 45 }
+  { label: "FLAT ₹100 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
 ];
 
 // ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
