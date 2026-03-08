@@ -1059,25 +1059,139 @@ function saveDataToGoogleSheet(actionType, qrId, name, phone, prize, rating) {
 }
 
 
+// // ================================================================
+// //  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (NORMAL FONT FIX)
+// // ================================================================
+
+// function setupVoucherScreen() {
+//   if (!timerDisplay) return;
+
+//   // 🚀 THE MAGIC HACK: Purane CSS ko block karne wala code
+//   const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
+
+//   // Container ki height auto karo taaki text bahar na gire
+//   if (timerCardFrame) {
+//     timerCardFrame.style.height = "auto";
+//     timerCardFrame.style.minHeight = "fit-content";
+//     timerCardFrame.style.padding = "20px 15px";
+//     timerCardFrame.style.display = "block";
+//   }
+//   timerDisplay.style.width = "100%";
+//   timerDisplay.style.display = "block";
+
+//   timerDisplay.innerHTML = `
+//     <div style="background:#fff1f2; border:2px solid #fecaca; border-radius:12px; padding:16px; margin-bottom:20px; text-align:center; width:100%; box-sizing:border-box;">
+//       <h3 style="color:#b91c1c; margin:0 0 8px 0; font-size:16px; font-weight:bold; ${normalText}">
+//         ⚠️ STOP! DO NOT CLICK AT HOME
+//       </h3>
+//       <p style="color:#ef4444; font-size:14px; margin:0; font-weight:bold; ${normalText}">
+//         This is your saved reward. Click the button below ONLY when you are standing with the Cashier.
+//       </p>
+//     </div>
+    
+//     <button id="btn-real-claim" style="background:#10b981; color:white; padding:16px; border:none; border-radius:10px; font-weight:bold; font-size:16px; cursor:pointer; width:100%; box-sizing:border-box; ${normalText} text-transform:uppercase !important;">
+//       🛒 REDEEM AT COUNTER
+//     </button>
+    
+//     <div style="color: #6b7280; font-size: 13px; margin-top: 15px; text-align:center; font-weight:bold; ${normalText}">
+//       Valid for your next visit. Show this screen to claim.
+//     </div>
+//   `;
+
+//   document.getElementById("btn-real-claim").addEventListener("click", function() {
+//       const userAgrees = confirm(
+//         "🚨 FINAL WARNING! 🚨\n\n" +
+//         "Are you standing at the shop counter right now?\n" +
+//         "If you click 'OK' at home, your offer will EXPIRE in 5 minutes forever!\n\n" +
+//         "(क्या आप अभी दुकान के काउंटर पर खड़े हैं? अगर आपने घर पर 'OK' क्लिक किया, तो आपका ऑफर हमेशा के लिए 5 मिनट में खत्म हो जाएगा!)"
+//       );
+
+//       if(userAgrees) {
+//           saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
+//           startCountdownTimer(300); 
+//       }
+//   });
+// }
+
+// function startCountdownTimer(totalSeconds) {
+//   let remainingSeconds = totalSeconds;
+//   updateTimerDisplay(remainingSeconds);
+
+//   timerInterval = setInterval(function() {
+//     remainingSeconds--;
+//     updateTimerDisplay(remainingSeconds);
+
+//     if (remainingSeconds <= 0) {
+//       clearInterval(timerInterval);
+//       onTimerExpired();
+//     }
+//   }, 1000);
+// }
+
+// function updateTimerDisplay(totalSeconds) {
+//   if (!timerDisplay) return;
+  
+//   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+//   const seconds = String(totalSeconds % 60).padStart(2, "0");
+//   const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
+  
+//   timerDisplay.innerHTML = `
+//     <div style="width:100%; box-sizing:border-box; text-align:center;">
+//         <div style="color:#10b981; font-size:14px; font-weight:bold; margin-bottom:12px; ${normalText}">
+//            <span style="display:inline-block; width:10px; height:10px; background:#10b981; border-radius:50%; animation: pulse 1s infinite; margin-right:5px;"></span>
+//            LIVE VERIFICATION
+//         </div>
+//         <div style="font-size:52px; font-weight:bold; color:#111827; margin-bottom:12px; line-height:1; letter-spacing: -1px !important; font-family: Arial, sans-serif !important;">
+//           ${minutes}:${seconds}
+//         </div>
+//         <div style="font-size:14px; color:#6b7280; font-weight:bold; padding:0 10px; ${normalText}">
+//           Show this ticking timer to the cashier.<br>
+//           They don't need to wait for it to end.
+//         </div>
+//     </div>
+//     <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
+//   `;
+
+//   if (timerCardFrame) {
+//     timerCardFrame.style.height = "auto";
+//     timerCardFrame.style.minHeight = "fit-content";
+//     timerCardFrame.style.borderColor = "#10b981";
+//     timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
+//     timerCardFrame.style.borderRadius = "16px";
+//     timerCardFrame.style.padding = "25px 15px";
+//   }
+// }
+
+// function onTimerExpired() {
+//   if(timerCardFrame) timerCardFrame.classList.add("hidden");    
+//   if(timerExpiredDiv) timerExpiredDiv.classList.remove("hidden"); 
+// }
+
+
 // ================================================================
-//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (NORMAL FONT FIX)
+//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (CENTER FIX)
 // ================================================================
 
 function setupVoucherScreen() {
   if (!timerDisplay) return;
 
-  // 🚀 THE MAGIC HACK: Purane CSS ko block karne wala code
   const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
 
-  // Container ki height auto karo taaki text bahar na gire
+  // 🚀 TERA FIX: Container ko Flex banaya taaki sab kuch CENTER mein rahe
   if (timerCardFrame) {
     timerCardFrame.style.height = "auto";
     timerCardFrame.style.minHeight = "fit-content";
     timerCardFrame.style.padding = "20px 15px";
-    timerCardFrame.style.display = "block";
+    timerCardFrame.style.display = "flex";
+    timerCardFrame.style.flexDirection = "column";
+    timerCardFrame.style.alignItems = "center";
+    timerCardFrame.style.justifyContent = "center";
   }
+  
   timerDisplay.style.width = "100%";
-  timerDisplay.style.display = "block";
+  timerDisplay.style.display = "flex";
+  timerDisplay.style.flexDirection = "column";
+  timerDisplay.style.alignItems = "center";
 
   timerDisplay.innerHTML = `
     <div style="background:#fff1f2; border:2px solid #fecaca; border-radius:12px; padding:16px; margin-bottom:20px; text-align:center; width:100%; box-sizing:border-box;">
@@ -1093,7 +1207,7 @@ function setupVoucherScreen() {
       🛒 REDEEM AT COUNTER
     </button>
     
-    <div style="color: #6b7280; font-size: 13px; margin-top: 15px; text-align:center; font-weight:bold; ${normalText}">
+    <div style="color: #6b7280; font-size: 13px; margin-top: 15px; margin-bottom: 10px; text-align:center; font-weight:bold; ${normalText}">
       Valid for your next visit. Show this screen to claim.
     </div>
   `;
@@ -1136,15 +1250,15 @@ function updateTimerDisplay(totalSeconds) {
   const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
   
   timerDisplay.innerHTML = `
-    <div style="width:100%; box-sizing:border-box; text-align:center;">
-        <div style="color:#10b981; font-size:14px; font-weight:bold; margin-bottom:12px; ${normalText}">
+    <div style="width:100%; box-sizing:border-box; text-align:center; display:flex; flex-direction:column; align-items:center;">
+        <div style="color:#10b981; font-size:14px; font-weight:bold; margin-bottom:12px; display:flex; align-items:center; justify-content:center; ${normalText}">
            <span style="display:inline-block; width:10px; height:10px; background:#10b981; border-radius:50%; animation: pulse 1s infinite; margin-right:5px;"></span>
            LIVE VERIFICATION
         </div>
         <div style="font-size:52px; font-weight:bold; color:#111827; margin-bottom:12px; line-height:1; letter-spacing: -1px !important; font-family: Arial, sans-serif !important;">
           ${minutes}:${seconds}
         </div>
-        <div style="font-size:14px; color:#6b7280; font-weight:bold; padding:0 10px; ${normalText}">
+        <div style="font-size:14px; color:#6b7280; font-weight:bold; padding:0 10px; margin-bottom: 12px; text-align:center; ${normalText}">
           Show this ticking timer to the cashier.<br>
           They don't need to wait for it to end.
         </div>
@@ -1158,7 +1272,13 @@ function updateTimerDisplay(totalSeconds) {
     timerCardFrame.style.borderColor = "#10b981";
     timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
     timerCardFrame.style.borderRadius = "16px";
-    timerCardFrame.style.padding = "25px 15px";
+    timerCardFrame.style.padding = "25px 15px 15px 15px";
+    
+    // 🚀 TERA FIX: Timer chalne ke baad bhi pill ko center rakhne ka command
+    timerCardFrame.style.display = "flex";
+    timerCardFrame.style.flexDirection = "column";
+    timerCardFrame.style.alignItems = "center";
+    timerCardFrame.style.justifyContent = "center";
   }
 }
 
