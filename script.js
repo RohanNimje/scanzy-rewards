@@ -1058,73 +1058,29 @@ function saveDataToGoogleSheet(actionType, qrId, name, phone, prize, rating) {
   .catch(function(error)   { console.error("Save error:", error); });
 }
 
-
-// // ================================================================
-// //  SECTION 16: COUNTDOWN TIMER
-// // ================================================================
-
-// function startCountdownTimer(totalSeconds) {
-//   let remainingSeconds = totalSeconds;
-//   updateTimerDisplay(remainingSeconds);
-
-//   timerInterval = setInterval(function() {
-//     remainingSeconds--;
-//     updateTimerDisplay(remainingSeconds);
-
-//     if (remainingSeconds <= 0) {
-//       clearInterval(timerInterval);
-//       onTimerExpired();
-//     }
-//   }, 1000);
-// }
-
-// function updateTimerDisplay(totalSeconds) {
-//   if (!timerDisplay) return;
-  
-//   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-//   const seconds = String(totalSeconds % 60).padStart(2, "0");
-//   timerDisplay.textContent = minutes + ":" + seconds;
-
-//   // Last 60 seconds mein red ho jao
-//   if (totalSeconds <= 60) {
-//     timerDisplay.style.color      = "#ef4444";
-//     timerDisplay.style.textShadow = "0 0 24px rgba(239,68,68,.5)";
-//     if (timerCardFrame) {
-//       timerCardFrame.style.borderColor = "#ef4444";
-//       timerCardFrame.style.boxShadow   = "0 0 0 4px rgba(239,68,68,.1)";
-//     }
-//   }
-// }
-
-// function onTimerExpired() {
-//   timerCardFrame.classList.add("hidden");    // Timer card chhupao
-//   timerExpiredDiv.classList.remove("hidden"); // "Expired" message dikhao
-// }
-
-
-
 // ================================================================
-//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC
+//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (PREMIUM UI)
 // ================================================================
 
 function setupVoucherScreen() {
   if (!timerDisplay) return;
 
-  // 🚀 THE RED ZONE UI: Customer ko alert karne ke liye strict design
+  // 🚀 THE RED ZONE UI (PROFESSIONAL): Solid border aur responsive fonts
   timerDisplay.innerHTML = `
-    <div style="background:#fef2f2; border:2px dashed #ef4444; border-radius:10px; padding:15px; margin-bottom:20px;">
-      <h3 style="color:#b91c1c; margin:0 0 8px 0; font-size:16px; font-weight:900;">⚠️ STOP! DO NOT CLICK AT HOME</h3>
-      <p style="color:#ef4444; font-size:13px; margin:0; font-weight:600; line-height:1.5;">
-        This is your saved reward.<br>
-        Click the button below <b>ONLY</b> when you are standing in front of the Cashier.
+    <div style="background:#fff1f2; border:1.5px solid #fecaca; border-radius:12px; padding:12px 16px; margin-bottom:20px; text-align:left; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.05);">
+      <h3 style="color:#b91c1c; margin:0 0 6px 0; font-size:16px; font-weight:800; display:flex; align-items:center; gap:6px;">
+        <span style="font-size:18px;">⚠️</span> STOP! DO NOT CLICK AT HOME
+      </h3>
+      <p style="color:#ef4444; font-size:13px; margin:0; font-weight:600; line-height:1.6; word-wrap: break-word;">
+        This is your saved reward. Click the button below <b>ONLY</b> when you are standing in front of the Cashier.
       </p>
     </div>
     
-    <button id="btn-real-claim" style="background:#10b981; color:white; padding:16px 20px; border:none; border-radius:10px; font-weight:800; font-size:16px; cursor:pointer; width:100%; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); text-transform: uppercase;">
+    <button id="btn-real-claim" style="background:#10b981; color:white; padding:16px 20px; border:none; border-radius:12px; font-weight:800; font-size:16px; cursor:pointer; width:100%; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); text-transform: uppercase; letter-spacing: 0.5px; transition: background 0.2s;">
       🛒 REDEEM AT COUNTER
     </button>
     
-    <div style="font-size: 12px; color: #6b7280; margin-top: 14px; font-weight:600;">
+    <div style="font-size: 12px; color: #6b7280; margin-top: 14px; font-weight:600; font-family:'Plus Jakarta Sans', sans-serif;">
       Valid for your next visit. Show this screen to claim.
     </div>
   `;
@@ -1132,20 +1088,20 @@ function setupVoucherScreen() {
   // Jab cashier ke saamne button dabega:
   document.getElementById("btn-real-claim").addEventListener("click", function() {
       
-      // 🚀 SCARY WARNING POPUP: Aakhiri lock!
+      // 🚀 SCARY WARNING POPUP (BILINGUAL): English + Hindi Bracket mein
       const userAgrees = confirm(
         "🚨 FINAL WARNING! 🚨\n\n" +
-        "Are you standing at the shop counter right now?\n\n" +
+        "Are you standing at the shop counter right now?\n" +
         "If you click 'OK' at home, your offer will EXPIRE in 5 minutes forever!\n\n" +
-        "Click 'OK' ONLY if the cashier is watching you."
+        "(क्या आप अभी दुकान के काउंटर पर खड़े हैं? अगर आपने घर पर 'OK' क्लिक किया, तो आपका ऑफर हमेशा के लिए 5 मिनट में खत्म हो जाएगा!)"
       );
 
       if(userAgrees) {
-          // 🚀 AB DATABASE MEIN SAVE KARO KI CLAIM HO GAYA!
+          // AB DATABASE MEIN SAVE KARO KI CLAIM HO GAYA!
           saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
           
           // Live Timer chalu karo (Cashier ko proof dene ke liye)
-          startCountdownTimer(300); // 5 minutes (300 seconds)
+          startCountdownTimer(300); // 5 minutes
       }
   });
 }
@@ -1171,14 +1127,14 @@ function updateTimerDisplay(totalSeconds) {
   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
   const seconds = String(totalSeconds % 60).padStart(2, "0");
   
-  // Live Ticking Animation UI (Cashier ke liye)
+  // Live Ticking Animation UI (Cashier ke liye - Professional Fonts)
   timerDisplay.innerHTML = `
-    <div style="color:#10b981; font-size:13px; font-weight:800; letter-spacing:1px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:6px;">
+    <div style="color:#10b981; font-size:13px; font-weight:800; letter-spacing:0.5px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:6px; font-family:'Plus Jakarta Sans', sans-serif; max-width:100%;">
        <span style="display:inline-block; width:8px; height:8px; background:#10b981; border-radius:50%; animation: pulse 1s infinite;"></span>
        LIVE VERIFICATION
     </div>
-    <div style="font-size:54px; font-weight:900; color:#111827; line-height:1;">${minutes}:${seconds}</div>
-    <div style="font-size:13px; color:#6b7280; margin-top:10px; font-weight:500;">
+    <div style="font-size:50px; font-weight:900; color:#111827; line-height:1; font-family:'Plus Jakarta Sans', sans-serif;">${minutes}:${seconds}</div>
+    <div style="font-size:13px; color:#6b7280; margin-top:10px; font-weight:600; font-family:'Plus Jakarta Sans', sans-serif; line-height:1.5;">
       Show this ticking timer to the cashier.<br>They don't need to wait for it to end.
     </div>
     <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
@@ -1187,7 +1143,8 @@ function updateTimerDisplay(totalSeconds) {
   // Frame colors
   if (timerCardFrame) {
     timerCardFrame.style.borderColor = "#10b981";
-    timerCardFrame.style.boxShadow   = "0 0 0 4px rgba(16, 185, 129, 0.1)";
+    timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
+    timerCardFrame.style.borderRadius = "16px";
   }
 }
 
