@@ -878,6 +878,42 @@ function setupStarRatingUI() {
 }
 
 
+// // ================================================================
+// //  SECTION 13: CLAIM BUTTON (Timer screen pe le jata hai)
+// // ================================================================
+
+// btnClaim.addEventListener("click", function() {
+
+//   // Rating check karo
+//   if (currentRating === 0) {
+//     alert("Please give a rating first!");
+//     return;
+//   }
+
+//   // 3+ rating pe Google review page open karo
+//   if (currentRating >= 3 && shopReviewUrl) {
+//     const reviewLink = document.createElement("a");
+//     reviewLink.href = shopReviewUrl;
+//     reviewLink.target = "_blank";
+//     document.body.appendChild(reviewLink);
+//     reviewLink.click();
+//     document.body.removeChild(reviewLink);
+//   }
+
+//   // Data sheet mein save karo
+//   saveDataToGoogleSheet("claim", currentQrId, "", "", "", currentRating);
+
+//   // Timer screen pe jao
+//   timerPrizeText.textContent = "🎁 " + wonPrize;
+//   switchToScreen(screenResult, screenTimer);
+//   startCountdownTimer(TIMER_SECONDS);
+//   renderSocialButtons();
+
+//   playClickSound();
+// });
+
+
+
 // ================================================================
 //  SECTION 13: CLAIM BUTTON (Timer screen pe le jata hai)
 // ================================================================
@@ -900,13 +936,16 @@ btnClaim.addEventListener("click", function() {
     document.body.removeChild(reviewLink);
   }
 
-  // Data sheet mein save karo
-  saveDataToGoogleSheet("claim", currentQrId, "", "", "", currentRating);
+  // 🛑 API CALL HATA DIYA: Taki ghar baithe Claim na ho jaye!
 
-  // Timer screen pe jao
+  // Timer screen (Voucher Screen) pe jao
   timerPrizeText.textContent = "🎁 " + wonPrize;
   switchToScreen(screenResult, screenTimer);
-  startCountdownTimer(TIMER_SECONDS);
+  
+  // Naya Warning wala Voucher UI lagao
+  setupVoucherScreen(); 
+  
+  // Social media buttons turant dikhao (Ghar pe hi)
   renderSocialButtons();
 
   playClickSound();
@@ -1020,9 +1059,96 @@ function saveDataToGoogleSheet(actionType, qrId, name, phone, prize, rating) {
 }
 
 
+// // ================================================================
+// //  SECTION 16: COUNTDOWN TIMER
+// // ================================================================
+
+// function startCountdownTimer(totalSeconds) {
+//   let remainingSeconds = totalSeconds;
+//   updateTimerDisplay(remainingSeconds);
+
+//   timerInterval = setInterval(function() {
+//     remainingSeconds--;
+//     updateTimerDisplay(remainingSeconds);
+
+//     if (remainingSeconds <= 0) {
+//       clearInterval(timerInterval);
+//       onTimerExpired();
+//     }
+//   }, 1000);
+// }
+
+// function updateTimerDisplay(totalSeconds) {
+//   if (!timerDisplay) return;
+  
+//   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+//   const seconds = String(totalSeconds % 60).padStart(2, "0");
+//   timerDisplay.textContent = minutes + ":" + seconds;
+
+//   // Last 60 seconds mein red ho jao
+//   if (totalSeconds <= 60) {
+//     timerDisplay.style.color      = "#ef4444";
+//     timerDisplay.style.textShadow = "0 0 24px rgba(239,68,68,.5)";
+//     if (timerCardFrame) {
+//       timerCardFrame.style.borderColor = "#ef4444";
+//       timerCardFrame.style.boxShadow   = "0 0 0 4px rgba(239,68,68,.1)";
+//     }
+//   }
+// }
+
+// function onTimerExpired() {
+//   timerCardFrame.classList.add("hidden");    // Timer card chhupao
+//   timerExpiredDiv.classList.remove("hidden"); // "Expired" message dikhao
+// }
+
+
+
 // ================================================================
-//  SECTION 16: COUNTDOWN TIMER
+//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC
 // ================================================================
+
+function setupVoucherScreen() {
+  if (!timerDisplay) return;
+
+  // 🚀 THE RED ZONE UI: Customer ko alert karne ke liye strict design
+  timerDisplay.innerHTML = `
+    <div style="background:#fef2f2; border:2px dashed #ef4444; border-radius:10px; padding:15px; margin-bottom:20px;">
+      <h3 style="color:#b91c1c; margin:0 0 8px 0; font-size:16px; font-weight:900;">⚠️ STOP! DO NOT CLICK AT HOME</h3>
+      <p style="color:#ef4444; font-size:13px; margin:0; font-weight:600; line-height:1.5;">
+        This is your saved reward.<br>
+        Click the button below <b>ONLY</b> when you are standing in front of the Cashier.
+      </p>
+    </div>
+    
+    <button id="btn-real-claim" style="background:#10b981; color:white; padding:16px 20px; border:none; border-radius:10px; font-weight:800; font-size:16px; cursor:pointer; width:100%; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); text-transform: uppercase;">
+      🛒 REDEEM AT COUNTER
+    </button>
+    
+    <div style="font-size: 12px; color: #6b7280; margin-top: 14px; font-weight:600;">
+      Valid for your next visit. Show this screen to claim.
+    </div>
+  `;
+
+  // Jab cashier ke saamne button dabega:
+  document.getElementById("btn-real-claim").addEventListener("click", function() {
+      
+      // 🚀 SCARY WARNING POPUP: Aakhiri lock!
+      const userAgrees = confirm(
+        "🚨 FINAL WARNING! 🚨\n\n" +
+        "Are you standing at the shop counter right now?\n\n" +
+        "If you click 'OK' at home, your offer will EXPIRE in 5 minutes forever!\n\n" +
+        "Click 'OK' ONLY if the cashier is watching you."
+      );
+
+      if(userAgrees) {
+          // 🚀 AB DATABASE MEIN SAVE KARO KI CLAIM HO GAYA!
+          saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
+          
+          // Live Timer chalu karo (Cashier ko proof dene ke liye)
+          startCountdownTimer(300); // 5 minutes (300 seconds)
+      }
+  });
+}
 
 function startCountdownTimer(totalSeconds) {
   let remainingSeconds = totalSeconds;
@@ -1044,22 +1170,30 @@ function updateTimerDisplay(totalSeconds) {
   
   const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
   const seconds = String(totalSeconds % 60).padStart(2, "0");
-  timerDisplay.textContent = minutes + ":" + seconds;
+  
+  // Live Ticking Animation UI (Cashier ke liye)
+  timerDisplay.innerHTML = `
+    <div style="color:#10b981; font-size:13px; font-weight:800; letter-spacing:1px; margin-bottom:8px; display:flex; align-items:center; justify-content:center; gap:6px;">
+       <span style="display:inline-block; width:8px; height:8px; background:#10b981; border-radius:50%; animation: pulse 1s infinite;"></span>
+       LIVE VERIFICATION
+    </div>
+    <div style="font-size:54px; font-weight:900; color:#111827; line-height:1;">${minutes}:${seconds}</div>
+    <div style="font-size:13px; color:#6b7280; margin-top:10px; font-weight:500;">
+      Show this ticking timer to the cashier.<br>They don't need to wait for it to end.
+    </div>
+    <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
+  `;
 
-  // Last 60 seconds mein red ho jao
-  if (totalSeconds <= 60) {
-    timerDisplay.style.color      = "#ef4444";
-    timerDisplay.style.textShadow = "0 0 24px rgba(239,68,68,.5)";
-    if (timerCardFrame) {
-      timerCardFrame.style.borderColor = "#ef4444";
-      timerCardFrame.style.boxShadow   = "0 0 0 4px rgba(239,68,68,.1)";
-    }
+  // Frame colors
+  if (timerCardFrame) {
+    timerCardFrame.style.borderColor = "#10b981";
+    timerCardFrame.style.boxShadow   = "0 0 0 4px rgba(16, 185, 129, 0.1)";
   }
 }
 
 function onTimerExpired() {
-  timerCardFrame.classList.add("hidden");    // Timer card chhupao
-  timerExpiredDiv.classList.remove("hidden"); // "Expired" message dikhao
+  if(timerCardFrame) timerCardFrame.classList.add("hidden");    
+  if(timerExpiredDiv) timerExpiredDiv.classList.remove("hidden"); 
 }
 
 
