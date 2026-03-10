@@ -440,7 +440,7 @@ btnSpinNow.addEventListener("click", function() {
 
 function updateWheelWithLiveOffers(liveOffers) {
     // 6 Slices ke liye Premium Colors
-    const fixedColors = ["#4f46e5", "#0891b2", "#7c3aed", "#ef4444", "#10b981", "#f59e0b"];
+    const fixedColors = ["#FF3366", "#33CCFF", "#FF9900", "#9933CC", "#33CC66", "#111118"];
 
     // Purane WHEEL_SEGMENTS ko API wale data se replace karo
     WHEEL_SEGMENTS = liveOffers.map((offer, index) => {
