@@ -1,1 +1,1 @@
-# smartspin-app
+# ScanZy-app
