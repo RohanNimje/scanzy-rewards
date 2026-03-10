@@ -16,31 +16,30 @@
 // ✏️ Google Sheets backend URL — apna URL yahan paste karo
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzyce-XYld2NeuOZOxUYI5ET_uRLP3aoB54E4Mh0rqr4PGzWONrEuBVeJd27grimGTNvA/exec';
 
-// ✏️ Wheel ke segments (prize options)
-// label = prize text, color = segment color, weight = kitni baar aane ki chance (zyada = zyada chance)
-// const WHEEL_SEGMENTS = [
-//   { label: "10% OFF",      color: "#4f46e5", weight: 3 },
-//   { label: "Mystery Gift", color: "#7c3aed", weight: 2 },
-//   { label: "₹50 OFF",      color: "#0891b2", weight: 2 },
-//   { label: "Try Again",    color: "#94a3b8", weight: 4 }, // zyada weight = zyada baar aayega
-//   { label: "Free Upgrade", color: "#d97706", weight: 1 },
-//   { label: "5% OFF",       color: "#db2777", weight: 3 },
+// let WHEEL_SEGMENTS = [
+//   // 1. THE RETURN HOOK (2% Chance - Customer ko wapas bulane ka trap)
+//   { label: "₹500 NEXT VISIT VOUCHER", color: "#f59e0b", weight: 2 },
+
+//   // 2. THE STOCK CLEARANCE (8% Chance - VIP feel ke sath)
+//   { label: "VIP: BUY 1 GET 1 FREE",   color: "#ef4444", weight: 8 },
+
+//   // 3. THE PHYSICAL JOY (15% Chance - Dead stock clear karne ka best tarika)
+//   { label: "FREE MYSTERY GIFT 🎁",  color: "#7c3aed", weight: 15 },
+
+//   // 4. THE HARD CASH (25% Chance - Direct paisa dikhao, percentage nahi)
+//   { label: "FLAT ₹100 CASHBACK*",     color: "#0891b2", weight: 25 },
+
+//   // 5. THE UPSELL WIN (50% Chance - The 999 Magic Rule!)
+//   { label: "FLAT ₹100 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
 // ];
+
 let WHEEL_SEGMENTS = [
-  // 1. THE RETURN HOOK (2% Chance - Customer ko wapas bulane ka trap)
-  { label: "₹500 NEXT VISIT VOUCHER", color: "#f59e0b", weight: 2 },
-
-  // 2. THE STOCK CLEARANCE (8% Chance - VIP feel ke sath)
-  { label: "VIP: BUY 1 GET 1 FREE",   color: "#ef4444", weight: 8 },
-
-  // 3. THE PHYSICAL JOY (15% Chance - Dead stock clear karne ka best tarika)
-  { label: "FREE MYSTERY GIFT 🎁",  color: "#7c3aed", weight: 15 },
-
-  // 4. THE HARD CASH (25% Chance - Direct paisa dikhao, percentage nahi)
-  { label: "FLAT ₹100 CASHBACK*",     color: "#0891b2", weight: 25 },
-
-  // 5. THE UPSELL WIN (50% Chance - The 999 Magic Rule!)
-  { label: "FLAT ₹100 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
+  { label: "LOADING OFFER 1...", color: "#4f46e5", weight: 40 },
+  { label: "LOADING OFFER 2...", color: "#0891b2", weight: 30 },
+  { label: "LOADING OFFER 3...", color: "#7c3aed", weight: 15 },
+  { label: "LOADING OFFER 4...", color: "#ef4444", weight: 10 },
+  { label: "LOADING OFFER 5...", color: "#10b981", weight: 4 },
+  { label: "LOADING JACKPOT...", color: "#f59e0b", weight: 1 }
 ];
 
 // ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
@@ -238,20 +237,6 @@ function playClickSound() {
   const shopId      = urlParams.get("id");    // URL se id nikalo
   const securityPin = urlParams.get("pin");   // URL se pin nikalo
 
-  // // Agar id nahi hai, invalid screen dikho
-  // if (!shopId || shopId.trim() === "") {
-  //   screenInvalid.classList.remove("hidden");
-  //   return; // Yahan se bahar nahi jaana
-  // }
-
-  // // Pin calculate karo aur match karo
-  // const expectedPin = (Number(shopId) * 847) + 3921;
-
-  // if (!securityPin || Number(securityPin) !== expectedPin) {
-  //   console.warn("Security check failed — wrong pin.");
-  //   document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
-  //   return;
-  // }
 
   // 1. Agar id ya pin nahi hai (Base URL pe)
     if (!shopId || !securityPin || shopId.trim() === "") {
@@ -291,21 +276,13 @@ function playClickSound() {
         // Already claimed — "Already Claimed!" screen dikho
         document.body.innerHTML = buildAlreadyClaimedHTML();
 
-        
-      // } else if (data.status === "pending") {
-      //   // User pehle spin kar chuka hai, result screen pe land karo
-      //   userName    = data.name;
-      //   wonPrize    = data.prize;
-      //   shopReviewUrl       = data.review_url   || "";
-      //   dynamicLinksFromSheet = data.social_links || [];
-
         } else if (data.status === "pending") {
       
       // 🚀 NAYA TRIGGER 1: Pending (Return) user ke liye wheel update karo
       if (data.offers && data.offers.length > 0) {
           updateWheelWithLiveOffers(data.offers);
       }
-
+        
       // User pehle spin kar chuka hai, result screen pe land karo
       userName    = data.name;
       wonPrize    = data.prize;
@@ -460,23 +437,17 @@ btnSpinNow.addEventListener("click", function() {
 // ================================================================
 // 🚀 NAYA JADOO: Backend ke offers ko wheel par paint karne wala function
 // ================================================================
+
 function updateWheelWithLiveOffers(liveOffers) {
-    // 6 Slices ke liye Premium Colors (Aakhiri wala Jackpot Black & Gold hai)
-    const premiumColors = [
-        { bg: "#FF3366" }, // Offer 1 (40% chance)
-        { bg: "#33CCFF" }, // Offer 2 (30% chance)
-        { bg: "#FF9900" }, // Offer 3 (15% chance)
-        { bg: "#9933CC" }, // Offer 4 (10% chance)
-        { bg: "#33CC66" }, // Offer 5 (4% chance)
-        { bg: "#111118" }  // Offer 6 (1% Jackpot)
-    ];
+    // 6 Slices ke liye Premium Colors
+    const fixedColors = ["#4f46e5", "#0891b2", "#7c3aed", "#ef4444", "#10b981", "#f59e0b"];
 
     // Purane WHEEL_SEGMENTS ko API wale data se replace karo
     WHEEL_SEGMENTS = liveOffers.map((offer, index) => {
         return {
-            label: offer.text,   // API ka 'text' yahan 'label' ban jayega
+            label: offer.text,     // API ka 'text' yahan 'label' ban jayega
             weight: offer.weight,
-            color: premiumColors[index].bg // API ke liye naya premium color
+            color: fixedColors[index] // Naya premium color
         };
     });
 
@@ -485,8 +456,42 @@ function updateWheelWithLiveOffers(liveOffers) {
     SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT;
 
     // Wheel ko screen par fresh draw karo (Angle 0 se shuru)
-    drawWheelAtAngle(0); 
+    if (typeof drawWheelAtAngle === "function") {
+        drawWheelAtAngle(0);
+    }
 }
+
+
+// function updateWheelWithLiveOffers(liveOffers) {
+//     // 6 Slices ke liye Premium Colors (Aakhiri wala Jackpot Black & Gold hai)
+//     const premiumColors = [
+//         { bg: "#FF3366" }, // Offer 1 (40% chance)
+//         { bg: "#33CCFF" }, // Offer 2 (30% chance)
+//         { bg: "#FF9900" }, // Offer 3 (15% chance)
+//         { bg: "#9933CC" }, // Offer 4 (10% chance)
+//         { bg: "#33CC66" }, // Offer 5 (4% chance)
+//         { bg: "#111118" }  // Offer 6 (1% Jackpot)
+//     ];
+
+//     // Purane WHEEL_SEGMENTS ko API wale data se replace karo
+//     WHEEL_SEGMENTS = liveOffers.map((offer, index) => {
+//         return {
+//             label: offer.text,   // API ka 'text' yahan 'label' ban jayega
+//             weight: offer.weight,
+//             color: premiumColors[index].bg // API ke liye naya premium color
+//         };
+//     });
+
+//     // Wheel ke angles ko wapas calculate karo (Ab yeh 6 hisson mein katega)
+//     SEGMENT_COUNT = WHEEL_SEGMENTS.length;
+//     SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT;
+
+//     // Wheel ko screen par fresh draw karo (Angle 0 se shuru)
+//     drawWheelAtAngle(0); 
+// }
+
+
+
 // ================================================================
 //  SECTION 9: WHEEL DRAWING (Canvas pe wheel banana)
 //  Canvas = HTML ka drawing area
