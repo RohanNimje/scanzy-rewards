@@ -58,7 +58,7 @@
 /* ============================================================
    PREMIUM LOADER ANIMATION
    ============================================================ */
-.premium-loader {
+/* .premium-loader {
   position: fixed;
   top: 0;
   left: 0;
@@ -85,6 +85,67 @@
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+} */
+
+/* --- SCANZY VIP LOADER STYLING --- */
+#loader-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999; 
+    transition: opacity 0.8s ease, visibility 0.8s;
+}
+
+.loader-container {
+    position: relative;
+    width: 220px; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.loader-logo {
+    width: 100%;
+    mix-blend-mode: multiply; 
+    animation: pulse-glow 2s infinite ease-in-out;
+}
+
+@keyframes pulse-glow {
+    0%, 100% { 
+        transform: scale(0.98); 
+        filter: drop-shadow(0 0 5px rgba(102, 204, 0, 0.4));
+    }
+    50% { 
+        transform: scale(1.05); 
+        filter: drop-shadow(0 0 20px rgba(102, 204, 0, 0.8));
+    }
+}
+
+.scan-line {
+    position: absolute;
+    width: 90%;
+    height: 3px;
+    background: linear-gradient(to right, transparent, #66cc00, transparent);
+    box-shadow: 0 0 15px #66cc00;
+    z-index: 10;
+    animation: scan-move 2s infinite ease-in-out;
+}
+
+@keyframes scan-move {
+    0% { top: 10%; opacity: 0; }
+    50% { opacity: 1; }
+    100% { top: 90%; opacity: 0; }
+}
+
+.fade-out {
+    opacity: 0 !important;
+    visibility: hidden !important;
 }
 
 /* ============================================================
