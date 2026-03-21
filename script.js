@@ -1381,3 +1381,21 @@ function switchToScreen(fromScreen, toScreen) {
     window.scrollTo({ top: 0, behavior: "smooth" }); // Top pe scroll
   }, 50); // 50ms delay taaki smooth transition ho
 }
+
+// --- SCANZY LOADER LOGIC ---
+window.addEventListener("load", function() {
+    const loader = document.getElementById("loader-wrapper");
+    
+    // Check if loader exists to avoid errors
+    if(loader) {
+        // 1.5 second ka delay taaki animation pura dikhe
+        setTimeout(() => {
+            loader.classList.add("fade-out");
+            
+            // Fade animation ke baad element ko completely hata do
+            setTimeout(() => {
+                loader.style.display = "none";
+            }, 1000);
+        }, 1500); 
+    }
+});
