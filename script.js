@@ -240,7 +240,7 @@ function playClickSound() {
 
   // 1. Agar id ya pin nahi hai (Base URL pe)
     if (!shopId || !securityPin || shopId.trim() === "") {
-        const loader = document.getElementById('premium-loader');
+        const loader = document.getElementById('loader-wrapper');
         if (loader) loader.style.display = 'none'; // Sabse pehle loader hatayenge!
         
         document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
@@ -251,7 +251,7 @@ function playClickSound() {
     const expectedPin = (Number(shopId) * 847) + 3921;
 
     if (Number(securityPin) !== expectedPin) {
-        const loader = document.getElementById('premium-loader');
+        const loader = document.getElementById('loader-wrapper');
         if (loader) loader.style.display = 'none'; // Yahan bhi pehle loader hatayenge!
         
         console.warn("Security check failed - wrong pin.");
@@ -268,7 +268,7 @@ function playClickSound() {
     .then(function(data) {
       
   // 👇 NAYA CODE: YAHAN LOADER KO GAYAB KARNA HAI 👇
-      const loader = document.getElementById('premium-loader');
+      const loader = document.getElementById('loader-wrapper');
       if (loader) loader.style.display = 'none';
       // 👆 ========================================== 👆
 
