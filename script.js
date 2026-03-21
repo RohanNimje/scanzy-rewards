@@ -231,67 +231,18 @@ function playClickSound() {
 //  Galat URL pe "Link Not Valid" dikhata hai
 // ================================================================
 
-// (function validateUrlOnLoad() {
+(function validateUrlOnLoad() {
 
-//   const urlParams   = new URLSearchParams(window.location.search);
-//   const shopId      = urlParams.get("id");    // URL se id nikalo
-//   const securityPin = urlParams.get("pin");   // URL se pin nikalo
-
-
-//   // 1. Agar id ya pin nahi hai (Base URL pe)
-//     if (!shopId || !securityPin || shopId.trim() === "") {
-//         const loader = document.getElementById('premium-loader');
-//         if (loader) loader.style.display = 'none'; // Sabse pehle loader hatayenge!
-        
-//         document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
-//         return; 
-//     }
-
-//     // Pin calculate karo aur match karo (Hacker Check)
-//     const expectedPin = (Number(shopId) * 847) + 3921;
-
-//     if (Number(securityPin) !== expectedPin) {
-//         const loader = document.getElementById('premium-loader');
-//         if (loader) loader.style.display = 'none'; // Yahan bhi pehle loader hatayenge!
-        
-//         console.warn("Security check failed - wrong pin.");
-//         document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
-//         return;
-//     }
-
-//   // ID valid hai, save kar lo
-//   currentQrId = shopId;
-
-//   // Google Sheet se data fetch karo
-//   fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
-//     .then(function(response) { return response.json(); })
-//     .then(function(data) {
-      
-//   // 👇 NAYA CODE: YAHAN LOADER KO GAYAB KARNA HAI 👇
-//       const loader = document.getElementById('premium-loader');
-//       if (loader) loader.style.display = 'none';
-      // 👆 ========================================== 👆
+  const urlParams   = new URLSearchParams(window.location.search);
+  const shopId      = urlParams.get("id");    // URL se id nikalo
+  const securityPin = urlParams.get("pin");   // URL se pin nikalo
 
 
-// Naya function: VIP Loader ko smoothly hatane ke liye
-function hideVipLoader() {
-    const loader = document.getElementById("loader-wrapper"); // Naya ID update kiya
-    if(loader) {
-        loader.classList.add("fade-out");
-        setTimeout(() => {
-            loader.style.display = "none";
-        }, 1000); // CSS transition ke hisaab se match karega
-    }
-}
-
-function validateUrlOnLoad() {
-    const urlParams   = new URLSearchParams(window.location.search);
-    const shopId      = urlParams.get("id");    // URL se id nikalo
-    const securityPin = urlParams.get("pin");   // URL se pin nikalo
-
-    // 1. Agar id ya pin nahi hai (Base URL pe)
+  // 1. Agar id ya pin nahi hai (Base URL pe)
     if (!shopId || !securityPin || shopId.trim() === "") {
-        hideVipLoader(); // Error aane par loader hatao aur error dikhao
+        const loader = document.getElementById('premium-loader');
+        if (loader) loader.style.display = 'none'; // Sabse pehle loader hatayenge!
+        
         document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
         return; 
     }
@@ -300,40 +251,26 @@ function validateUrlOnLoad() {
     const expectedPin = (Number(shopId) * 847) + 3921;
 
     if (Number(securityPin) !== expectedPin) {
-        hideVipLoader(); // Error aane par loader hatao
+        const loader = document.getElementById('premium-loader');
+        if (loader) loader.style.display = 'none'; // Yahan bhi pehle loader hatayenge!
+        
         console.warn("Security check failed - wrong pin.");
         document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
         return;
     }
 
-    // ID valid hai, save kar lo
-    currentQrId = shopId;
+  // ID valid hai, save kar lo
+  currentQrId = shopId;
 
-    // Google Sheet se data fetch karo
-    fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
-      .then(function(response) { return response.json(); })
-      .then(function(data) {
-          
-          // 👇 YAHAN HAI ASLI MAGIC 👇
-          // Jab Google Sheet se data 100% aa jayega, form set ho jayega, 
-          // TABHI humara VIP loader smoothly screen se hatega!
-          hideVipLoader(); 
-          
-          // Tera baaki ka code jo data set karta hai (e.g. shop name set karna etc.)
-          console.log("Data loaded successfully:", data);
-          
-      })
-      .catch(function(error) {
-          // Agar Google sheet load hone mein internet error aaye
-          hideVipLoader(); 
-          console.error("Error fetching data:", error);
-          document.body.innerHTML = buildInvalidPageHTML("Network error, please try again.");
-      });
-}
-
-// Function ko page khulte hi chalao
-validateUrlOnLoad();
-
+  // Google Sheet se data fetch karo
+  fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+      
+  // 👇 NAYA CODE: YAHAN LOADER KO GAYAB KARNA HAI 👇
+      const loader = document.getElementById('premium-loader');
+      if (loader) loader.style.display = 'none';
+      // 👆 ========================================== 👆
 
       if (data.status === "used") {
         // Already claimed — "Already Claimed!" screen dikho
