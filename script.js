@@ -1383,19 +1383,19 @@ function switchToScreen(fromScreen, toScreen) {
 }
 
 // --- SCANZY LOADER LOGIC ---
-// window.addEventListener("load", function() {
-//     const loader = document.getElementById("loader-wrapper");
+window.addEventListener("load", function() {
+    const loader = document.getElementById("loader-wrapper");
     
-//     // Check if loader exists to avoid errors
-//     if(loader) {
-//         // 1.5 second ka delay taaki animation pura dikhe
-//         setTimeout(() => {
-//             loader.classList.add("fade-out");
+    // Check if loader exists to avoid errors
+    if(loader) {
+        // 1.5 second ka delay taaki animation pura dikhe
+        setTimeout(() => {
+            loader.classList.add("fade-out");
             
-//             // Fade animation ke baad element ko completely hata do
-//             setTimeout(() => {
-//                 loader.style.display = "none";
-//             }, 1000);
-//         }, 1500); 
-//     }
-// });
+            // Fade animation ke baad element ko completely hata do
+            setTimeout(() => {
+                loader.style.display = "none";
+            }, 1000);
+        }, 1500); 
+    }
+});
