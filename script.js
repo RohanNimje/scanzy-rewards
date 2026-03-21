@@ -224,6 +224,148 @@ function playClickSound() {
 }
 
 
+// // ================================================================
+// //  SECTION 6: URL VALIDATION (Security check)
+// //  URL mein ?id=123&pin=xyz hona chahiye
+// //  Pin formula: (id * 847) + 3921 = expected pin
+// //  Galat URL pe "Link Not Valid" dikhata hai
+// // ================================================================
+
+// (function validateUrlOnLoad() {
+
+//   const urlParams   = new URLSearchParams(window.location.search);
+//   const shopId      = urlParams.get("id");    // URL se id nikalo
+//   const securityPin = urlParams.get("pin");   // URL se pin nikalo
+
+
+//   // 1. Agar id ya pin nahi hai (Base URL pe)
+//     if (!shopId || !securityPin || shopId.trim() === "") {
+//         const loader = document.getElementById('loader-wrapper');
+//         if (loader) loader.style.display = 'none'; // Sabse pehle loader hatayenge!
+        
+//         document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
+//         return; 
+//     }
+
+//     // Pin calculate karo aur match karo (Hacker Check)
+//     const expectedPin = (Number(shopId) * 847) + 3921;
+
+//     if (Number(securityPin) !== expectedPin) {
+//         const loader = document.getElementById('loader-wrapper');
+//         if (loader) loader.style.display = 'none'; // Yahan bhi pehle loader hatayenge!
+        
+//         console.warn("Security check failed - wrong pin.");
+//         document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
+//         return;
+//     }
+
+//   // ID valid hai, save kar lo
+//   currentQrId = shopId;
+
+//   // Google Sheet se data fetch karo
+//   fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
+//     .then(function(response) { return response.json(); })
+//     .then(function(data) {
+      
+//   // 👇 NAYA CODE: YAHAN LOADER KO GAYAB KARNA HAI 👇
+//       const loader = document.getElementById('loader-wrapper');
+//       if (loader) loader.style.display = 'none';
+//       // 👆 ========================================== 👆
+
+//       if (data.status === "used") {
+//         // Already claimed — "Already Claimed!" screen dikho
+//         document.body.innerHTML = buildAlreadyClaimedHTML();
+
+//         } else if (data.status === "pending") {
+      
+//       // 🚀 NAYA TRIGGER 1: Pending (Return) user ke liye wheel update karo
+//       if (data.offers && data.offers.length > 0) {
+//           updateWheelWithLiveOffers(data.offers);
+//       }
+        
+//       // User pehle spin kar chuka hai, result screen pe land karo
+//       userName    = data.name;
+//       wonPrize    = data.prize;
+//       shopReviewUrl       = data.review_url   || "";
+//       dynamicLinksFromSheet = data.social_links || [];
+
+//         showSponsorBanner(data.sponsors);
+//         appContainer.classList.remove("hidden");
+//         screenInvalid.classList.add("hidden");
+//         screenForm.classList.add("hidden");
+//         screenResult.classList.remove("hidden");
+//         resultPrizeText.textContent = wonPrize;
+//         resultNameLine.textContent  = "Welcome back, " + getFirstName(userName) + "!";
+
+//         setupStarRatingUI();
+//         createFloatingParticles();
+
+//         } else {
+
+//       // 🚀 NAYA TRIGGER 2: Naye user ke liye wheel update karo
+//       if (data.offers && data.offers.length > 0) {
+//           updateWheelWithLiveOffers(data.offers);
+//       }
+
+//       // Normal flow — form screen dikhao
+//       shopReviewUrl       = data.review_url   || "";
+//       dynamicLinksFromSheet = data.social_links || [];
+
+//         showSponsorBanner(data.sponsors);
+//         appContainer.classList.remove("hidden");
+//         createFloatingParticles();
+//       }
+
+//     })
+//     .catch(function(error) {
+//       console.error("API Error:", error);
+//     });
+
+// })(); // Ye function turant run hota hai page load hote hi
+
+
+// // Helper: "Rahul Sharma" se "Rahul" nikalna
+// function getFirstName(fullName) {
+//   return fullName.split(" ")[0];
+// }
+
+// // Invalid link page ka HTML
+// function buildInvalidPageHTML(message) {
+//   return `
+//     <div style="
+//       display:flex; flex-direction:column; align-items:center; justify-content:center;
+//       height:100vh; background:#f0f2f8; font-family:'Plus Jakarta Sans',sans-serif;
+//       text-align:center; padding:24px;
+//     ">
+//       <div style="font-size:60px; margin-bottom:18px;">🔒</div>
+//       <h2 style="font-size:1.7rem; font-weight:800; color:#ef4444; margin-bottom:10px;">Link Not Valid</h2>
+//       <p style="color:#6b7280; max-width:300px; line-height:1.7; margin-bottom:20px;">
+//         Please scan the official SmartSpin sticker at the store counter to access your reward.
+//       </p>
+//       <div style="padding:12px 20px; background:#fff; border:1.5px dashed #d1d5db; border-radius:14px; font-size:14px; color:#4f46e5; font-weight:700;">
+//         📍 Find the sticker near the billing counter
+//       </div>
+//     </div>
+//   `;
+// }
+
+// // Already claimed page ka HTML
+// function buildAlreadyClaimedHTML() {
+//   return `
+//     <div style="
+//       display:flex; flex-direction:column; align-items:center; justify-content:center;
+//       height:100vh; background:#f0f2f8; font-family:'Plus Jakarta Sans',sans-serif;
+//       text-align:center; padding:24px;
+//     ">
+//       <div style="font-size:60px; margin-bottom:14px;">✅</div>
+//       <h2 style="font-weight:800; font-size:1.6rem; color:#111827; margin-bottom:8px;">Already Claimed!</h2>
+//       <p style="color:#6b7280; max-width:80%;">This coupon has already been redeemed at the counter.</p>
+//     </div>
+//   `;
+// }
+
+
+
 // ================================================================
 //  SECTION 6: URL VALIDATION (Security check)
 //  URL mein ?id=123&pin=xyz hona chahiye
@@ -267,30 +409,27 @@ function playClickSound() {
     .then(function(response) { return response.json(); })
     .then(function(data) {
       
-  // 👇 NAYA CODE: YAHAN LOADER KO GAYAB KARNA HAI 👇
-      const loader = document.getElementById('loader-wrapper');
-      if (loader) loader.style.display = 'none';
-      // 👆 ========================================== 👆
+      // 👇 NAYA LOGIC: PEHLE WEBSITE KO DIKHAO, PHIR LOADER HATAO 👇
 
       if (data.status === "used") {
         // Already claimed — "Already Claimed!" screen dikho
         document.body.innerHTML = buildAlreadyClaimedHTML();
 
-        } else if (data.status === "pending") {
+      } else if (data.status === "pending") {
       
-      // 🚀 NAYA TRIGGER 1: Pending (Return) user ke liye wheel update karo
-      if (data.offers && data.offers.length > 0) {
-          updateWheelWithLiveOffers(data.offers);
-      }
-        
-      // User pehle spin kar chuka hai, result screen pe land karo
-      userName    = data.name;
-      wonPrize    = data.prize;
-      shopReviewUrl       = data.review_url   || "";
-      dynamicLinksFromSheet = data.social_links || [];
+        // 🚀 NAYA TRIGGER 1: Pending (Return) user ke liye wheel update karo
+        if (data.offers && data.offers.length > 0) {
+            updateWheelWithLiveOffers(data.offers);
+        }
+          
+        // User pehle spin kar chuka hai, result screen pe land karo
+        userName    = data.name;
+        wonPrize    = data.prize;
+        shopReviewUrl       = data.review_url   || "";
+        dynamicLinksFromSheet = data.social_links || [];
 
         showSponsorBanner(data.sponsors);
-        appContainer.classList.remove("hidden");
+        appContainer.classList.remove("hidden"); // <--- YE LINE WEBSITE KO DIKHAYEGI
         screenInvalid.classList.add("hidden");
         screenForm.classList.add("hidden");
         screenResult.classList.remove("hidden");
@@ -300,25 +439,42 @@ function playClickSound() {
         setupStarRatingUI();
         createFloatingParticles();
 
-        } else {
+      } else {
 
-      // 🚀 NAYA TRIGGER 2: Naye user ke liye wheel update karo
-      if (data.offers && data.offers.length > 0) {
-          updateWheelWithLiveOffers(data.offers);
-      }
+        // 🚀 NAYA TRIGGER 2: Naye user ke liye wheel update karo
+        if (data.offers && data.offers.length > 0) {
+            updateWheelWithLiveOffers(data.offers);
+        }
 
-      // Normal flow — form screen dikhao
-      shopReviewUrl       = data.review_url   || "";
-      dynamicLinksFromSheet = data.social_links || [];
+        // Normal flow — form screen dikhao
+        shopReviewUrl       = data.review_url   || "";
+        dynamicLinksFromSheet = data.social_links || [];
 
         showSponsorBanner(data.sponsors);
-        appContainer.classList.remove("hidden");
+        appContainer.classList.remove("hidden"); // <--- YE LINE WEBSITE KO DIKHAYEGI
         createFloatingParticles();
       }
+
+      // 👇 ASLI MAGIC YAHAN HAI 👇
+      // Ab jab teri website piche render ho chuki hai, ab loader ko fade-out karo
+      const loader = document.getElementById('loader-wrapper');
+      if (loader) {
+          loader.classList.add("fade-out"); // Fade animation shuru
+          
+          // 800ms (0.8s) wait karo jab tak CSS ka fade effect pura na ho jaye, 
+          // uske baad HTML se hamesha ke liye hata do
+          setTimeout(() => {
+              loader.style.display = 'none';
+          }, 800); 
+      }
+      // 👆 ========================================== 👆
 
     })
     .catch(function(error) {
       console.error("API Error:", error);
+      // Agar error aaye toh safety ke liye loader hata do
+      const loader = document.getElementById('loader-wrapper');
+      if (loader) loader.style.display = 'none';
     });
 
 })(); // Ye function turant run hota hai page load hote hi
