@@ -373,12 +373,24 @@ function playClickSound() {
 //  Galat URL pe "Link Not Valid" dikhata hai
 // ================================================================
 
+// (function validateUrlOnLoad() {
+
+//   const urlParams   = new URLSearchParams(window.location.search);
+//   const shopId      = urlParams.get("id");    // URL se id nikalo
+//   const securityPin = urlParams.get("pin");   // URL se pin nikalo
+
 (function validateUrlOnLoad() {
 
-  const urlParams   = new URLSearchParams(window.location.search);
-  const shopId      = urlParams.get("id");    // URL se id nikalo
-  const securityPin = urlParams.get("pin");   // URL se pin nikalo
+    const urlParams   = new URLSearchParams(window.location.search);
 
+    // 🛑 NAYA MAGIC (TRAFFIC POLICE): Agar URL mein shop ka naam hai, toh seedha claim.html par bhej do!
+    if (urlParams.has("shop")) {
+        window.location.replace("claim.html?shop=" + encodeURIComponent(urlParams.get("shop")));
+        return; 
+    }
+
+    const shopId      = urlParams.get("id");    // URL se id nikalo
+    const securityPin = urlParams.get("pin");   // URL se pin nikalo
 
   // 1. Agar id ya pin nahi hai (Base URL pe)
     if (!shopId || !securityPin || shopId.trim() === "") {
