@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScanZy - VIP Reward Pass</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        /* Main Background */
+        body { 
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); 
+            height: 100vh; display: flex; justify-content: center; align-items: center; color: white;
+            overflow: hidden; /* Page load par scroll band rakhne ke liye */
+        }
+
+        /* --- 1. TERA CUSTOM SCANZY LOADER STYLING --- */
+        #loader-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #ffffff; /* Logo ke liye white background */
+            display: flex; justify-content: center; align-items: center;
+            z-index: 99999; 
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+        .loader-container {
+            position: relative; width: 220px; display: flex;
+            justify-content: center; align-items: center;
+        }
+        .loader-logo {
+            width: 100%; mix-blend-mode: multiply; 
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(0.98); filter: drop-shadow(0 0 5px rgba(102, 204, 0, 0.4)); }
+            50% { transform: scale(1.05); filter: drop-shadow(0 0 20px rgba(102, 204, 0, 0.8)); }
+        }
+        .scan-line {
+            position: absolute; width: 90%; height: 3px;
+            background: linear-gradient(to right, transparent, #66cc00, transparent);
+            box-shadow: 0 0 15px #66cc00; z-index: 10;
+            animation: scan-move 2s infinite ease-in-out;
+        }
+        @keyframes scan-move {
+            0% { top: 10%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 90%; opacity: 0; }
+        }
+        .fade-out { opacity: 0 !important; visibility: hidden !important; }
+
+        /* --- 2. VIP PASS FORM STYLING --- */
+        .container {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1); padding: 40px 30px;
+            border-radius: 20px; text-align: center; width: 90%; max-width: 400px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            /* Shuru mein hide nahi karenge, loader iske upar cover karke rakhega */
+        }
+        .icon { font-size: 50px; margin-bottom: 10px; }
+        h2 { font-size: 24px; font-weight: 700; margin-bottom: 5px; color: #fff; }
+        .shop-name { color: #10b981; font-weight: 600; font-size: 18px; margin-bottom: 25px; display: block; }
+        
+        .input-group { position: relative; margin-bottom: 20px; }
+        input {
+            width: 100%; padding: 15px 20px; font-size: 16px; border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2);
+            color: white; outline: none; text-align: center; letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        input:focus { border-color: #8b5cf6; background: rgba(0,0,0,0.4); }
+        input::placeholder { color: rgba(255,255,255,0.4); letter-spacing: normal; }
+
+        button {
+            width: 100%; padding: 15px; font-size: 16px; font-weight: 700;
+            background: linear-gradient(90deg, #8b5cf6, #6d28d9); color: white;
+            border: none; border-radius: 12px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.3);
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 15px 25px rgba(139, 92, 246, 0.5); }
+
+        /* API Calling Spinner (Verification ke time) */
+        #api-loader { display: none; margin-top: 20px; }
+        .spinner {
+            width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1);
+            border-top-color: #10b981; border-radius: 50%;
+            animation: spin 1s linear infinite; margin: 0 auto 15px auto;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .loading-text { color: #10b981; font-weight: 600; font-size: 14px; letter-spacing: 1px; }
+
+        #error-msg { color: #ef4444; font-size: 14px; margin-top: 15px; font-weight: 600; display: none; }
+    </style>
+</head>
+<body>
+
+<div id="loader-wrapper">
+    <div class="loader-container">
+        <div class="scan-line"></div>
+        <img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1774086159/ScanZy-Logo_2_-Photoroom_aoz3if.png" 
+             class="loader-logo" alt="ScanZy Logo">
+    </div>
+</div>
+
+<div class="container">
+    <div class="icon">🔒</div>
+    <h2>Unlock Your VIP Pass</h2>
+    <span class="shop-name" id="shop-display">Loading Shop...</span>
+
+    <div id="form-section">
+        <div class="input-group">
+            <input type="number" id="mobile" placeholder="Enter 10-Digit Mobile No." oninput="if(this.value.length > 10) this.value = this.value.slice(0, 10);">
+        </div>
+        <button id="verify-btn" onclick="verifyPass()">Verify Secure Pass 🗝️</button>
+    </div>
+
+    <div id="api-loader">
+        <div class="spinner"></div>
+        <div class="loading-text">AUTHENTICATING VIP PASS...</div>
+    </div>
+
+    <div id="error-msg"></div>
+</div>
+
+<script>
+    // --- PART A: TERA CUSTOM PAGE LOAD ANIMATION ---
+    window.addEventListener("load", function() {
+        const loader = document.getElementById("loader-wrapper");
+        
+        setTimeout(() => {
+            loader.classList.add("fade-out");
+            
+            setTimeout(() => {
+                loader.style.display = "none";
+                document.body.style.overflow = "auto"; // Scroll wapas on kar do
+            }, 800); // 0.8s fade out time
+        }, 1500); 
+    });
+
+    // --- PART B: VIP PASS VERIFICATION LOGIC ---
+    
+    // ⚠️ YAHAN APNA LAMBA WALA GOOGLE SCRIPT URL DAALNA MAT BHOOLNA!
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyce-XYld2NeuOZOxUYI5ET_uRLP3aoB54E4Mh0rqr4PGzWONrEuBVeJd27grimGTNvA/exec";
+    const MAIN_APP_URL = "index.html"; 
+
+    // URL se dukan ka naam nikalna
+    const urlParams = new URLSearchParams(window.location.search);
+    const shopName = urlParams.get('shop');
+
+    if (shopName) {
+        document.getElementById('shop-display').innerText = "📍 " + shopName;
+    } else {
+        document.getElementById('shop-display').innerText = "⚠️ Invalid QR Code";
+        document.getElementById('shop-display').style.color = "#ef4444";
+        document.getElementById('form-section').style.display = "none";
+    }
+
+    function verifyPass() {
+        const mobile = document.getElementById('mobile').value;
+        const errorMsg = document.getElementById('error-msg');
+        
+        if (mobile.length !== 10) {
+            showError("Please enter a valid 10-digit number.");
+            return;
+        }
+
+        // UI Changes for Loading
+        errorMsg.style.display = "none";
+        document.getElementById('form-section').style.display = "none";
+        document.getElementById('api-loader').style.display = "block";
+
+        // API Call to Backend
+        fetch(`${GOOGLE_SCRIPT_URL}?action=check_mobile&phone=${mobile}&shop=${shopName}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "pending" && data.qr_id) {
+                    // 🎉 SUCCESS! Direct Welcome Page par bhej do
+                    window.location.href = `${MAIN_APP_URL}?id=${data.qr_id}`;
+                } else if (data.status === "used") {
+                    showError("This reward has already been claimed! 🚫");
+                } else {
+                    showError("No active rewards found at this shop. ❌");
+                }
+            })
+            .catch(error => {
+                showError("Network Error. Please try again.");
+            });
+    }
+
+    function showError(msg) {
+        document.getElementById('api-loader').style.display = "none";
+        document.getElementById('form-section').style.display = "block";
+        const errorMsg = document.getElementById('error-msg');
+        errorMsg.innerText = msg;
+        errorMsg.style.display = "block";
+    }
+</script>
+
+</body>
+</html>
