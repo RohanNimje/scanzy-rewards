@@ -382,13 +382,11 @@ function playClickSound() {
 (function validateUrlOnLoad() {
 
     const urlParams   = new URLSearchParams(window.location.search);
-
-    // 🛑 NAYA MAGIC (TRAFFIC POLICE): Agar URL mein shop ka naam hai, toh seedha claim.html par bhej do!
-    if (urlParams.has("shop")) {
-        window.location.replace("claim?shop=" + encodeURIComponent(urlParams.get("shop")));
-        return; 
-    }
-
+    // // 🛑 NAYA MAGIC (TRAFFIC POLICE): Agar URL mein shop ka naam hai, toh seedha claim.html par bhej do!
+    // if (urlParams.has("shop")) {
+    //     window.location.replace("claim?shop=" + encodeURIComponent(urlParams.get("shop")));
+    //     return; 
+    // }
     const shopId      = urlParams.get("id");    // URL se id nikalo
     const securityPin = urlParams.get("pin");   // URL se pin nikalo
 
