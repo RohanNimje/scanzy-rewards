@@ -385,7 +385,7 @@ function playClickSound() {
 
     // 🛑 NAYA MAGIC (TRAFFIC POLICE): Agar URL mein shop ka naam hai, toh seedha claim.html par bhej do!
     if (urlParams.has("shop")) {
-        window.location.replace("claim.html?shop=" + encodeURIComponent(urlParams.get("shop")));
+        window.location.replace("claim?shop=" + encodeURIComponent(urlParams.get("shop")));
         return; 
     }
 
