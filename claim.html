@@ -3,560 +3,927 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ScanZy — VIP Access</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <title>ScanZy — Secure Access</title>
+
+    <!-- Google Fonts: 3 fonts load kar rahe hain -->
+    <!-- Cormorant = headings ke liye (elegant serif) -->
+    <!-- DM Sans   = body text ke liye (clean readable) -->
+    <!-- DM Mono   = labels aur numbers ke liye (monospace) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
     <style>
+
+        /* =====================================================
+           SECTION 1: COLOR VARIABLES (Dark Mode Default)
+           Yahan sare colors ek jagah define hain.
+           Agar koi color change karna ho, sirf yahan karo.
+        ===================================================== */
         :root {
-            --gold: #c9a84c;
-            --gold-light: #e8cc7a;
-            --gold-dim: rgba(201, 168, 76, 0.15);
-            --surface: #0a0a0f;
-            --surface-2: #111118;
-            --surface-3: #1a1a24;
-            --border: rgba(201, 168, 76, 0.25);
-            --text-primary: #f0ece0;
-            --text-muted: rgba(240, 236, 224, 0.45);
-            --green: #2dd4a0;
-            --red: #e05252;
-            --mode: dark;
+            --gold:         #c9a84c;   /* Main gold color */
+            --gold-light:   #e8cc7a;   /* Lighter gold (glow ke liye) */
+            --gold-dim:     rgba(201,168,76,0.12); /* Transparent gold (icon bg) */
+            --surface:      #09090e;   /* Page background */
+            --surface-2:    #101018;   /* Card background */
+            --surface-3:    #181824;   /* Input field background */
+            --border:       rgba(201,168,76,0.18); /* Border color */
+            --text-primary: #ede9dc;   /* Main text color */
+            --text-muted:   rgba(237,233,220,0.4); /* Faded text */
+            --green:        #2dd4a0;   /* Active/success color */
+            --red:          #e05252;   /* Error color */
         }
+
+        /* =====================================================
+           SECTION 2: COLOR VARIABLES (Light Mode)
+           Jab user light mode toggle kare to ye colors use honge.
+           Body pe .light-mode class add hoti hai JS se.
+        ===================================================== */
         .light-mode {
-            --gold: #a07828;
-            --gold-light: #c9a84c;
-            --gold-dim: rgba(160, 120, 40, 0.1);
-            --surface: #f5f0e8;
-            --surface-2: #ffffff;
-            --surface-3: #f0ece0;
-            --border: rgba(160, 120, 40, 0.25);
-            --text-primary: #1a1408;
-            --text-muted: rgba(26, 20, 8, 0.45);
-            --green: #0d9e6e;
-            --red: #c0392b;
+            --gold:         #9a7220;
+            --gold-light:   #c9a84c;
+            --gold-dim:     rgba(154,114,32,0.1);
+            --surface:      #f2ede2;
+            --surface-2:    #faf7f0;
+            --surface-3:    #ede8db;
+            --border:       rgba(154,114,32,0.2);
+            --text-primary: #1c1608;
+            --text-muted:   rgba(28,22,8,0.42);
+            --green:        #0d9e72;
+            --red:          #c03535;
         }
 
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        /* =====================================================
+           SECTION 3: BASIC RESET
+           Browser ke default margin/padding hata do.
+        ===================================================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box; /* Sab elements same size calculation use karen */
+        }
 
+        /* Mobile pe blue highlight band karo tap par */
+        html {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* =====================================================
+           SECTION 4: PAGE / BODY STYLING
+        ===================================================== */
         body {
-            background: var(--surface);
-            min-height: 100vh;
+            background: var(--surface);         /* Dark background */
+            min-height: 100vh;                  /* Full screen height */
+            display: flex;                      /* Flexbox layout */
+            justify-content: center;            /* Horizontally center */
+            align-items: center;                /* Vertically center */
+            font-family: 'DM Sans', sans-serif; /* Default font */
+            color: var(--text-primary);         /* Default text color */
+            overflow: hidden;                   /* Scroll band karo */
+            transition: background 0.35s;       /* Theme change smooth ho */
+            -webkit-font-smoothing: antialiased; /* Fonts smooth dikhein */
+        }
+
+        /* Subtle gold glow corners (background decoration) */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0; /* top/right/bottom/left = 0 */
+            background:
+                radial-gradient(ellipse 55% 40% at 15% 0%,   rgba(201,168,76,0.07) 0%, transparent 55%),
+                radial-gradient(ellipse 45% 45% at 85% 100%, rgba(45,212,160,0.04) 0%, transparent 55%);
+            pointer-events: none; /* Click through ho sake */
+            z-index: 0;
+        }
+
+        /* Faint grid pattern (background texture) */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(201,168,76,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(201,168,76,0.03) 1px, transparent 1px);
+            background-size: 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* =====================================================
+           SECTION 5: THEME TOGGLE BUTTON (Top Right Corner)
+        ===================================================== */
+        .theme-btn {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 200;                        /* Sab ke upar */
+            width: 42px;
+            height: 42px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 50%;                  /* Round button */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s, border-color 0.3s;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+        }
+        .theme-btn:active {
+            transform: scale(0.94); /* Press effect */
+        }
+        .theme-btn svg {
+            width: 17px;
+            height: 17px;
+            pointer-events: none; /* Click icon se na jaye, button se jaye */
+        }
+
+        /* Dark mode mein moon dikhao, sun chhupao */
+        #sun-icon  { display: none; }
+        #moon-icon { display: block; }
+
+        /* Light mode mein sun dikhao, moon chhupao */
+        .light-mode #sun-icon  { display: block; }
+        .light-mode #moon-icon { display: none; }
+
+        /* =====================================================
+           SECTION 6: LOADING SCREEN (Page open hone par)
+        ===================================================== */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;               /* White background so logo visible ho */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;                     /* Sab ke upar */
+            gap: 28px;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        /* JS se .hide class add hogi, tab loader fade out hoga */
+        #loader.hide {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Logo wrapper (rings ke saath) */
+        .loader-wrap {
+            position: relative;
+            width: 180px;
+            height: 180px;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-family: 'DM Sans', sans-serif;
-            color: var(--text-primary);
-            overflow: hidden;
-            transition: background 0.4s;
         }
 
-        body::before {
-            content: '';
-            position: fixed; inset: 0;
-            background:
-                radial-gradient(ellipse 60% 40% at 20% 0%, rgba(201,168,76,0.08) 0%, transparent 60%),
-                radial-gradient(ellipse 50% 50% at 80% 100%, rgba(45,212,160,0.05) 0%, transparent 60%);
-            pointer-events: none; z-index: 0;
-            transition: opacity 0.4s;
-        }
-        body::after {
-            content: '';
-            position: fixed; inset: 0;
-            background-image:
-                linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
-            background-size: 40px 40px;
-            pointer-events: none; z-index: 0;
-        }
-
-        /* ── THEME TOGGLE ── */
-        .theme-btn {
-            position: fixed; top: 20px; right: 20px;
-            z-index: 100;
-            width: 44px; height: 44px;
-            background: var(--surface-2);
-            border: 1px solid var(--border);
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-            transition: background 0.3s, border 0.3s, transform 0.2s;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
-        .theme-btn:hover { transform: scale(1.08); }
-        .theme-btn svg { width: 18px; height: 18px; }
-        #sun-icon { display: none; }
-        #moon-icon { display: block; }
-        .light-mode #sun-icon { display: block; }
-        .light-mode #moon-icon { display: none; }
-
-        /* ── LOADER ── */
-        #loader {
-            position: fixed; inset: 0;
-            background: #ffffff;
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            z-index: 9999; gap: 32px;
-            transition: opacity 0.9s cubic-bezier(0.4,0,0.2,1), visibility 0.9s;
-        }
-        #loader.hide { opacity: 0; visibility: hidden; }
-
-        .loader-logo-wrap {
+        /* ScanZy logo image */
+        .loader-wrap img {
+            width: 115px;
             position: relative;
-            width: 200px; height: 200px;
-            display: flex; justify-content: center; align-items: center;
+            z-index: 2;
+            /* Breathing glow animation */
+            animation: lBreath 2.4s ease-in-out infinite;
         }
-        /* Logo on white background — no blend mode */
-        .loader-logo-wrap img {
-            width: 130px;
-            position: relative; z-index: 2;
-            animation: logoBreath 2.5s ease-in-out infinite;
+
+        /* Logo breathing animation */
+        @keyframes lBreath {
+            0%, 100% { filter: drop-shadow(0 0 8px rgba(102,204,0,0.45)); transform: scale(1); }
+            50%       { filter: drop-shadow(0 0 22px rgba(102,204,0,0.85)); transform: scale(1.04); }
         }
-        @keyframes logoBreath {
-            0%,100% { filter: drop-shadow(0 0 10px rgba(102,204,0,0.5)); transform: scale(1); }
-            50% { filter: drop-shadow(0 0 28px rgba(102,204,0,0.9)); transform: scale(1.05); }
-        }
-        .loader-ring {
-            position: absolute; inset: 0;
+
+        /* Rotating ring around logo */
+        .ring {
+            position: absolute;
+            inset: 0;
             border-radius: 50%;
-            border: 1.5px solid rgba(102,204,0,0.2);
-            border-top-color: #66cc00;
-            animation: ringRotate 1.8s linear infinite;
+            border: 1.5px solid rgba(102,204,0,0.18); /* Almost transparent green */
+            border-top-color: #66cc00;                /* Top part bright green */
+            animation: rSpin 1.7s linear infinite;
         }
-        .loader-ring-2 {
-            inset: 10px;
+
+        /* Second ring (slightly smaller, reverse direction) */
+        .ring2 {
+            inset: 12px;
             border-color: transparent;
-            border-bottom-color: rgba(102,204,0,0.4);
-            animation-duration: 2.6s;
+            border-bottom-color: rgba(102,204,0,0.35);
+            animation-duration: 2.5s;
             animation-direction: reverse;
         }
-        @keyframes ringRotate { 100% { transform: rotate(360deg); } }
 
+        /* Spin animation */
+        @keyframes rSpin { to { transform: rotate(360deg); } }
+
+        /* "Initializing Secure Session" text under logo */
         .loader-label {
             font-family: 'DM Mono', monospace;
-            font-size: 11px; letter-spacing: 4px;
-            color: #555; text-transform: uppercase;
-            animation: labelPulse 1.5s ease-in-out infinite;
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: #777;
+            text-transform: uppercase;
+            animation: blink 1.6s ease-in-out infinite;
         }
-        @keyframes labelPulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
 
-        /* ── CARD ── */
+        /* Blinking animation */
+        @keyframes blink { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+        /* =====================================================
+           SECTION 7: MAIN CARD
+        ===================================================== */
         .card {
-            position: relative; z-index: 1;
-            width: min(430px, 92vw);
+            position: relative;
+            z-index: 1;
+            width: min(420px, 92vw);           /* Max 420px, mobile pe 92% */
             background: var(--surface-2);
             border: 1px solid var(--border);
-            border-radius: 6px; overflow: hidden;
-            box-shadow: 0 0 0 1px rgba(201,168,76,0.05), 0 40px 80px rgba(0,0,0,0.5);
-            opacity: 0; transform: translateY(22px);
-            animation: cardReveal 0.7s 2.5s cubic-bezier(0.2,0,0,1) forwards;
-            transition: background 0.4s, border-color 0.4s;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow:
+                0 32px 72px rgba(0,0,0,0.48),  /* Deep shadow */
+                0 0 0 1px rgba(201,168,76,0.04); /* Subtle outer glow */
+            /* Card ko animate karo — pehle invisible, phir slide up */
+            opacity: 0;
+            transform: translateY(18px);
+            animation: cReveal 0.65s 2.3s cubic-bezier(0.16,1,0.3,1) forwards;
+            transition: background 0.35s, border-color 0.35s;
         }
-        @keyframes cardReveal { to { opacity:1; transform:translateY(0); } }
 
-        .card-top-bar {
-            height: 3px;
-            background: linear-gradient(90deg, transparent, var(--gold), var(--gold-light), var(--gold), transparent);
+        /* Card reveal animation */
+        @keyframes cReveal {
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Header */
+        /* Gold shimmer line at top of card */
+        .top-bar {
+            height: 2px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                var(--gold) 30%,
+                var(--gold-light) 50%,
+                var(--gold) 70%,
+                transparent 100%
+            );
+        }
+
+        /* =====================================================
+           SECTION 8: CARD HEADER (Lock icon + title)
+        ===================================================== */
         .card-header {
-            padding: 28px 30px 22px;
+            padding: 26px 28px 20px;
             border-bottom: 1px solid var(--border);
-            display: flex; align-items: center; gap: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
         }
-        .header-icon {
-            width: 46px; height: 46px;
+
+        /* Lock icon box */
+        .h-icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;                 /* Size change mat karo */
             background: var(--gold-dim);
             border: 1px solid var(--border);
             border-radius: 4px;
-            display: flex; align-items: center; justify-content: center;
-            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .header-icon svg { width: 20px; height: 20px; }
-        .header-tag {
+        .h-icon svg { width: 19px; height: 19px; }
+
+        /* "Reward Access" small label */
+        .h-tag {
             font-family: 'DM Mono', monospace;
-            font-size: 10px; letter-spacing: 3px;
-            color: var(--gold); text-transform: uppercase;
+            font-size: 9.5px;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-transform: uppercase;
             margin-bottom: 5px;
         }
-        .header-title {
+
+        /* "Verify Your Identity" heading */
+        .h-title {
             font-family: 'Cormorant Garamond', serif;
-            font-size: 24px; font-weight: 400;
-            color: var(--text-primary); line-height: 1.2;
+            font-size: 23px;
+            font-weight: 400;
+            color: var(--text-primary);
+            line-height: 1.2;
         }
 
-        /* ── SHOP NAME — BIG HERO ── */
+        /* =====================================================
+           SECTION 9: SHOP NAME SECTION (Big gold text)
+        ===================================================== */
         .shop-hero {
-            padding: 28px 30px 22px;
-            border-bottom: 1px solid rgba(201,168,76,0.1);
+            padding: 26px 28px 20px;
+            border-bottom: 1px solid var(--border);
             text-align: center;
         }
+
+        /* "Exclusive Offer At" small label */
         .shop-eyebrow {
             font-family: 'DM Mono', monospace;
-            font-size: 10px; letter-spacing: 3px;
-            color: var(--text-muted); text-transform: uppercase;
+            font-size: 9.5px;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            text-transform: uppercase;
             margin-bottom: 10px;
         }
-        .shop-name-big {
+
+        /* Big shop name — dukan ka naam yahan aata hai */
+        .shop-name {
             font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(30px, 6vw, 46px);
+            font-size: clamp(28px, 5.5vw, 44px); /* Responsive size */
             font-weight: 600;
             color: var(--gold-light);
-            letter-spacing: 1px;
             line-height: 1.1;
-            text-shadow: 0 0 30px rgba(201,168,76,0.3);
-            animation: shopGlow 3s ease-in-out infinite;
+            animation: sGlow 3.5s ease-in-out infinite;
         }
-        @keyframes shopGlow {
-            0%,100%{ text-shadow: 0 0 20px rgba(201,168,76,0.25); }
-            50%{ text-shadow: 0 0 40px rgba(201,168,76,0.5), 0 0 80px rgba(201,168,76,0.2); }
+
+        /* Shop name gold glow animation */
+        @keyframes sGlow {
+            0%, 100% { text-shadow: 0 0 18px rgba(201,168,76,0.2); }
+            50%       { text-shadow: 0 0 36px rgba(201,168,76,0.45), 0 0 70px rgba(201,168,76,0.15); }
         }
-        .shop-live-row {
-            display: flex; align-items: center;
-            justify-content: center; gap: 8px;
+
+        /* Green dot + "Active Reward Available" row */
+        .shop-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
             margin-top: 10px;
         }
-        .shop-dot {
-            width: 7px; height: 7px;
-            background: var(--green); border-radius: 50%;
-            box-shadow: 0 0 8px var(--green);
-            animation: dotPulse 2s infinite;
+
+        /* Blinking green dot */
+        .sdot {
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 7px var(--green);
+            animation: dotP 2.2s ease-in-out infinite;
         }
-        @keyframes dotPulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
-        .shop-live-text {
+        @keyframes dotP { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+        /* "Active Reward Available" text */
+        .slabel {
             font-family: 'DM Mono', monospace;
-            font-size: 10px; letter-spacing: 2px;
-            color: var(--green); text-transform: uppercase;
+            font-size: 9.5px;
+            letter-spacing: 2px;
+            color: var(--green);
+            text-transform: uppercase;
         }
 
-        /* Body */
-        .card-body { padding: 24px 30px 28px; }
+        /* =====================================================
+           SECTION 10: FORM AREA (Input + Button)
+        ===================================================== */
+        .card-body {
+            padding: 22px 28px 26px;
+        }
 
-        .input-label {
+        /* "Registered Mobile Number" label */
+        .inp-label {
             display: block;
             font-family: 'DM Mono', monospace;
-            font-size: 10px; letter-spacing: 2.5px;
-            color: var(--text-muted); text-transform: uppercase;
-            margin-bottom: 10px;
+            font-size: 9.5px;
+            letter-spacing: 2.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 9px;
         }
-        .input-wrap {
-            position: relative; margin-bottom: 18px;
+
+        /* Input field wrapper */
+        .inp-wrap {
+            position: relative;
+            margin-bottom: 16px;
         }
-        .input-wrap input {
-            width: 100%; padding: 14px 18px;
+
+        /* Number input field */
+        .inp-wrap input {
+            width: 100%;
+            padding: 13px 16px;
             background: var(--surface-3);
-            border: 1px solid rgba(201,168,76,0.15);
+            border: 1px solid rgba(201,168,76,0.14);
             border-radius: 4px;
+            outline: none;
             color: var(--text-primary);
             font-family: 'DM Mono', monospace;
-            font-size: 18px; letter-spacing: 5px;
-            text-align: center; outline: none;
-            transition: border-color 0.25s, box-shadow 0.25s;
-            -moz-appearance: textfield;
+            font-size: 17px;
+            letter-spacing: 5px;             /* Numbers ke beech space */
+            text-align: center;
+            transition: border-color 0.22s, box-shadow 0.22s, background 0.22s;
         }
-        .input-wrap input::-webkit-outer-spin-button,
-        .input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; }
-        .input-wrap input::placeholder {
-            font-size: 12px; letter-spacing: 2px;
+
+        /* Number spinner arrows hata do (Chrome/Safari) */
+        .inp-wrap input::-webkit-outer-spin-button,
+        .inp-wrap input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        /* Number spinner arrows hata do (Firefox) */
+        .inp-wrap input[type=number] {
+            appearance: textfield;
+        }
+
+        /* Placeholder style */
+        .inp-wrap input::placeholder {
+            font-size: 11px;
+            letter-spacing: 2px;
             color: var(--text-muted);
         }
-        .input-wrap input:focus {
-            border-color: rgba(201,168,76,0.55);
-            box-shadow: 0 0 0 3px rgba(201,168,76,0.08);
+
+        /* Focus state — jab user click kare input pe */
+        .inp-wrap input:focus {
+            border-color: rgba(201,168,76,0.5);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.07);
+            background: var(--surface-2);
         }
-        .input-wrap::after {
+
+        /* Gold sweep line under input when focused */
+        .inp-wrap::after {
             content: '';
-            position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+            position: absolute;
+            left: 0; right: 0; bottom: -1px;
+            height: 1px;
             background: linear-gradient(90deg, transparent, var(--gold), transparent);
-            opacity: 0; transform: scaleX(0.3);
-            transition: opacity 0.3s, transform 0.3s;
+            opacity: 0;
+            transform: scaleX(0.2);
+            transition: opacity 0.28s, transform 0.28s;
+            pointer-events: none;
         }
-        .input-wrap:focus-within::after { opacity:1; transform:scaleX(1); }
+        .inp-wrap:focus-within::after {
+            opacity: 1;
+            transform: scaleX(1);
+        }
 
-        .btn-primary {
-            width: 100%; padding: 15px;
-            background: linear-gradient(135deg, #c9a84c 0%, #a8862e 100%);
-            color: #1a1000;
+        /* "Authenticate & Continue" button */
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #c9a84c 0%, #a07228 100%);
+            color: #160f00;               /* Dark text on gold button */
             font-family: 'DM Sans', sans-serif;
-            font-size: 13px; font-weight: 600;
-            letter-spacing: 2.5px; text-transform: uppercase;
-            border: none; border-radius: 4px;
-            cursor: pointer; position: relative; overflow: hidden;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .btn-primary::before {
-            content: '';
-            position: absolute; inset: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 50%);
-            opacity: 0; transition: opacity 0.3s;
-        }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(201,168,76,0.35); }
-        .btn-primary:hover::before { opacity:1; }
-        .btn-primary:active { transform: translateY(0); }
-
-        /* API Loader */
-        #api-loader { display:none; padding: 16px 0 8px; text-align: center; }
-        .verify-bar { height: 2px; background: var(--surface-3); border-radius:1px; overflow:hidden; margin-bottom:16px; }
-        .verify-bar-fill {
-            height:100%; width:0%;
-            background: linear-gradient(90deg, var(--gold), var(--gold-light));
-            animation: barFill 2.5s ease-in-out infinite;
-        }
-        @keyframes barFill { 0%{width:0%;opacity:1} 70%{width:85%;opacity:1} 100%{width:100%;opacity:0} }
-        .verify-status {
-            font-family: 'DM Mono', monospace;
-            font-size: 11px; letter-spacing: 3px; color: var(--gold);
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 2.5px;
             text-transform: uppercase;
-            animation: labelPulse 1.2s ease-in-out infinite;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.18s, box-shadow 0.18s;
         }
-        .verify-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
 
+        /* Shine effect on button hover */
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, transparent 55%);
+            opacity: 0;
+            transition: opacity 0.25s;
+            pointer-events: none;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(201,168,76,0.28);
+        }
+        .btn:hover::after { opacity: 1; }
+        .btn:active { transform: translateY(0); box-shadow: none; }
+
+        /* =====================================================
+           SECTION 11: LOADING STATE (API call ke waqt)
+        ===================================================== */
+        #api-loader {
+            display: none; /* Default hidden, JS se show hoga */
+            padding: 14px 0 6px;
+        }
+
+        /* Progress bar container */
+        .vbar {
+            height: 2px;
+            background: var(--surface-3);
+            border-radius: 1px;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        /* Moving gold fill inside progress bar */
+        .vbar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            border-radius: 1px;
+            animation: vFill 2.4s ease-in-out infinite;
+        }
+        @keyframes vFill {
+            0%   { width: 0%;   opacity: 1; }
+            65%  { width: 82%;  opacity: 1; }
+            100% { width: 100%; opacity: 0; }
+        }
+
+        /* "Authenticating" status text */
+        .vstatus {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-transform: uppercase;
+            text-align: center;
+            animation: blink 1.3s ease-in-out infinite;
+        }
+
+        /* Sub text below status */
+        .vsub {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 5px;
+        }
+
+        /* =====================================================
+           SECTION 12: ERROR MESSAGE BOX
+        ===================================================== */
         #error-msg {
-            display:none; margin-top:16px; padding:12px 14px;
-            background: rgba(224,82,82,0.08);
-            border: 1px solid rgba(224,82,82,0.25);
-            border-radius: 4px; font-size:13px; color:#e88; letter-spacing:0.2px;
+            display: none; /* Hidden by default */
+            margin-top: 14px;
+            padding: 11px 14px;
+            background: rgba(224,82,82,0.07);
+            border: 1px solid rgba(224,82,82,0.22);
+            border-radius: 4px;
+            font-size: 12.5px;
+            color: #e08080;
+            letter-spacing: 0.2px;
         }
 
-        /* Footer */
+        /* =====================================================
+           SECTION 13: CARD FOOTER
+        ===================================================== */
         .card-footer {
-            padding: 14px 30px 18px;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            border-top: 1px solid rgba(201,168,76,0.08);
+            padding: 13px 28px 17px;
+            border-top: 1px solid rgba(201,168,76,0.07);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
-        .footer-lock { width:12px; height:12px; opacity:0.3; }
-        .footer-text { font-size:11px; color:var(--text-muted); letter-spacing:0.3px; }
+
+        /* Small lock icon */
+        .flock {
+            width: 11px;
+            height: 11px;
+            opacity: 0.28;
+        }
+
+        /* "256-bit encrypted · Powered by ScanZy" */
+        .ftext {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+        }
+
     </style>
 </head>
 <body>
 
-<!-- THEME TOGGLE -->
-<button class="theme-btn" onclick="toggleTheme()" title="Toggle light/dark">
-    <svg id="moon-icon" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-    </svg>
-    <svg id="sun-icon" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round">
-        <circle cx="12" cy="12" r="5"/>
-        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
-    </svg>
-</button>
-
-<!-- LOADER -->
-<div id="loader">
-    <div class="loader-logo-wrap">
-        <div class="loader-ring"></div>
-        <div class="loader-ring loader-ring-2"></div>
-        <img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1774086159/ScanZy-Logo_2_-Photoroom_aoz3if.png" alt="ScanZy">
-    </div>
-    <div class="loader-label">Initializing Secure Access</div>
-</div>
-
-<!-- CARD -->
-<div class="card">
-    <div class="card-top-bar"></div>
-
-    <div class="card-header">
-        <div class="header-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="11" width="18" height="11" rx="2"/>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-        </div>
-        <div>
-            <div class="header-tag">VIP Reward Pass</div>
-            <div class="header-title">Verify Your Identity</div>
-        </div>
-    </div>
-
-    <!-- BIG SHOP NAME SECTION -->
-    <div class="shop-hero">
-        <div class="shop-eyebrow">Exclusive Offer At</div>
-        <div class="shop-name-big" id="shop-display">Loading...</div>
-        <div class="shop-live-row">
-            <div class="shop-dot"></div>
-            <div class="shop-live-text">Active Reward Available</div>
-        </div>
-    </div>
-
-    <div class="card-body">
-        <div id="form-section">
-            <label class="input-label" for="mobile">Registered Mobile Number</label>
-            <div class="input-wrap">
-                <input type="number" id="mobile" placeholder="_ _ _ _ _ _ _ _ _ _"
-                    oninput="if(this.value.length > 10) this.value = this.value.slice(0, 10);">
-            </div>
-            <button class="btn-primary" onclick="verifyPass()">Authenticate Pass</button>
-            <div id="error-msg"></div>
-        </div>
-
-        <div id="api-loader">
-            <div class="verify-bar"><div class="verify-bar-fill"></div></div>
-            <div class="verify-status">Authenticating</div>
-            <div class="verify-sub">Checking your credentials — please wait</div>
-        </div>
-    </div>
-
-    <div class="card-footer">
-        <svg class="footer-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="2" y="7" width="12" height="8" rx="1.5"/>
-            <path d="M5 7V5a3 3 0 0 1 6 0v2"/>
+    <!-- ================================================
+         THEME TOGGLE BUTTON (Top Right)
+         Dark/Light mode switch
+    ================================================ -->
+    <button class="theme-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">
+        <!-- Moon icon = dark mode mein dikhega -->
+        <svg id="moon-icon" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
-        <span class="footer-text">End-to-end encrypted · Powered by ScanZy</span>
+        <!-- Sun icon = light mode mein dikhega -->
+        <svg id="sun-icon" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5"/>
+            <line x1="12" y1="2"    x2="12" y2="4.5"/>
+            <line x1="12" y1="19.5" x2="12" y2="22"/>
+            <line x1="4.93"  y1="4.93"  x2="6.64"  y2="6.64"/>
+            <line x1="17.36" y1="17.36" x2="19.07" y2="19.07"/>
+            <line x1="2"    y1="12" x2="4.5"  y2="12"/>
+            <line x1="19.5" y1="12" x2="22"   y2="12"/>
+            <line x1="4.93"  y1="19.07" x2="6.64"  y2="17.36"/>
+            <line x1="17.36" y1="6.64"  x2="19.07" y2="4.93"/>
+        </svg>
+    </button>
+
+    <!-- ================================================
+         LOADER (Page load hone par dikhta hai)
+         White background pe ScanZy logo + spinning rings
+    ================================================ -->
+    <div id="loader">
+        <div class="loader-wrap">
+            <div class="ring"></div>       <!-- Outer spinning ring -->
+            <div class="ring ring2"></div> <!-- Inner spinning ring (reverse) -->
+            <img
+                src="https://res.cloudinary.com/doyiqcna9/image/upload/v1774086159/ScanZy-Logo_2_-Photoroom_aoz3if.png"
+                alt="ScanZy"
+                draggable="false">
+        </div>
+        <div class="loader-label">Initializing Secure Session</div>
     </div>
-</div>
 
-<script>
-// ── SOUNDS using Web Audio API (no external files needed) ──
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-let audioCtx;
+    <!-- ================================================
+         MAIN CARD
+    ================================================ -->
+    <div class="card" id="mainCard">
 
-function getAudioCtx() {
-    if (!audioCtx) audioCtx = new AudioCtx();
-    return audioCtx;
-}
+        <!-- Gold shimmer line at top -->
+        <div class="top-bar"></div>
 
-function playSound(type) {
-    try {
-        const ctx = getAudioCtx();
+        <!-- Header: Lock icon + Title -->
+        <div class="card-header">
+            <div class="h-icon">
+                <!-- Lock SVG icon -->
+                <svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <div>
+                <div class="h-tag">Reward Access</div>
+                <div class="h-title">Verify Your Identity</div>
+            </div>
+        </div>
 
-        if (type === 'startup') {
-            // Rising chime — elegant startup
-            [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.13);
-                gain.gain.setValueAtTime(0, ctx.currentTime + i * 0.13);
-                gain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + i * 0.13 + 0.05);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.13 + 0.4);
-                osc.start(ctx.currentTime + i * 0.13);
-                osc.stop(ctx.currentTime + i * 0.13 + 0.4);
-            });
-        }
+        <!-- Shop Name Section -->
+        <div class="shop-hero">
+            <div class="shop-eyebrow">Exclusive Offer At</div>
+            <!-- Dukan ka naam URL se aayega (JS inject karega) -->
+            <div class="shop-name" id="shop-display">—</div>
+            <div class="shop-live">
+                <div class="sdot"></div>
+                <span class="slabel">Active Reward Available</span>
+            </div>
+        </div>
 
-        if (type === 'click') {
-            // Soft mechanical click
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain); gain.connect(ctx.destination);
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(800, ctx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.08);
-            gain.gain.setValueAtTime(0.15, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-            osc.start(); osc.stop(ctx.currentTime + 0.1);
-        }
+        <!-- Form Body -->
+        <div class="card-body">
 
-        if (type === 'success') {
-            // Warm success chord
-            [[523.25, 0], [659.25, 0.08], [783.99, 0.16], [1046.5, 0.26]].forEach(([freq, delay]) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.type = 'sine';
-                osc.frequency.value = freq;
-                gain.gain.setValueAtTime(0, ctx.currentTime + delay);
-                gain.gain.linearRampToValueAtTime(0.1, ctx.currentTime + delay + 0.06);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.6);
-                osc.start(ctx.currentTime + delay);
-                osc.stop(ctx.currentTime + delay + 0.6);
-            });
-        }
+            <!-- FORM — Mobile number input + button -->
+            <div id="form-section">
+                <label class="inp-label" for="mobile">Registered Mobile Number</label>
+                <div class="inp-wrap">
+                    <input
+                        type="number"
+                        id="mobile"
+                        placeholder="_ _ _ _ _ _ _ _ _ _"
+                        autocomplete="tel"
+                        inputmode="numeric"
+                        oninput="if(this.value.length > 10) this.value = this.value.slice(0, 10);">
+                        <!-- oninput: 10 digit se zyada type hone nahi deta -->
+                </div>
+                <button class="btn" id="authBtn">Authenticate &amp; Continue</button>
 
-        if (type === 'error') {
-            // Low buzz error
-            [220, 196].forEach((freq, i) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.type = 'sawtooth';
-                osc.frequency.value = freq;
-                gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.18);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.25);
-                osc.start(ctx.currentTime + i * 0.18);
-                osc.stop(ctx.currentTime + i * 0.18 + 0.25);
-            });
-        }
-    } catch(e) {}
-}
+                <!-- Error message (hidden by default) -->
+                <div id="error-msg" role="alert"></div>
+            </div>
 
-// ── LOADER ──
-window.addEventListener('load', () => {
-    playSound('startup');
-    setTimeout(() => {
-        document.getElementById('loader').classList.add('hide');
-        setTimeout(() => document.getElementById('loader').style.display = 'none', 900);
-    }, 1900);
-});
+            <!-- API LOADER — jab number verify ho raha ho -->
+            <div id="api-loader">
+                <div class="vbar">
+                    <div class="vbar-fill"></div> <!-- Animated gold bar -->
+                </div>
+                <div class="vstatus">Authenticating</div>
+                <div class="vsub">Verifying credentials, please wait…</div>
+            </div>
 
-// ── THEME TOGGLE ──
-function toggleTheme() {
-    playSound('click');
-    document.body.classList.toggle('light-mode');
-}
+        </div>
 
-// ── SHOP NAME ──
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyce-XYld2NeuOZOxUYI5ET_uRLP3aoB54E4Mh0rqr4PGzWONrEuBVeJd27grimGTNvA/exec";
-const MAIN_APP_URL = "/";
-const urlParams = new URLSearchParams(window.location.search);
-const shopName = urlParams.get('shop');
+        <!-- Footer -->
+        <div class="card-footer">
+            <!-- Small lock icon -->
+            <svg class="flock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="2" y="7" width="12" height="8" rx="1.5"/>
+                <path d="M5 7V5a3 3 0 0 1 6 0v2"/>
+            </svg>
+            <span class="ftext">256-bit encrypted · Powered by ScanZy</span>
+        </div>
 
-if (shopName) {
-    document.getElementById('shop-display').innerText = shopName;
-} else {
-    document.getElementById('shop-display').innerText = 'Invalid QR Code';
-    document.getElementById('shop-display').style.color = 'var(--red)';
-    document.querySelector('.shop-eyebrow').innerText = '⚠️ Error';
-    document.querySelector('.shop-live-text').innerText = 'No active reward found';
-    document.querySelector('.shop-dot').style.background = 'var(--red)';
-    document.getElementById('form-section').style.display = 'none';
-}
+    </div><!-- end .card -->
 
-// ── VERIFY ──
-function verifyPass() {
-    const mobile = document.getElementById('mobile').value.trim();
-    if (mobile.length !== 10) {
-        playSound('error');
-        showError('Please enter a valid 10-digit mobile number.');
-        return;
-    }
-    playSound('click');
-    document.getElementById('error-msg').style.display = 'none';
-    document.getElementById('form-section').style.display = 'none';
-    document.getElementById('api-loader').style.display = 'block';
 
-    fetch(`${GOOGLE_SCRIPT_URL}?action=check_mobile&phone=${mobile}&shop=${shopName}`)
-        .then(r => r.json())
-        .then(data => {
-            if (data.status === 'pending' && data.qr_id) {
-                playSound('success');
-                setTimeout(() => {
-                    const pin = (Number(data.qr_id) * 847) + 3921;
-                    window.location.href = `${MAIN_APP_URL}?id=${data.qr_id}&pin=${pin}`;
-                }, 600);
-            } else if (data.status === 'used') {
-                playSound('error');
-                showError('This reward has already been claimed.');
-            } else {
-                playSound('error');
-                showError('No active rewards found for this account at this location.');
+    <script>
+
+        /* ================================================
+           PART 1: SOUND SYSTEM
+           Web Audio API use karta hai — koi external file nahi chahiye.
+           Sab tones programmatically banate hain.
+           Promise.resolve() ke andar chalata hai taaki UI kabhi hang na ho.
+        ================================================ */
+
+        let audioCtx = null; // AudioContext — ek baar banao, reuse karo
+
+        // AudioContext banao (sirf pehli baar)
+        function getAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
-        })
-        .catch(() => { playSound('error'); showError('Connection failed. Please check your network.'); });
-}
+            return audioCtx;
+        }
 
-function showError(msg) {
-    document.getElementById('api-loader').style.display = 'none';
-    document.getElementById('form-section').style.display = 'block';
-    const el = document.getElementById('error-msg');
-    el.innerText = msg; el.style.display = 'block';
-}
+        // Ek single tone bajao
+        // freq       = frequency (Hz) — e.g. 523 = C5 note
+        // type       = wave shape — 'sine' (smooth), 'sawtooth' (harsh)
+        // startDelay = kitne second baad bajao
+        // dur        = kitne second tak bajao
+        // vol        = volume (0.0 to 1.0)
+        function tone(freq, type, startDelay, dur, vol) {
+            Promise.resolve().then(function() { // Main thread block na ho isliye
+                try {
+                    var ctx  = getAudioCtx();
+                    var osc  = ctx.createOscillator(); // Sound generator
+                    var gain = ctx.createGain();        // Volume control
 
-document.getElementById('mobile').addEventListener('keydown', e => {
-    if (e.key === 'Enter') verifyPass();
-});
-</script>
+                    osc.connect(gain);
+                    gain.connect(ctx.destination); // Output to speakers
+
+                    osc.type = type || 'sine';
+                    osc.frequency.value = freq;
+
+                    var t = ctx.currentTime + (startDelay || 0);
+                    gain.gain.setValueAtTime(0, t);
+                    gain.gain.linearRampToValueAtTime(vol || 0.1, t + 0.04);  // Fade in
+                    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);   // Fade out
+
+                    osc.start(t);
+                    osc.stop(t + dur + 0.02);
+                } catch(e) { /* Sound fail hone pe kuch mat karo */ }
+            });
+        }
+
+        // Sound effects collection
+        var SFX = {
+
+            // Page load hone pe — rising chime (4 notes)
+            startup: function() {
+                var notes = [[523.25, 0], [659.25, 0.12], [784, 0.24], [1046.5, 0.38]];
+                notes.forEach(function(n) { tone(n[0], 'sine', n[1], 0.45, 0.11); });
+            },
+
+            // Button click pe — soft click sound
+            click: function() {
+                tone(720, 'sine', 0, 0.09, 0.13);
+            },
+
+            // Success pe — happy ascending chord
+            success: function() {
+                var notes = [[523.25, 0], [659.25, 0.09], [784, 0.18], [1046.5, 0.3]];
+                notes.forEach(function(n) { tone(n[0], 'sine', n[1], 0.55, 0.09); });
+            },
+
+            // Error pe — warning buzz (two descending notes)
+            error: function() {
+                tone(220, 'sawtooth', 0,    0.22, 0.07);
+                tone(196, 'sawtooth', 0.20, 0.22, 0.07);
+            }
+        };
+
+
+        /* ================================================
+           PART 2: PAGE LOAD — Loader hide karo
+        ================================================ */
+        window.addEventListener('load', function() {
+
+            // Mobile pe pehli touch se AudioContext unlock hota hai
+            document.addEventListener('touchstart', function() { getAudioCtx(); }, { once: true, passive: true });
+            document.addEventListener('mousedown',  function() { getAudioCtx(); }, { once: true, passive: true });
+
+            // Page load ke 300ms baad startup sound bajao
+            setTimeout(function() { SFX.startup(); }, 300);
+
+            // 1900ms baad loader fade out karo
+            setTimeout(function() {
+                var loader = document.getElementById('loader');
+                loader.classList.add('hide'); // CSS transition trigger hoga
+
+                // 850ms baad completely hata do (transition complete hone ke baad)
+                setTimeout(function() {
+                    loader.style.display = 'none';
+                }, 850);
+            }, 1900);
+        });
+
+
+        /* ================================================
+           PART 3: THEME TOGGLE — Dark / Light mode
+        ================================================ */
+        document.getElementById('themeBtn').addEventListener('click', function() {
+            SFX.click(); // Click sound
+            document.body.classList.toggle('light-mode'); // CSS variables switch ho jaenge
+        });
+
+
+        /* ================================================
+           PART 4: SHOP NAME — URL se nikalo
+           Example URL: yoursite.com/verify?shop=Jalsa Fashion
+           shopName = "Jalsa Fashion"
+        ================================================ */
+
+        // Apna Google Apps Script URL yahan daalo
+        var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyce-XYld2NeuOZOxUYI5ET_uRLP3aoB54E4Mh0rqr4PGzWONrEuBVeJd27grimGTNvA/exec";
+
+        // Main app URL (reward claim page)
+        var APP_URL = "/";
+
+        // URL parameters parse karo
+        var params   = new URLSearchParams(window.location.search);
+        var shopName = params.get('shop'); // ?shop=... se value lo
+
+        var shopEl  = document.getElementById('shop-display');
+        var formSec = document.getElementById('form-section');
+
+        if (shopName) {
+            // Valid shop name mila — display karo
+            shopEl.textContent = shopName;
+        } else {
+            // QR code mein shop nahi tha — error show karo
+            shopEl.textContent = 'Invalid QR Code';
+            shopEl.style.color     = 'var(--red)';
+            shopEl.style.animation = 'none';
+            document.querySelector('.shop-eyebrow').textContent  = 'Error';
+            document.querySelector('.sdot').style.cssText         = 'background:var(--red); box-shadow:0 0 7px var(--red);';
+            document.querySelector('.slabel').textContent         = 'No active reward found';
+            document.querySelector('.slabel').style.color         = 'var(--red)';
+            formSec.style.display = 'none'; // Form chhupao
+        }
+
+
+        /* ================================================
+           PART 5: VERIFY FUNCTION — Button click hone par
+        ================================================ */
+        function verifyPass() {
+
+            var mobile = document.getElementById('mobile').value.trim();
+
+            // Validation: exactly 10 digits chahiye
+            if (mobile.length !== 10) {
+                SFX.error();
+                showError('Please enter a valid 10-digit mobile number.');
+                return; // Aage mat jao
+            }
+
+            SFX.click();
+
+            // Form chhupao, loading state dikhao
+            document.getElementById('error-msg').style.display = 'none';
+            formSec.style.display = 'none';
+            document.getElementById('api-loader').style.display = 'block';
+
+            // Google Script ko API call karo
+            fetch(SCRIPT_URL + '?action=check_mobile&phone=' + mobile + '&shop=' + encodeURIComponent(shopName || ''))
+                .then(function(response) {
+                    return response.json(); // Response ko JSON mein convert karo
+                })
+                .then(function(data) {
+
+                    if (data.status === 'pending' && data.qr_id) {
+                        // ✅ SUCCESS — reward mila!
+                        SFX.success();
+                        setTimeout(function() {
+                            // Security PIN calculate karo (same formula as before)
+                            var pin = (Number(data.qr_id) * 847) + 3921;
+                            // Reward claim page pe redirect karo
+                            window.location.href = APP_URL + '?id=' + data.qr_id + '&pin=' + pin;
+                        }, 650);
+
+                    } else if (data.status === 'used') {
+                        // ❌ Already claimed
+                        SFX.error();
+                        showError('This reward has already been claimed.');
+
+                    } else {
+                        // ❌ Koi reward nahi mila
+                        SFX.error();
+                        showError('No active reward found for this number at this location.');
+                    }
+                })
+                .catch(function() {
+                    // ❌ Network error
+                    SFX.error();
+                    showError('Connection error. Please check your network and try again.');
+                });
+        }
+
+        // Error message dikhao aur form wapas lao
+        function showError(message) {
+            document.getElementById('api-loader').style.display = 'none';
+            formSec.style.display = 'block';
+            var errorEl = document.getElementById('error-msg');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+        }
+
+        // Button click listener
+        document.getElementById('authBtn').addEventListener('click', verifyPass);
+
+        // Enter key press pe bhi verify karo
+        document.getElementById('mobile').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') verifyPass();
+        });
+
+    </script>
+
 </body>
 </html>
