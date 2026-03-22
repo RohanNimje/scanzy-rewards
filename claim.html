@@ -173,8 +173,9 @@
             .then(response => response.json())
             .then(data => {
                 if (data.status === "pending" && data.qr_id) {
-                    // 🎉 SUCCESS! Direct Welcome Page par bhej do
-                    window.location.href = `${MAIN_APP_URL}?id=${data.qr_id}`;
+                    // 🎉 SUCCESS! Pehle Secret PIN calculate karo, phir bhej do!
+const generatedPin = (Number(data.qr_id) * 847) + 3921;
+window.location.href = `${MAIN_APP_URL}?id=${data.qr_id}&pin=${generatedPin}`;
                 } else if (data.status === "used") {
                     showError("This reward has already been claimed! 🚫");
                 } else {
