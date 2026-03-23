@@ -264,6 +264,9 @@ function playClickSound() {
   fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
     .then(function(response) { return response.json(); })
     .then(function(data) {
+
+      // 🛑 NAYI LINE: PIN KO CHUP-CHAAP SAVE KAR LO (NO CONSOLE LOG)
+      window.currentShopPin = data.shop_pin;
       
       // 👇 NAYA LOGIC: PEHLE WEBSITE KO DIKHAO, PHIR LOADER HATAO 👇
 
