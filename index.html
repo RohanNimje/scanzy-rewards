@@ -339,5 +339,27 @@
   <!-- JavaScript file load ho rahi hai (sabse last mein hona chahiye) -->
   <script src="script.js"></script>
 
+  <div id="custom-claim-modal" class="claim-modal-overlay hidden">
+    <div class="claim-modal-box">
+        <div class="claim-modal-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#e05252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+        </div>
+        <h3 class="claim-modal-title">Action Required</h3>
+        
+        <p class="claim-modal-text-en">Are you currently at the counter or reception? Proceeding will activate a strict 5-minute security timer.</p>
+        
+        <p class="claim-modal-text-hi">क्या आप अभी काउंटर या रिसेप्शन पर मौजूद हैं? आगे बढ़ने पर 5 मिनट का टाइमर शुरू हो जाएगा। कृपया इसे तभी दबाएं जब आप स्टाफ के सामने हों।</p>
+        
+        <div class="claim-modal-actions">
+            <button id="claim-btn-confirm" class="claim-btn-primary">Yes, I am at the counter</button>
+            <button id="claim-btn-cancel" class="claim-btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
