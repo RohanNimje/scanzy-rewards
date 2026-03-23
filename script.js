@@ -1069,41 +1069,41 @@ function setupVoucherScreen() {
     </div>
   `;
 
-//   document.getElementById("btn-real-claim").addEventListener("click", function() {
-//       const userAgrees = confirm(
-//         "🚨 FINAL WARNING! 🚨\n\n" +
-//         "Are you standing at the shop counter right now?\n" +
-//         "If you click 'OK' at home, your offer will EXPIRE in 5 minutes forever!\n\n" +
-//         "(क्या आप अभी दुकान के काउंटर पर खड़े हैं? अगर आपने घर पर 'OK' क्लिक किया, तो आपका ऑफर हमेशा के लिए 5 मिनट में खत्म हो जाएगा!)"
-//       );
+  // document.getElementById("btn-real-claim").addEventListener("click", function() {
+  //     const userAgrees = confirm(
+  //       "🚨 FINAL WARNING! 🚨\n\n" +
+  //       "Are you standing at the shop counter right now?\n" +
+  //       "If you click 'OK' at home, your offer will EXPIRE in 5 minutes forever!\n\n" +
+  //       "(क्या आप अभी दुकान के काउंटर पर खड़े हैं? अगर आपने घर पर 'OK' क्लिक किया, तो आपका ऑफर हमेशा के लिए 5 मिनट में खत्म हो जाएगा!)"
+  //     );
 
-//       if(userAgrees) {
-//           saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-//           startCountdownTimer(300); 
-//       }
-//   });
-// }
+  //     if(userAgrees) {
+  //         saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
+  //         startCountdownTimer(300); 
+  //     }
+  // });
 
+document.getElementById("btn-real-claim").addEventListener("click", function() {
+        // Custom Modal ko show karo
+        const modal = document.getElementById("custom-claim-modal");
+        modal.classList.remove("hidden");
 
-  document.getElementById("btn-real-claim").addEventListener("click", function() {
-    // Custom Modal ko show karo
-    const modal = document.getElementById("custom-claim-modal");
-    modal.classList.remove("hidden");
+        // Agar user "Cancel" dabaye, toh wapas hide kar do
+        document.getElementById("claim-btn-cancel").onclick = function() {
+            modal.classList.add("hidden");
+        };
 
-    // Agar user "Cancel" dabaye, toh wapas hide kar do
-    document.getElementById("claim-btn-cancel").onclick = function() {
-        modal.classList.add("hidden");
-    };
+        // Agar user "Yes" dabaye, toh hide karo aur timer start karo
+        document.getElementById("claim-btn-confirm").onclick = function() {
+            modal.classList.add("hidden"); // Modal chupao
+            
+            // Tera original backend aur timer wala code chalega
+            saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
+            startCountdownTimer(300);
+        };
+    });
+}
 
-    // Agar user "Yes" dabaye, toh hide karo aur timer start karo
-    document.getElementById("claim-btn-confirm").onclick = function() {
-        modal.classList.add("hidden"); // Modal chupao
-        
-        // Tera original backend aur timer wala code chalega
-        saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-        startCountdownTimer(300);
-    };
-});
 
 function startCountdownTimer(totalSeconds) {
   let remainingSeconds = totalSeconds;
