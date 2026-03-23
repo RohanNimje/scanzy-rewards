@@ -1,20 +1,18 @@
 // ================================================================
-//  SmartSpin — script.js  (BEGINNER FRIENDLY VERSION)
-//
-//  KAISE PADHE YE FILE:
-//  - // se shuru hone wali line = comment (run nahi hoti)
-//  - ✏️ = yahan aap change kar sakte ho
-//  - Har section clearly labeled hai
+//  SECTION 1: SETTINGS
 // ================================================================
 
-
-// ================================================================
-//  SECTION 1: SETTINGS (Yahan sab kuch customise karo)
-//  ✏️ Sirf yahi section change karna padega mostly
-// ================================================================
-
-// ✏️ Google Sheets backend URL — apna URL yahan paste karo
+//  Google Sheets backend URL — apna URL yahan paste karo
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzyce-XYld2NeuOZOxUYI5ET_uRLP3aoB54E4Mh0rqr4PGzWONrEuBVeJd27grimGTNvA/exec';
+
+let WHEEL_SEGMENTS = [
+  { label: "LOADING OFFER 1...", color: "#4f46e5", weight: 40 },
+  { label: "LOADING OFFER 2...", color: "#0891b2", weight: 30 },
+  { label: "LOADING OFFER 3...", color: "#7c3aed", weight: 15 },
+  { label: "LOADING OFFER 4...", color: "#ef4444", weight: 10 },
+  { label: "LOADING OFFER 5...", color: "#10b981", weight: 4 },
+  { label: "LOADING JACKPOT...", color: "#f59e0b", weight: 1 }
+];
 
 // let WHEEL_SEGMENTS = [
 //   // 1. THE RETURN HOOK (2% Chance - Customer ko wapas bulane ka trap)
@@ -32,15 +30,6 @@ const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzyce-XYld2Neu
 //   // 5. THE UPSELL WIN (50% Chance - The 999 Magic Rule!)
 //   { label: "FLAT ₹100 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
 // ];
-
-let WHEEL_SEGMENTS = [
-  { label: "LOADING OFFER 1...", color: "#4f46e5", weight: 40 },
-  { label: "LOADING OFFER 2...", color: "#0891b2", weight: 30 },
-  { label: "LOADING OFFER 3...", color: "#7c3aed", weight: 15 },
-  { label: "LOADING OFFER 4...", color: "#ef4444", weight: 10 },
-  { label: "LOADING OFFER 5...", color: "#10b981", weight: 4 },
-  { label: "LOADING JACKPOT...", color: "#f59e0b", weight: 1 }
-];
 
 // ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
 const SPIN_DURATION_MS = 7500;
