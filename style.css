@@ -1283,54 +1283,63 @@ body {
   }
 }
 
-/* Custom Claim Modal Styles */
-.claim-modal-overlay {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
-    display: flex; justify-content: center; align-items: center;
-    z-index: 99999; opacity: 1; transition: opacity 0.3s ease;
+/* ================= PREMIUM PIN MODAL ================= */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+#new-pin-modal {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(8,8,16,0.95); backdrop-filter: blur(8px);
+  z-index: 99999; display: flex; align-items: center; justify-content: center;
+  opacity: 1; transition: opacity 0.3s ease; font-family: 'Outfit', sans-serif;
 }
-.claim-modal-overlay.hidden {
-    opacity: 0; pointer-events: none; visibility: hidden;
+#new-pin-modal.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
+
+.bg-radial {
+  position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(198,160,100,0.12) 0%, transparent 65%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none;
 }
-.claim-modal-box {
-    background: var(--surface-2, #181824); 
-    width: 90%; max-width: 340px; border-radius: 12px; padding: 26px 22px;
-    text-align: center; border: 1px solid var(--border, rgba(201,168,76,0.18));
-    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-    transform: translateY(0); transition: transform 0.3s ease;
+.bg-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px),
+                    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
 }
-.claim-modal-overlay.hidden .claim-modal-box {
-    transform: translateY(20px);
+.pin-card {
+  position: relative; z-index: 2; background: linear-gradient(160deg, #111120 0%, #0d0d1a 100%);
+  border: 1px solid rgba(198,160,100,0.22); border-radius: 14px; width: 90%; max-width: 370px;
+  overflow: hidden; box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(198,160,100,0.05);
+  transform: translateY(0); transition: transform 0.3s ease;
 }
-.claim-modal-icon {
-    width: 50px; height: 50px; margin: 0 auto 16px;
-    background: rgba(224, 82, 82, 0.1); border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-}
-.claim-modal-icon svg { width: 26px; height: 26px; }
-.claim-modal-title {
-    font-family: 'DM Sans', sans-serif; font-size: 20px; font-weight: 600;
-    color: var(--text-primary, #fff); margin-bottom: 12px;
-}
-.claim-modal-text-en {
-    font-family: 'DM Sans', sans-serif; font-size: 13.5px;
-    color: var(--text-muted, #aaa); margin-bottom: 10px; line-height: 1.5;
-}
-.claim-modal-text-hi {
-    font-family: sans-serif; font-size: 13.5px; font-weight: 500;
-    color: #ede9dc; margin-bottom: 24px; line-height: 1.5;
-}
-.claim-modal-actions {
-    display: flex; flex-direction: column; gap: 12px;
-}
-.claim-btn-primary {
-    background: #e05252; color: #fff; border: none; padding: 14px;
-    border-radius: 6px; font-weight: 600; font-size: 13.5px; cursor: pointer;
-    text-transform: uppercase; letter-spacing: 1px;
-}
-.claim-btn-secondary {
-    background: transparent; color: var(--text-muted, #aaa); 
-    border: 1px solid rgba(255,255,255,0.2);
-    padding: 12px; border-radius: 6px; font-weight: 500; font-size: 14px; cursor: pointer;
-}
+#new-pin-modal.hidden .pin-card { transform: translateY(20px); }
+
+.gold-bar { height: 3px; background: linear-gradient(90deg, transparent 0%, #c6a064 30%, #f0d090 60%, #c6a064 80%, transparent 100%); }
+.card-body { padding: 32px 28px 26px; }
+.icon-ring { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(198,160,100,0.3); background: rgba(198,160,100,0.07); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; transition: all 0.4s; box-shadow: 0 0 18px rgba(198,160,100,0.08); }
+.icon-ring.success { border-color: rgba(93,186,126,0.55); background: rgba(93,186,126,0.09); box-shadow: 0 0 20px rgba(93,186,126,0.18); }
+.icon-ring.fail { border-color: rgba(220,80,80,0.5); background: rgba(220,80,80,0.07); box-shadow: 0 0 20px rgba(220,80,80,0.15); }
+.icon-ring svg { width: 26px; height: 26px; }
+.eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 4.5px; text-transform: uppercase; color: #c6a064; text-align: center; margin-bottom: 9px; opacity: 0.85; }
+.mtitle { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 700; color: #f4ede0; text-align: center; margin-bottom: 10px; line-height: 1.15; letter-spacing: 0.5px; }
+.mdesc { font-size: 13px; font-weight: 300; color: rgba(242,237,227,0.4); text-align: center; line-height: 1.5; margin-bottom: 24px; }
+.divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(198,160,100,0.18), transparent); margin-bottom: 22px; }
+.inp-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(242,237,227,0.28); font-weight: 500; display: block; margin-bottom: 8px; }
+
+#pin-input { width: 100%; background: #13131f; border: 1.5px solid rgba(255,255,255,0.08); border-bottom: 2.5px solid #c6a064; border-radius: 6px 6px 0 0; color: #f4ede0; font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 600; text-align: center; letter-spacing: 6px; padding: 16px; outline: none; text-transform: uppercase; transition: all 0.25s; margin-bottom: 10px; }
+#pin-input::placeholder { color: rgba(242,237,227,0.15); letter-spacing: 3px; font-size: 13px; font-weight: 400; }
+#pin-input:focus { background: #16162a; border-color: rgba(198,160,100,0.35); border-bottom-color: #e8c980; box-shadow: 0 4px 20px rgba(198,160,100,0.06); }
+#pin-input.shake { animation: shake 0.42s ease; border-bottom-color: #dc5050 !important; border-color: rgba(220,80,80,0.4) !important; }
+#pin-input.win { border-bottom-color: #5dba7e !important; border-color: rgba(93,186,126,0.35) !important; background: #0f1c14 !important; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 15%{transform:translateX(-9px)} 30%{transform:translateX(9px)} 45%{transform:translateX(-7px)} 60%{transform:translateX(7px)} 75%{transform:translateX(-4px)} 90%{transform:translateX(4px)} }
+
+.feedback { min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12.5px; font-weight: 400; margin-bottom: 18px; }
+.fb-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.fb-err { color: #e06060; } .fb-err .fb-dot { background: #e06060; }
+.fb-ok  { color: #5dba7e; } .fb-ok  .fb-dot { background: #5dba7e; }
+
+.btn-verify { display: block; width: 100%; background: linear-gradient(135deg, #c9a55a 0%, #e8c97a 45%, #c6a064 100%); border: none; border-radius: 7px; color: #07070e; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; padding: 16px; cursor: pointer; margin-bottom: 10px; position: relative; overflow: hidden; transition: all 0.3s; box-shadow: 0 0 18px rgba(198,160,80,0.35), 0 4px 12px rgba(0,0,0,0.4); }
+.btn-verify::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); transform: skewX(-20deg); animation: shimmer 3s infinite; }
+@keyframes shimmer { 0% { left: -100%; } 40% { left: 120%; } 100% { left: 120%; } }
+.btn-cancel { display: block; width: 100%; background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 7px; color: rgba(242,237,227,0.5); font-size: 13px; font-weight: 400; padding: 14px; cursor: pointer; transition: all 0.2s; }
+.card-footer { border-top: 1px solid rgba(255,255,255,0.04); padding: 13px 28px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ft-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(198,160,100,0.35); }
+.ft-txt { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(198,160,100,0.35); font-weight: 500; }
