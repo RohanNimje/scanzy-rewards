@@ -1069,39 +1069,160 @@ function setupVoucherScreen() {
     </div>
   `;
 
-  // document.getElementById("btn-real-claim").addEventListener("click", function() {
-  //     const userAgrees = confirm(
-  //       "🚨 FINAL WARNING! 🚨\n\n" +
-  //       "Are you standing at the shop counter right now?\n" +
-  //       "If you click 'OK' at home, your offer will EXPIRE in 5 minutes forever!\n\n" +
-  //       "(क्या आप अभी दुकान के काउंटर पर खड़े हैं? अगर आपने घर पर 'OK' क्लिक किया, तो आपका ऑफर हमेशा के लिए 5 मिनट में खत्म हो जाएगा!)"
-  //     );
+// document.getElementById("btn-real-claim").addEventListener("click", function() {
+//         // Custom Modal ko show karo
+//         const modal = document.getElementById("custom-claim-modal");
+//         modal.classList.remove("hidden");
 
-  //     if(userAgrees) {
-  //         saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-  //         startCountdownTimer(300); 
-  //     }
-  // });
+//         // Agar user "Cancel" dabaye, toh wapas hide kar do
+//         document.getElementById("claim-btn-cancel").onclick = function() {
+//             modal.classList.add("hidden");
+//         };
 
-document.getElementById("btn-real-claim").addEventListener("click", function() {
-        // Custom Modal ko show karo
-        const modal = document.getElementById("custom-claim-modal");
-        modal.classList.remove("hidden");
-
-        // Agar user "Cancel" dabaye, toh wapas hide kar do
-        document.getElementById("claim-btn-cancel").onclick = function() {
-            modal.classList.add("hidden");
-        };
-
-        // Agar user "Yes" dabaye, toh hide karo aur timer start karo
-        document.getElementById("claim-btn-confirm").onclick = function() {
-            modal.classList.add("hidden"); // Modal chupao
+//         // Agar user "Yes" dabaye, toh hide karo aur timer start karo
+//         document.getElementById("claim-btn-confirm").onclick = function() {
+//             modal.classList.add("hidden"); // Modal chupao
             
-            // Tera original backend aur timer wala code chalega
+//             // Tera original backend aur timer wala code chalega
+//             saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
+//             startCountdownTimer(300);
+//         };
+//     });
+
+// ==========================================
+    // 🚀 NAYA PREMIUM VIP PIN LOGIC & SOUNDS
+    // ==========================================
+
+    function playSuccess() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const t = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, t + i*0.1);
+          g.gain.setValueAtTime(0, t + i*0.1);
+          g.gain.linearRampToValueAtTime(0.18, t + i*0.1 + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i*0.1 + 0.28);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t + i*0.1); o.stop(t + i*0.1 + 0.32);
+        });
+      } catch(e) {}
+    }
+
+    function playError() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const t = ctx.currentTime;
+        [220, 185, 160].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t + i*0.09);
+          g.gain.setValueAtTime(0.13, t + i*0.09);
+          g.gain.exponentialRampToValueAtTime(0.001, t + i*0.09 + 0.2);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(t + i*0.09); o.stop(t + i*0.09 + 0.22);
+        });
+      } catch(e) {}
+    }
+
+    function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch(e) {} }
+
+    function setFeedback(type, msg) {
+      const fb = document.getElementById('feedback');
+      if (fb) {
+          fb.className = 'feedback ' + (type === 'err' ? 'fb-err' : 'fb-ok');
+          fb.innerHTML = '<div class="fb-dot"></div><span>' + msg + '</span>';
+      }
+    }
+
+    function resetIcon() {
+      const ring = document.getElementById('icon-ring');
+      const icon = document.getElementById('lock-icon');
+      if (ring && icon) {
+          ring.className = 'icon-ring';
+          icon.setAttribute('stroke', '#c6a064');
+          icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+      }
+    }
+
+    // 🎯 MAIN BUTTON CLICK (Modal Kholne Ke Liye)
+    document.getElementById("btn-real-claim").addEventListener("click", function() {
+        const modal = document.getElementById("new-pin-modal");
+        
+        // Purana kachra saaf karo
+        const inp = document.getElementById('pin-input');
+        if (inp) { inp.value = ''; inp.classList.remove('shake','win'); }
+        const fb = document.getElementById('feedback');
+        if (fb) fb.innerHTML = '';
+        resetIcon();
+        
+        // Modal dikhao
+        if (modal) modal.classList.remove("hidden");
+    });
+
+    // ❌ CANCEL BUTTON
+    document.getElementById("btn-cancel-pin").addEventListener("click", function() {
+        const modal = document.getElementById("new-pin-modal");
+        if (modal) modal.classList.add("hidden");
+    });
+
+    // ✅ VERIFY BUTTON LOGIC
+    document.getElementById("btn-verify-pin").addEventListener("click", function() {
+        verifyPinLogic();
+    });
+
+    // ENTER KEY SE BHI VERIFY HOGA
+    document.getElementById('pin-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') verifyPinLogic();
+    });
+
+    function verifyPinLogic() {
+      const inp = document.getElementById('pin-input');
+      const entered = inp.value.trim().toUpperCase().replace(/\s+/g,' ');
+      
+      // Tera Sheet se aaya hua real PIN
+      const real = String(window.currentShopPin || "").trim().toUpperCase().replace(/\s+/g,' ');
+      const ring = document.getElementById('icon-ring');
+      const icon = document.getElementById('lock-icon');
+
+      inp.classList.remove('shake','win');
+      void inp.offsetWidth; // Animation reset hack
+
+      if (!entered) {
+        inp.classList.add('shake');
+        setFeedback('err', 'Please enter the PIN first.');
+        playError(); vibrate([80,40,80]);
+        return;
+      }
+
+      // 💥 MATCH HO GAYA!
+      if (entered === real) {
+        inp.classList.add('win');
+        ring.className = 'icon-ring success';
+        icon.setAttribute('stroke','#5dba7e');
+        icon.innerHTML = '<polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>';
+        setFeedback('ok','PIN verified — reward unlocked!');
+        playSuccess(); vibrate([50,30,100]);
+
+        // 1.5 Second ka wait karo taaki customer ko success sound aur animation dikhe, fir popup close!
+        setTimeout(() => {
+            const modal = document.getElementById("new-pin-modal");
+            if (modal) modal.classList.add("hidden");
+            // Tera timer aur Google Sheet backend start!
             saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
             startCountdownTimer(300);
-        };
-    });
+        }, 1500);
+
+      } else {
+        // ❌ GALAT PIN
+        inp.classList.add('shake');
+        ring.className = 'icon-ring fail';
+        icon.setAttribute('stroke','#dc5050');
+        setFeedback('err','Incorrect PIN. Please check the standee.');
+        playError(); vibrate([100,50,100,50,150]);
+        setTimeout(() => resetIcon(), 800);
+      }
+    }
+  
 }
 
 
