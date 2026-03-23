@@ -339,27 +339,43 @@
   <!-- JavaScript file load ho rahi hai (sabse last mein hona chahiye) -->
   <script src="script.js"></script>
 
-  <div id="custom-claim-modal" class="claim-modal-overlay hidden">
-    <div class="claim-modal-box">
-        <div class="claim-modal-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#e05252" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-        </div>
-        <h3 class="claim-modal-title">Action Required</h3>
-        
-        <p class="claim-modal-text-en">Are you currently at the counter or reception? Proceeding will activate a strict 5-minute security timer.</p>
-        
-        <p class="claim-modal-text-hi">क्या आप अभी काउंटर या रिसेप्शन पर मौजूद हैं? आगे बढ़ने पर 5 मिनट का टाइमर शुरू हो जाएगा। कृपया इसे तभी दबाएं जब आप स्टाफ के सामने हों।</p>
-        
-        <div class="claim-modal-actions">
-            <button id="claim-btn-confirm" class="claim-btn-primary">Yes, I am at the counter</button>
-            <button id="claim-btn-cancel" class="claim-btn-secondary">Cancel</button>
-        </div>
+<div id="new-pin-modal" class="hidden">
+  <div class="bg-radial"></div>
+  <div class="bg-grid"></div>
+
+  <div class="pin-card">
+    <div class="gold-bar"></div>
+    <div class="card-body">
+
+      <div class="icon-ring" id="icon-ring">
+        <svg id="lock-icon" viewBox="0 0 24 24" fill="none" stroke="#c6a064" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+
+      <p class="eyebrow">Exclusive Access</p>
+      <p class="mtitle">Claim Your Reward</p>
+      <p class="mdesc">Enter the secret PIN from the ScanZy standee at the counter to verify and unlock your reward.</p>
+
+      <div class="divider"></div>
+
+      <span class="inp-label">Enter Secret PIN</span>
+      <input type="text" id="pin-input" placeholder="e.g. 8055" autocomplete="off" maxlength="10" inputmode="text">
+
+      <div class="feedback" id="feedback"></div>
+
+      <button class="btn-verify" id="btn-verify-pin">Verify & Claim</button>
+      <button class="btn-cancel" id="btn-cancel-pin">Cancel</button>
+
     </div>
+    <div class="card-footer">
+      <div class="ft-dot"></div>
+      <span class="ft-txt">Secured by ScanZy</span>
+      <div class="ft-dot"></div>
+    </div>
+  </div>
 </div>
+  
 
 </body>
 </html>
