@@ -923,6 +923,45 @@ body {
   margin-bottom: 22px;
   font-weight: 500;
 }
+/* =========================================
+   SCANZY ANTI-FRAUD SECURE BLUR UI 🚀🔒
+   ========================================= */
+.secure-prize-wrapper {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.prize-locked {
+    filter: blur(8px) !important;
+    -webkit-filter: blur(8px) !important;
+    pointer-events: none;
+    user-select: none;
+}
+
+.lock-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.5); /* Halka white glass effect */
+    border-radius: 8px; /* Tere card ke hisab se set kiya hai */
+    z-index: 10;
+}
+
+.lock-emoji { font-size: 35px; margin-bottom: 5px; }
+.lock-msg { font-size: 14px; font-weight: 800; color: #d32f2f; margin: 0; }
+
+/* Jab rating complete ho jayegi, tab in classes se JS lock hatayega */
+.hide-lock { display: none !important; }
+.remove-blur { filter: none !important; -webkit-filter: none !important; }
 
 /* Green "Claim at Counter" button */
 .btn-claim {
@@ -958,7 +997,6 @@ body {
   text-align: center;
   margin-top: 12px;
 }
-
 
 /* ============================================================
    SECTION 16: TIMER SCREEN

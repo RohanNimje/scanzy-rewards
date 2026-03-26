@@ -862,6 +862,9 @@ function setupStarRatingUI() {
       btnClaim.disabled = false;
       btnClaim.style.opacity = "1";
       btnClaim.innerHTML = "<span>🏷️ Claim at Counter</span>";
+       // Ye code Blur hatayega aur Lock icon gayab karega
+      document.getElementById('result-prize-text').style.filter = 'none';
+      document.getElementById('lock-overlay-display').style.display = 'none';
     });
 
     // Hover effects

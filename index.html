@@ -9,7 +9,7 @@
   <title>ScanZy — Exclusive Rewards</title>
 
   <!-- ✅ Hamari CSS file link kar rahe hain -->
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css?v=2"/>
 
   <!-- ✅ Google se font load ho raha hai (Plus Jakarta Sans) -->
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
@@ -239,7 +239,15 @@
       <div class="prize-card">
         <div class="prize-tag">YOU WON</div>
         <!-- Prize text JS se bharta hai -->
-        <div class="prize-val" id="result-prize-text">--</div>
+        <!-- <div class="prize-val" id="result-prize-text">--</div> -->
+      <div class="secure-prize-wrapper">
+        <div class="prize-val prize-locked" id="result-prize-text">--</div>
+        
+        <div class="lock-overlay" id="lock-overlay-display">
+            <span class="lock-emoji">🔒</span>
+            <p class="lock-msg">Rate to Unlock!</p>
+        </div>
+    </div>
         <div class="prize-shine"></div>
       </div>
 
