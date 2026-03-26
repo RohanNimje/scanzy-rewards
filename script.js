@@ -900,7 +900,7 @@ btnClaim.addEventListener("click", function() {
   }
 
   // 3+ rating pe Google review page open karo
-  if (currentRating >= 3 && shopReviewUrl) {
+  if (currentRating >= 1 && shopReviewUrl) {
     const reviewLink = document.createElement("a");
     reviewLink.href = shopReviewUrl;
     reviewLink.target = "_blank";
