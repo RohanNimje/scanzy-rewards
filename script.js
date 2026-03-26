@@ -260,6 +260,34 @@ function playClickSound() {
   // ID valid hai, save kar lo
   currentQrId = shopId;
 
+  // 👇👇 CTO HACK 2: INSTANT LOAD BINA GOOGLE KA WAIT KIYE! 👇👇
+  const localStatus = localStorage.getItem("scanzy_status_" + shopId);
+  if (localStatus === "pending") {
+      console.log("Loaded instantly from Phone Memory ⚡");
+      userName = localStorage.getItem("scanzy_name_" + shopId) || "User";
+      wonPrize = localStorage.getItem("scanzy_prize_" + shopId) || "Prize";
+      window.currentShopPin = localStorage.getItem("scanzy_pin_" + shopId);
+      
+      appContainer.classList.remove("hidden");
+      screenInvalid.classList.add("hidden");
+      screenForm.classList.add("hidden");
+      screenResult.classList.remove("hidden");
+      
+      document.getElementById('result-prize-text').textContent = wonPrize;
+      document.getElementById('result-name-line').textContent  = "Welcome back, " + getFirstName(userName) + "!";
+      
+      setupStarRatingUI();
+      createFloatingParticles();
+      
+      const loader = document.getElementById('loader-wrapper');
+      if (loader) loader.style.display = 'none'; // Loader turant hata do!
+      return; // YAHIN SE CODE ROK DO, GOOGLE FETCH PAR JAAO HI MAT!
+  }
+  // 👆👆 ========================================================== 👆👆
+
+  // Google Sheet se data fetch karo
+  fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
+  
   // Google Sheet se data fetch karo
   fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
     .then(function(response) { return response.json(); })
@@ -267,6 +295,7 @@ function playClickSound() {
 
       // 🛑 NAYI LINE: PIN KO CHUP-CHAAP SAVE KAR LO (NO CONSOLE LOG)
       window.currentShopPin = data.shop_pin;
+      localStorage.setItem("scanzy_pin_" + shopId, data.shop_pin);
       
       // 👇 NAYA LOGIC: PEHLE WEBSITE KO DIKHAO, PHIR LOADER HATAO 👇
 
@@ -707,6 +736,33 @@ function startSpinning() {
   requestAnimationFrame(animateFrame);
 }
 
+// // Spin complete hone pe
+// function onSpinComplete(winningSegmentIndex) {
+//   isCurrentlySpinning = false;
+//   lastTickedSegment   = -1;
+//   wheelCanvas.classList.remove("spinning");
+
+//   wonPrize = WHEEL_SEGMENTS[winningSegmentIndex].label;
+
+//   // Win sound + vibration
+//   setTimeout(function() {
+//     playWinSound();
+//     if (navigator.vibrate) navigator.vibrate([50, 70, 50, 70, 110]);
+//   }, 150);
+
+//   // Data sheet mein save karo
+//   saveDataToGoogleSheet("spin", currentQrId, userName, inputWhatsapp.value.trim(), wonPrize, 0);
+
+//   // Thodi der baad result screen pe jao
+//   setTimeout(function() {
+//     resultPrizeText.textContent = wonPrize;
+//     resultNameLine.textContent  = "🎊 Congratulations, " + getFirstName(userName) + "!";
+//     setupStarRatingUI();
+//     switchToScreen(screenWheel, screenResult);
+//     launchConfettiAnimation();
+//   }, 420);
+// }
+
 // Spin complete hone pe
 function onSpinComplete(winningSegmentIndex) {
   isCurrentlySpinning = false;
@@ -724,6 +780,12 @@ function onSpinComplete(winningSegmentIndex) {
   // Data sheet mein save karo
   saveDataToGoogleSheet("spin", currentQrId, userName, inputWhatsapp.value.trim(), wonPrize, 0);
 
+  // 👇👇 CTO HACK 1: PHONE MEMORY (LOCAL STORAGE) MEIN SAVE KARO 👇👇
+  localStorage.setItem("scanzy_status_" + currentQrId, "pending");
+  localStorage.setItem("scanzy_prize_" + currentQrId, wonPrize);
+  localStorage.setItem("scanzy_name_" + currentQrId, userName);
+  // 👆👆 ========================================================= 👆👆
+
   // Thodi der baad result screen pe jao
   setTimeout(function() {
     resultPrizeText.textContent = wonPrize;
@@ -733,7 +795,6 @@ function onSpinComplete(winningSegmentIndex) {
     launchConfettiAnimation();
   }, 420);
 }
-
 
 // ================================================================
 //  SECTION 11: CONFETTI ANIMATION (Prize jeetne pe colorful confetti)
@@ -865,6 +926,19 @@ function setupStarRatingUI() {
        // Ye code Blur hatayega aur Lock icon gayab karega
       document.getElementById('result-prize-text').style.filter = 'none';
       document.getElementById('lock-overlay-display').style.display = 'none';
+      // 👇👇 NAYA CRASH-PROOF FETCH CODE (Isko Copy-Paste maar) 👇👇
+      console.log("Saving Rating " + currentRating + " for ID " + currentQrId);
+      
+      fetch(GOOGLE_SHEET_URL, {
+          method: 'POST',
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // Tere Section 15 ka Super-Header!
+          body: JSON.stringify({
+              action: "save_rating", 
+              qrId: currentQrId,     // 🎯 YEH HAI TERA SAHI VARIABLE!
+              rating: currentRating
+          })
+      }).catch(function(e) { console.log("Rating error:", e); });
+      // 👆👆 ==================================================== 👆👆
     });
 
     // Hover effects
@@ -900,7 +974,7 @@ btnClaim.addEventListener("click", function() {
   }
 
   // 3+ rating pe Google review page open karo
-  if (currentRating >= 3 && shopReviewUrl) {
+  if (currentRating >= 1 && shopReviewUrl) {
     const reviewLink = document.createElement("a");
     reviewLink.href = shopReviewUrl;
     reviewLink.target = "_blank";
