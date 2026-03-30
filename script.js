@@ -219,124 +219,265 @@ function playClickSound() {
 //  Galat URL pe "Link Not Valid" dikhata hai
 // ================================================================
 
-// (function validateUrlOnLoad() {
-
-//   const urlParams   = new URLSearchParams(window.location.search);
-//   const shopId      = urlParams.get("id");    // URL se id nikalo
-//   const securityPin = urlParams.get("pin");   // URL se pin nikalo
-
 (function validateUrlOnLoad() {
 
     const urlParams   = new URLSearchParams(window.location.search);
-    // // 🛑 NAYA MAGIC (TRAFFIC POLICE): Agar URL mein shop ka naam hai, toh seedha claim.html par bhej do!
-    // if (urlParams.has("shop")) {
-    //     window.location.replace("claim?shop=" + encodeURIComponent(urlParams.get("shop")));
-    //     return; 
-    // }
-    const shopId      = urlParams.get("id");    // URL se id nikalo
-    const securityPin = urlParams.get("pin");   // URL se pin nikalo
+    const shopId      = urlParams.get("id");    
+    const securityPin = urlParams.get("pin");   
 
-  // 1. Agar id ya pin nahi hai (Base URL pe)
+    // 👇👇 1. CTO SECRET ADMIN KEY 👇👇
+    if (urlParams.get("reset") === "true") {
+        localStorage.removeItem("scanzy_status_" + shopId);
+        localStorage.removeItem("scanzy_prize_" + shopId);
+        localStorage.removeItem("scanzy_name_" + shopId);
+        localStorage.removeItem("scanzy_pin_" + shopId);
+        localStorage.removeItem("scanzy_timer_start_" + shopId);
+        localStorage.removeItem("scanzy_saved_at_" + shopId);
+        localStorage.removeItem("scanzy_sponsors_" + shopId);
+        localStorage.removeItem("scanzy_socials_" + shopId);
+        localStorage.removeItem("scanzy_review_url_" + shopId);
+        console.log("🧹 Admin Reset: Phone memory ek second mein saaf!");
+    }
+
     if (!shopId || !securityPin || shopId.trim() === "") {
         const loader = document.getElementById('loader-wrapper');
-        if (loader) loader.style.display = 'none'; // Sabse pehle loader hatayenge!
-        
+        if (loader) loader.style.display = 'none'; 
         document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
         return; 
     }
 
-    // Pin calculate karo aur match karo (Hacker Check)
     const expectedPin = (Number(shopId) * 847) + 3921;
-
     if (Number(securityPin) !== expectedPin) {
         const loader = document.getElementById('loader-wrapper');
-        if (loader) loader.style.display = 'none'; // Yahan bhi pehle loader hatayenge!
-        
+        if (loader) loader.style.display = 'none'; 
         console.warn("Security check failed - wrong pin.");
         document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
         return;
     }
 
-  // ID valid hai, save kar lo
-  currentQrId = shopId;
+    currentQrId = shopId;
 
-  // Google Sheet se data fetch karo
-  fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
-    .then(function(response) { return response.json(); })
-    .then(function(data) {
+    // 👇👇 4. SMART MEMORY (15-MIN AUTO-DELETE) 👇👇
+    let localStatus = localStorage.getItem("scanzy_status_" + shopId);
+    const savedAt = localStorage.getItem("scanzy_saved_at_" + shopId);
 
-      // 🛑 NAYI LINE: PIN KO CHUP-CHAAP SAVE KAR LO (NO CONSOLE LOG)
-      window.currentShopPin = data.shop_pin;
-      
-      // 👇 NAYA LOGIC: PEHLE WEBSITE KO DIKHAO, PHIR LOADER HATAO 👇
-
-      if (data.status === "used") {
-        // Already claimed — "Already Claimed!" screen dikho
-        document.body.innerHTML = buildAlreadyClaimedHTML();
-
-      } else if (data.status === "pending") {
-      
-        // 🚀 NAYA TRIGGER 1: Pending (Return) user ke liye wheel update karo
-        if (data.offers && data.offers.length > 0) {
-            updateWheelWithLiveOffers(data.offers);
+    if (savedAt) {
+        const minutesPassed = (Date.now() - parseInt(savedAt)) / 60000; 
+        if (minutesPassed > 15) { 
+            localStorage.removeItem("scanzy_status_" + shopId);
+            localStorage.removeItem("scanzy_prize_" + shopId);
+            localStorage.removeItem("scanzy_name_" + shopId);
+            localStorage.removeItem("scanzy_pin_" + shopId);
+            localStorage.removeItem("scanzy_timer_start_" + shopId);
+            localStorage.removeItem("scanzy_saved_at_" + shopId);
+            localStorage.removeItem("scanzy_sponsors_" + shopId);
+            localStorage.removeItem("scanzy_socials_" + shopId);
+            localStatus = null; 
         }
+    }
+
+    // 👇👇 5. 0-SECOND LOAD: ALREADY CLAIMED (CRASH PROOF) 👇👇
+    if (localStatus === "used") {
+        setTimeout(function() {
+            try {
+                const loader = document.getElementById('loader-wrapper');
+                if (loader) loader.style.display = 'none';
+                if(typeof buildAlreadyClaimedHTML === 'function') {
+                    document.body.innerHTML = buildAlreadyClaimedHTML();
+                }
+            } catch(e) { console.error("Already Claimed Crash Prevented"); }
+        }, 100);
+        return; 
+    }
+
+    // 👇👇 6. LIGHTNING FAST: PENDING OR TIMER RESUME (10 LAKH USERS SAFE) 👇👇
+    if (localStatus === "pending") {
+        setTimeout(function() {
+            try {
+                const loader = document.getElementById('loader-wrapper');
+                if (loader) loader.style.display = 'none';
+
+                // 🛑 GLOBAL VARIABLES KO THEEK KIYA (NO "LET") 🛑
+                userName = localStorage.getItem("scanzy_name_" + shopId) || "User";
+                wonPrize = localStorage.getItem("scanzy_prize_" + shopId) || "Mystery Gift";
+                currentShopPin = localStorage.getItem("scanzy_pin_" + shopId);
+                shopReviewUrl = localStorage.getItem("scanzy_review_url_" + shopId) || "";
+
+                // 🎯 CRASH-PROOF BANNER & SOCIAL BLOCK 🎯
+                try {
+                    const savedSponsors = JSON.parse(localStorage.getItem("scanzy_sponsors_" + shopId) || "[]");
+                    if (typeof showSponsorBanner === 'function' && savedSponsors.length > 0) {
+                        showSponsorBanner(savedSponsors);
+                    }
+                    const savedSocials = JSON.parse(localStorage.getItem("scanzy_socials_" + shopId) || "[]");
+                    dynamicLinksFromSheet = savedSocials; 
+                } catch(e) { console.log("Memory Banner bypassed"); }
+
+                // 🛡️ APP CONTAINER CRASH FIX (Yahan net slow hua toh bhi crash nahi hoga)
+                const appCont = document.getElementById('app-container');
+                if(appCont) {
+                    appCont.classList.remove("hidden");
+                } else if (typeof appContainer !== 'undefined') {
+                    appContainer.classList.remove("hidden");
+                }
+                
+                const timerStartTime = localStorage.getItem("scanzy_timer_start_" + shopId);
+                
+                if (timerStartTime) {
+                    const timePassedSeconds = Math.floor((Date.now() - parseInt(timerStartTime)) / 1000);
+                    const remainingSeconds = 300 - timePassedSeconds; 
+                    
+                    if (remainingSeconds > 0) {
+                        if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
+                        if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
+                        if(typeof screenResult !== 'undefined') screenResult.classList.add("hidden");
+                        if(typeof screenTimer !== 'undefined') screenTimer.classList.remove("hidden");
+                        
+                        // // ✅ PRIZE KA NAAM WAPAS LAAO (BULLETPROOF)
+                        // let tpt = document.getElementById('timer-prize-text') || document.getElementById('timerPrizeText');
+                        // if (tpt) {
+                        //     tpt.textContent = "🎁 " + wonPrize;
+                        // } else {
+                        //     let timerBox = document.getElementById('screen-timer');
+                        //     if (timerBox) {
+                        //         let h3Tag = timerBox.querySelector('h3') || timerBox.querySelector('.prize-text');
+                        //         if (h3Tag) h3Tag.textContent = "🎁 " + wonPrize;
+                        //     }
+                        // }
+                        // if (typeof timerPrizeText !== 'undefined') timerPrizeText.textContent = "🎁 " + wonPrize;
+
+                        // ✅ STAGE 1: TERA SUCCESSFUL INSTANT CODE (Sahi HTML ID ke sath)
+                        let tpt = document.getElementById('timer-prize-reminder'); 
+
+                        // Instant Update
+                        if (tpt) tpt.textContent = "🎁 " + wonPrize;
+
+                        // ✅ STAGE 2: THE SILENT BACKUP (Sirf 2G/Slow network ke liye)
+                        if (!tpt) {
+                            let retryAttempts = 0;
+                            let backupTracker = setInterval(function() {
+                                retryAttempts++;
+                                let bTpt = document.getElementById('timer-prize-reminder');
+                                
+                                if (bTpt) {
+                                    bTpt.textContent = "🎁 " + wonPrize;
+                                    clearInterval(backupTracker); // Dabba milte hi backup band!
+                                }
+                                
+                                // Failsafe: 2.5 second baad chup chap band ho jayega
+                                if (retryAttempts > 50) clearInterval(backupTracker);
+                            }, 50);
+                        }
+
+                        // ✅ SOCIAL LINKS WAPAS LAAO
+                        if (typeof renderSocialButtons === 'function') renderSocialButtons();
+
+                        if (typeof startCountdownTimer === 'function') startCountdownTimer(remainingSeconds);
+
+                    } else {
+                        localStorage.setItem("scanzy_status_" + shopId, "used");
+                        if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
+                    }
+                } else {
+                    if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
+                    if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
+                    if(typeof screenTimer !== 'undefined') screenTimer.classList.add("hidden");
+                    if(typeof screenResult !== 'undefined') screenResult.classList.remove("hidden");
+                    
+                    const rpt = document.getElementById('result-prize-text');
+                    if (rpt) rpt.textContent = wonPrize;
+                    const rnl = document.getElementById('result-name-line');
+                    if (rnl) rnl.textContent  = "Welcome back, " + getFirstName(userName) + "!";
+                    
+                    // ✅ NORMAL PAGE PAR SOCIAL LINKS WAPAS LAAO
+                    if (typeof renderSocialButtons === 'function') renderSocialButtons();
+                    if(typeof setupStarRatingUI === 'function') setupStarRatingUI();
+                    if(typeof createFloatingParticles === 'function') createFloatingParticles();
+                }
+            } catch(error) {
+                console.error("Instant Load Safety Bypass (Network very slow):", error);
+            }
+        }, 100); 
+        return; 
+    }
+    // 👆👆 ========================================================== 👆👆
+
+    // ================================================================
+    // GOOGLE SHEET FETCH (NEW USER SLOW LOAD)
+    // ================================================================
+    fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
+      .then(function(response) { return response.json(); })
+      .then(function(data) {
+
+          currentShopPin = data.shop_pin;
+          localStorage.setItem("scanzy_pin_" + shopId, data.shop_pin);
+          localStorage.setItem("scanzy_sponsors_" + shopId, JSON.stringify(data.sponsors || []));
+          localStorage.setItem("scanzy_socials_" + shopId, JSON.stringify(data.social_links || []));
+          localStorage.setItem("scanzy_review_url_" + shopId, data.review_url || "");
           
-        // User pehle spin kar chuka hai, result screen pe land karo
-        userName    = data.name;
-        wonPrize    = data.prize;
-        shopReviewUrl       = data.review_url   || "";
-        dynamicLinksFromSheet = data.social_links || [];
+          if (data.status === "used") {
+              if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
 
-        showSponsorBanner(data.sponsors);
-        appContainer.classList.remove("hidden"); // <--- YE LINE WEBSITE KO DIKHAYEGI
-        screenInvalid.classList.add("hidden");
-        screenForm.classList.add("hidden");
-        screenResult.classList.remove("hidden");
-        resultPrizeText.textContent = wonPrize;
-        resultNameLine.textContent  = "Welcome back, " + getFirstName(userName) + "!";
+          } else if (data.status === "pending") {
+              if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
+              
+              userName = data.name || "User";
+              wonPrize = data.prize || "Mystery Gift";
+              shopReviewUrl = data.review_url || "";
+              dynamicLinksFromSheet = data.social_links || [];
 
-        setupStarRatingUI();
-        createFloatingParticles();
+              localStorage.setItem("scanzy_status_" + shopId, "pending");
+              localStorage.setItem("scanzy_prize_" + shopId, wonPrize);
+              localStorage.setItem("scanzy_name_" + shopId, userName);
+              localStorage.setItem("scanzy_saved_at_" + shopId, Date.now());
 
-      } else {
+              if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
+              if (typeof renderSocialButtons === 'function') renderSocialButtons();
 
-        // 🚀 NAYA TRIGGER 2: Naye user ke liye wheel update karo
-        if (data.offers && data.offers.length > 0) {
-            updateWheelWithLiveOffers(data.offers);
-        }
+              const appCont = document.getElementById('app-container');
+              if(appCont) appCont.classList.remove("hidden");
+              else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
 
-        // Normal flow — form screen dikhao
-        shopReviewUrl       = data.review_url   || "";
-        dynamicLinksFromSheet = data.social_links || [];
+              if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
+              if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
+              if(typeof screenResult !== 'undefined') screenResult.classList.remove("hidden");
+              
+              const rpt = document.getElementById('result-prize-text');
+              if(rpt) rpt.textContent = wonPrize;
+              const rnl = document.getElementById('result-name-line');
+              if(rnl) rnl.textContent = "Welcome back, " + getFirstName(userName) + "!";
 
-        showSponsorBanner(data.sponsors);
-        appContainer.classList.remove("hidden"); // <--- YE LINE WEBSITE KO DIKHAYEGI
-        createFloatingParticles();
-      }
+              if(typeof setupStarRatingUI === 'function') setupStarRatingUI();
+              if(typeof createFloatingParticles === 'function') createFloatingParticles();
 
-      // 👇 ASLI MAGIC YAHAN HAI 👇
-      // Ab jab teri website piche render ho chuki hai, ab loader ko fade-out karo
-      const loader = document.getElementById('loader-wrapper');
-      if (loader) {
-          loader.classList.add("fade-out"); // Fade animation shuru
-          
-          // 800ms (0.8s) wait karo jab tak CSS ka fade effect pura na ho jaye, 
-          // uske baad HTML se hamesha ke liye hata do
-          setTimeout(() => {
-              loader.style.display = 'none';
-          }, 800); 
-      }
-      // 👆 ========================================== 👆
+          } else {
+              if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
+              shopReviewUrl = data.review_url || "";
+              dynamicLinksFromSheet = data.social_links || [];
 
-    })
-    .catch(function(error) {
-      console.error("API Error:", error);
-      // Agar error aaye toh safety ke liye loader hata do
-      const loader = document.getElementById('loader-wrapper');
-      if (loader) loader.style.display = 'none';
-    });
+              if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
+              if (typeof renderSocialButtons === 'function') renderSocialButtons();
 
-})(); // Ye function turant run hota hai page load hote hi
+              const appCont = document.getElementById('app-container');
+              if(appCont) appCont.classList.remove("hidden");
+              else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
+
+              if(typeof createFloatingParticles === 'function') createFloatingParticles();
+          }
+
+          const loader = document.getElementById('loader-wrapper');
+          if (loader) {
+              loader.classList.add("fade-out");
+              setTimeout(() => { loader.style.display = 'none'; }, 800); 
+          }
+      })
+      .catch(function(error) {
+          console.error("Fetch Error:", error);
+          const loader = document.getElementById('loader-wrapper');
+          if (loader) loader.style.display = 'none';
+          if(typeof buildInvalidPageHTML === 'function') document.body.innerHTML = buildInvalidPageHTML("Network Error. Please try again.");
+      });
+})();
 
 
 // Helper: "Rahul Sharma" se "Rahul" nikalna
@@ -724,6 +865,13 @@ function onSpinComplete(winningSegmentIndex) {
   // Data sheet mein save karo
   saveDataToGoogleSheet("spin", currentQrId, userName, inputWhatsapp.value.trim(), wonPrize, 0);
 
+  // 👇👇 CTO HACK 1: PHONE MEMORY (LOCAL STORAGE) MEIN SAVE KARO 👇👇
+  localStorage.setItem("scanzy_status_" + currentQrId, "pending");
+  localStorage.setItem("scanzy_prize_" + currentQrId, wonPrize);
+  localStorage.setItem("scanzy_name_" + currentQrId, userName);
+  localStorage.setItem("scanzy_saved_at_" + currentQrId, Date.now());
+  // 👆👆 ========================================================= 👆👆
+
   // Thodi der baad result screen pe jao
   setTimeout(function() {
     resultPrizeText.textContent = wonPrize;
@@ -733,7 +881,6 @@ function onSpinComplete(winningSegmentIndex) {
     launchConfettiAnimation();
   }, 420);
 }
-
 
 // ================================================================
 //  SECTION 11: CONFETTI ANIMATION (Prize jeetne pe colorful confetti)
@@ -865,6 +1012,19 @@ function setupStarRatingUI() {
        // Ye code Blur hatayega aur Lock icon gayab karega
       document.getElementById('result-prize-text').style.filter = 'none';
       document.getElementById('lock-overlay-display').style.display = 'none';
+      // 👇👇 NAYA CRASH-PROOF FETCH CODE (Isko Copy-Paste maar) 👇👇
+      console.log("Saving Rating " + currentRating + " for ID " + currentQrId);
+      
+      fetch(GOOGLE_SHEET_URL, {
+          method: 'POST',
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // Tere Section 15 ka Super-Header!
+          body: JSON.stringify({
+              action: "save_rating", 
+              qrId: currentQrId,     // 🎯 YEH HAI TERA SAHI VARIABLE!
+              rating: currentRating
+          })
+      }).catch(function(e) { console.log("Rating error:", e); });
+      // 👆👆 ==================================================== 👆👆
     });
 
     // Hover effects
@@ -1075,26 +1235,6 @@ function setupVoucherScreen() {
     </div>
   `;
 
-// document.getElementById("btn-real-claim").addEventListener("click", function() {
-//         // Custom Modal ko show karo
-//         const modal = document.getElementById("custom-claim-modal");
-//         modal.classList.remove("hidden");
-
-//         // Agar user "Cancel" dabaye, toh wapas hide kar do
-//         document.getElementById("claim-btn-cancel").onclick = function() {
-//             modal.classList.add("hidden");
-//         };
-
-//         // Agar user "Yes" dabaye, toh hide karo aur timer start karo
-//         document.getElementById("claim-btn-confirm").onclick = function() {
-//             modal.classList.add("hidden"); // Modal chupao
-            
-//             // Tera original backend aur timer wala code chalega
-//             saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-//             startCountdownTimer(300);
-//         };
-//     });
-
 // ==========================================
     // 🚀 NAYA PREMIUM VIP PIN LOGIC & SOUNDS
     // ==========================================
@@ -1215,6 +1355,7 @@ function setupVoucherScreen() {
             if (modal) modal.classList.add("hidden");
             // Tera timer aur Google Sheet backend start!
             saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
+            localStorage.setItem("scanzy_timer_start_" + currentQrId, Date.now());
             startCountdownTimer(300);
         }, 1500);
 
@@ -1382,20 +1523,71 @@ function switchToScreen(fromScreen, toScreen) {
   }, 50); // 50ms delay taaki smooth transition ho
 }
 
-// --- SCANZY LOADER LOGIC ---
-// window.addEventListener("load", function() {
-//     const loader = document.getElementById("loader-wrapper");
-    
-//     // Check if loader exists to avoid errors
-//     if(loader) {
-//         // 1.5 second ka delay taaki animation pura dikhe
-//         setTimeout(() => {
-//             loader.classList.add("fade-out");
-            
-//             // Fade animation ke baad element ko completely hata do
-//             setTimeout(() => {
-//                 loader.style.display = "none";
-//             }, 1000);
-//         }, 1500); 
-//     }
-// });
+
+
+// ================================================================
+//  SECTION 1: SETTINGS
+// ================================================================
+// ================================================================
+//  SECTION 2: STATE VARIABLES (Data store karne ke liye)
+//  Ye variables poori app mein use hote hain
+// ================================================================
+// ================================================================
+//  SECTION 3: DOM REFERENCES (HTML elements pakad rahe hain)
+//  getElementById = HTML mein us id wala element dhundo
+// ================================================================
+// ================================================================
+//  SECTION 4: T&C MODAL (Terms popup open/close)
+// ================================================================
+// ================================================================
+//  SECTION 5: AUDIO (Sound effects)
+//  Web Audio API use kar raha hai — koi external file nahi chahiye
+// ================================================================
+// ================================================================
+//  SECTION 6: URL VALIDATION (Security check)
+//  URL mein ?id=123&pin=xyz hona chahiye
+//  Pin formula: (id * 847) + 3921 = expected pin
+//  Galat URL pe "Link Not Valid" dikhata hai
+// ================================================================
+// ================================================================
+//  SECTION 7: PARTICLES (Floating tiny colored dots)
+//  JS se dots create karta hai aur CSS unhe upar float karta hai
+// ================================================================
+// ================================================================
+//  SECTION 8: FORM SUBMIT (Spin button dabane pe)
+// ================================================================
+// ================================================================
+//  SECTION 9: WHEEL DRAWING (Canvas pe wheel banana)
+//  Canvas = HTML ka drawing area
+// ================================================================
+// ================================================================
+//  SECTION 10: SPIN LOGIC (Wheel spin karna)
+// ================================================================
+// ================================================================
+//  SECTION 11: CONFETTI ANIMATION (Prize jeetne pe colorful confetti)
+// ================================================================
+// ================================================================
+//  SECTION 12: STAR RATING (Result screen pe 5 star rating)
+//  Claim button tab enable hota hai jab user rating deta hai
+// ================================================================
+// ================================================================
+//  SECTION 13: CLAIM BUTTON (Timer screen pe le jata hai)
+// ================================================================
+// ================================================================
+//  SECTION 14: SOCIAL BUTTONS (Timer screen pe community links)
+//  Google Sheet se aate hain — dynamicLinksFromSheet array
+// ================================================================
+// ================================================================
+//  SECTION 15: SAVE DATA (Google Sheets mein data bhejta hai)
+// ================================================================
+// ================================================================
+//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (CENTER FIX)
+// ================================================================
+// ================================================================
+//  SECTION 17: SPONSOR BANNER (Ad banner show karna)
+// ================================================================
+// ================================================================
+//  SECTION 18: SCREEN SWITCHING (Ek screen se doosre pe jaana)
+//  from = current screen, to = next screen
+// ================================================================
+
