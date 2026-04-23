@@ -925,5 +925,11 @@
 
     </script>
 
+    <!-- Vercel Speed Insights -->
+    <script type="module">
+        import { injectSpeedInsights } from './node_modules/@vercel/speed-insights/dist/index.mjs';
+        injectSpeedInsights({ framework: 'vanilla-js' });
+    </script>
+
 </body>
 </html>

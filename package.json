@@ -1,0 +1,24 @@
+{
+  "name": "scanzy-rewards",
+  "version": "1.0.0",
+  "description": "ScanZy Rewards - Exclusive rewards system with wheel spin",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static HTML project - no build needed'",
+    "lint": "echo 'No linter configured for vanilla HTML/CSS/JS project'"
+  },
+  "keywords": [
+    "rewards",
+    "spin-wheel",
+    "qr-scanner"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "serve": "^14.2.1"
+  },
+  "dependencies": {
+    "@vercel/speed-insights": "^1.1.0"
+  }
+}
