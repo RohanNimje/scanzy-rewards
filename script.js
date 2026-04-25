@@ -1,10 +1,6 @@
 // ================================================================
 //  SECTION 1: SETTINGS
 // ================================================================
-
-//  Google Sheets backend URL — apna URL yahan paste karo
-const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzyce-XYld2NeuOZOxUYI5ET_uRLP3aoB54E4Mh0rqr4PGzWONrEuBVeJd27grimGTNvA/exec';
-
 let WHEEL_SEGMENTS = [
   { label: "LOADING OFFER 1...", color: "#4f46e5", weight: 40 },
   { label: "LOADING OFFER 2...", color: "#0891b2", weight: 30 },
@@ -13,23 +9,6 @@ let WHEEL_SEGMENTS = [
   { label: "LOADING OFFER 5...", color: "#10b981", weight: 4 },
   { label: "LOADING JACKPOT...", color: "#f59e0b", weight: 1 }
 ];
-
-// let WHEEL_SEGMENTS = [
-//   // 1. THE RETURN HOOK (2% Chance - Customer ko wapas bulane ka trap)
-//   { label: "₹500 NEXT VISIT VOUCHER", color: "#f59e0b", weight: 2 },
-
-//   // 2. THE STOCK CLEARANCE (8% Chance - VIP feel ke sath)
-//   { label: "VIP: BUY 1 GET 1 FREE",   color: "#ef4444", weight: 8 },
-
-//   // 3. THE PHYSICAL JOY (15% Chance - Dead stock clear karne ka best tarika)
-//   { label: "FREE MYSTERY GIFT 🎁",  color: "#7c3aed", weight: 15 },
-
-//   // 4. THE HARD CASH (25% Chance - Direct paisa dikhao, percentage nahi)
-//   { label: "FLAT ₹100 CASHBACK*",     color: "#0891b2", weight: 25 },
-
-//   // 5. THE UPSELL WIN (50% Chance - The 999 Magic Rule!)
-//   { label: "FLAT ₹100 OFF (On ₹999)*",color: "#4f46e5", weight: 50 }
-// ];
 
 // ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
 const SPIN_DURATION_MS = 7500;
@@ -214,8 +193,6 @@ function playClickSound() {
 
 // ================================================================
 //  SECTION 6: URL VALIDATION (Security check)
-//  URL mein ?id=123&pin=xyz hona chahiye
-//  Pin formula: (id * 847) + 3921 = expected pin
 //  Galat URL pe "Link Not Valid" dikhata hai
 // ================================================================
 
@@ -225,18 +202,13 @@ function playClickSound() {
     const shopId      = urlParams.get("id");    
     const securityPin = urlParams.get("pin");   
 
-    // 👇👇 1. CTO SECRET ADMIN KEY 👇👇
-    if (urlParams.get("reset") === "true") {
-        localStorage.removeItem("scanzy_status_" + shopId);
-        localStorage.removeItem("scanzy_prize_" + shopId);
-        localStorage.removeItem("scanzy_name_" + shopId);
-        localStorage.removeItem("scanzy_pin_" + shopId);
-        localStorage.removeItem("scanzy_timer_start_" + shopId);
-        localStorage.removeItem("scanzy_saved_at_" + shopId);
-        localStorage.removeItem("scanzy_sponsors_" + shopId);
-        localStorage.removeItem("scanzy_socials_" + shopId);
-        localStorage.removeItem("scanzy_review_url_" + shopId);
-        console.log("🧹 Admin Reset: Phone memory ek second mein saaf!");
+    // 👇👇 1. CTO SECRET ADMIN KEY (Stealth Mode) 👇👇
+    if (urlParams.get("rohan_godmode") === "active") {
+        localStorage.clear(); // Ek second mein saara kachra saaf!
+        alert("CTO Mode: Saara kachra saaf ho gaya!");
+        
+        // Jadoo: URL se secret password gayab kar do taaki koi dekh na paye
+        window.history.replaceState({}, document.title, window.location.pathname + "?id=" + shopId + "&pin=" + securityPin);
     }
 
     if (!shopId || !securityPin || shopId.trim() === "") {
@@ -244,15 +216,6 @@ function playClickSound() {
         if (loader) loader.style.display = 'none'; 
         document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
         return; 
-    }
-
-    const expectedPin = (Number(shopId) * 847) + 3921;
-    if (Number(securityPin) !== expectedPin) {
-        const loader = document.getElementById('loader-wrapper');
-        if (loader) loader.style.display = 'none'; 
-        console.warn("Security check failed - wrong pin.");
-        document.body.innerHTML = buildInvalidPageHTML("Security validation failed.");
-        return;
     }
 
     currentQrId = shopId;
@@ -320,8 +283,8 @@ function playClickSound() {
                 } else if (typeof appContainer !== 'undefined') {
                     appContainer.classList.remove("hidden");
                 }
-                
-                const timerStartTime = localStorage.getItem("scanzy_timer_start_" + shopId);
+
+                  const timerStartTime = localStorage.getItem("scanzy_timer_start_" + shopId);
                 
                 if (timerStartTime) {
                     const timePassedSeconds = Math.floor((Date.now() - parseInt(timerStartTime)) / 1000);
@@ -333,19 +296,6 @@ function playClickSound() {
                         if(typeof screenResult !== 'undefined') screenResult.classList.add("hidden");
                         if(typeof screenTimer !== 'undefined') screenTimer.classList.remove("hidden");
                         
-                        // // ✅ PRIZE KA NAAM WAPAS LAAO (BULLETPROOF)
-                        // let tpt = document.getElementById('timer-prize-text') || document.getElementById('timerPrizeText');
-                        // if (tpt) {
-                        //     tpt.textContent = "🎁 " + wonPrize;
-                        // } else {
-                        //     let timerBox = document.getElementById('screen-timer');
-                        //     if (timerBox) {
-                        //         let h3Tag = timerBox.querySelector('h3') || timerBox.querySelector('.prize-text');
-                        //         if (h3Tag) h3Tag.textContent = "🎁 " + wonPrize;
-                        //     }
-                        // }
-                        // if (typeof timerPrizeText !== 'undefined') timerPrizeText.textContent = "🎁 " + wonPrize;
-
                         // ✅ STAGE 1: TERA SUCCESSFUL INSTANT CODE (Sahi HTML ID ke sath)
                         let tpt = document.getElementById('timer-prize-reminder'); 
 
@@ -372,11 +322,17 @@ function playClickSound() {
                         // ✅ SOCIAL LINKS WAPAS LAAO
                         if (typeof renderSocialButtons === 'function') renderSocialButtons();
 
-                        if (typeof startCountdownTimer === 'function') startCountdownTimer(remainingSeconds);
+                        // 🚀 MAIN CHANGE YAHAN HAI: Naya function khud time nikalega, isliye 300 bhejna hai!
+                        localStorage.setItem("scanzy_saved_rating_" + currentQrId, typeof currentRating !== 'undefined' ? currentRating : 5);
+                        if (typeof startCountdownTimer === 'function') startCountdownTimer(300);
 
                     } else {
-                        localStorage.setItem("scanzy_status_" + shopId, "used");
-                        if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
+                          // 🛑 TIME ALREADY UP ON REFRESH! 🛑
+                          localStorage.setItem("scanzy_status_" + shopId, "used");
+                          if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
+                          
+                          // 🚀 CTO MASTER STROKE: Yahan jo bada sa 'fetch' tha, usko DELETE maar diya!
+                          // Refresh karne par database safe rahega, overwrite nahi hoga.
                     }
                 } else {
                     if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
@@ -400,85 +356,95 @@ function playClickSound() {
         }, 100); 
         return; 
     }
-    // 👆👆 ========================================================== 👆👆
 
-    // ================================================================
-    // GOOGLE SHEET FETCH (NEW USER SLOW LOAD)
-    // ================================================================
-    fetch(GOOGLE_SHEET_URL + "?id=" + shopId)
-      .then(function(response) { return response.json(); })
-      .then(function(data) {
+// ================================================================
+//  GOOGLE SHEET FETCH (NEW USER SLOW LOAD) - 🔥 VERCEL MANAGER CONNECTED
+// ================================================================
+// CTO HACK: Ab seedha Manager API ko call jayegi URL aur PIN verify karne ke liye
+fetch("/api/manager?action=checkUrl&id=" + shopId + "&pin=" + securityPin)
+  .then(function(response) { return response.json(); })
+  .then(function(data) {
 
-          currentShopPin = data.shop_pin;
-          localStorage.setItem("scanzy_pin_" + shopId, data.shop_pin);
-          localStorage.setItem("scanzy_sponsors_" + shopId, JSON.stringify(data.sponsors || []));
-          localStorage.setItem("scanzy_socials_" + shopId, JSON.stringify(data.social_links || []));
-          localStorage.setItem("scanzy_review_url_" + shopId, data.review_url || "");
-          
-          if (data.status === "used") {
-              if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
-
-          } else if (data.status === "pending") {
-              if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
-              
-              userName = data.name || "User";
-              wonPrize = data.prize || "Mystery Gift";
-              shopReviewUrl = data.review_url || "";
-              dynamicLinksFromSheet = data.social_links || [];
-
-              localStorage.setItem("scanzy_status_" + shopId, "pending");
-              localStorage.setItem("scanzy_prize_" + shopId, wonPrize);
-              localStorage.setItem("scanzy_name_" + shopId, userName);
-              localStorage.setItem("scanzy_saved_at_" + shopId, Date.now());
-
-              if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
-              if (typeof renderSocialButtons === 'function') renderSocialButtons();
-
-              const appCont = document.getElementById('app-container');
-              if(appCont) appCont.classList.remove("hidden");
-              else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
-
-              if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
-              if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
-              if(typeof screenResult !== 'undefined') screenResult.classList.remove("hidden");
-              
-              const rpt = document.getElementById('result-prize-text');
-              if(rpt) rpt.textContent = wonPrize;
-              const rnl = document.getElementById('result-name-line');
-              if(rnl) rnl.textContent = "Welcome back, " + getFirstName(userName) + "!";
-
-              if(typeof setupStarRatingUI === 'function') setupStarRatingUI();
-              if(typeof createFloatingParticles === 'function') createFloatingParticles();
-
-          } else {
-              if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
-              shopReviewUrl = data.review_url || "";
-              dynamicLinksFromSheet = data.social_links || [];
-
-              if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
-              if (typeof renderSocialButtons === 'function') renderSocialButtons();
-
-              const appCont = document.getElementById('app-container');
-              if(appCont) appCont.classList.remove("hidden");
-              else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
-
-              if(typeof createFloatingParticles === 'function') createFloatingParticles();
-          }
-
-          const loader = document.getElementById('loader-wrapper');
-          if (loader) {
-              loader.classList.add("fade-out");
-              setTimeout(() => { loader.style.display = 'none'; }, 800); 
-          }
-      })
-      .catch(function(error) {
-          console.error("Fetch Error:", error);
+      // 🚨 NAYA LOGIC: Agar formula galat nikla toh yahi rok do
+      if (data.status === "invalid_url") {
           const loader = document.getElementById('loader-wrapper');
           if (loader) loader.style.display = 'none';
-          if(typeof buildInvalidPageHTML === 'function') document.body.innerHTML = buildInvalidPageHTML("Network Error. Please try again.");
-      });
-})();
+          if(typeof buildInvalidPageHTML === 'function') {
+              document.body.innerHTML = buildInvalidPageHTML("Security validation failed. Please scan a valid QR.");
+          }
+          return;
+      }
 
+      // 🛡️ SECURITY UPGRADE: currentShopPin ab frontend pe aayega hi nahi! Line removed!
+      // 🛡️ SECURITY UPGRADE: localStorage se scanzy_pin_ hat gaya!
+      
+      localStorage.setItem("scanzy_sponsors_" + shopId, JSON.stringify(data.sponsors || []));
+      localStorage.setItem("scanzy_socials_" + shopId, JSON.stringify(data.social_links || []));
+      localStorage.setItem("scanzy_review_url_" + shopId, data.review_url || "");
+      
+      if (data.status === "used") {
+          if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
+
+      } else if (data.status === "pending") {
+          if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
+          
+          userName = data.name || "User";
+          wonPrize = data.prize || "Mystery Gift";
+          shopReviewUrl = data.review_url || "";
+          dynamicLinksFromSheet = data.social_links || [];
+
+          localStorage.setItem("scanzy_status_" + shopId, "pending");
+          localStorage.setItem("scanzy_prize_" + shopId, wonPrize);
+          localStorage.setItem("scanzy_name_" + shopId, userName);
+          localStorage.setItem("scanzy_saved_at_" + shopId, Date.now());
+
+          if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
+          if (typeof renderSocialButtons === 'function') renderSocialButtons();
+
+          const appCont = document.getElementById('app-container');
+          if(appCont) appCont.classList.remove("hidden");
+          else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
+
+          if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
+          if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
+          if(typeof screenResult !== 'undefined') screenResult.classList.remove("hidden");
+          
+          const rpt = document.getElementById('result-prize-text');
+          if(rpt) rpt.textContent = wonPrize;
+          const rnl = document.getElementById('result-name-line');
+          if(rnl) rnl.textContent = "Welcome back, " + getFirstName(userName) + "!";
+
+          if(typeof setupStarRatingUI === 'function') setupStarRatingUI();
+          if(typeof createFloatingParticles === 'function') createFloatingParticles();
+
+      } else {
+          if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
+          shopReviewUrl = data.review_url || "";
+          dynamicLinksFromSheet = data.social_links || [];
+
+          if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
+          if (typeof renderSocialButtons === 'function') renderSocialButtons();
+
+          const appCont = document.getElementById('app-container');
+          if(appCont) appCont.classList.remove("hidden");
+          else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
+
+          if(typeof createFloatingParticles === 'function') createFloatingParticles();
+      }
+
+      const loader = document.getElementById('loader-wrapper');
+      if (loader) {
+          loader.classList.add("fade-out");
+          setTimeout(() => { loader.style.display = 'none'; }, 800); 
+      }
+  })
+  .catch(function(error) {
+      console.error("Fetch Error:", error);
+      const loader = document.getElementById('loader-wrapper');
+      if (loader) loader.style.display = 'none';
+      if(typeof buildInvalidPageHTML === 'function') document.body.innerHTML = buildInvalidPageHTML("Network Error. Please try again.");
+  });
+})();
 
 // Helper: "Rahul Sharma" se "Rahul" nikalna
 function getFirstName(fullName) {
@@ -616,41 +582,8 @@ function updateWheelWithLiveOffers(liveOffers) {
         drawWheelAtAngle(0);
     }
 }
-
-
-// function updateWheelWithLiveOffers(liveOffers) {
-//     // 6 Slices ke liye Premium Colors (Aakhiri wala Jackpot Black & Gold hai)
-//     const premiumColors = [
-//         { bg: "#FF3366" }, // Offer 1 (40% chance)
-//         { bg: "#33CCFF" }, // Offer 2 (30% chance)
-//         { bg: "#FF9900" }, // Offer 3 (15% chance)
-//         { bg: "#9933CC" }, // Offer 4 (10% chance)
-//         { bg: "#33CC66" }, // Offer 5 (4% chance)
-//         { bg: "#111118" }  // Offer 6 (1% Jackpot)
-//     ];
-
-//     // Purane WHEEL_SEGMENTS ko API wale data se replace karo
-//     WHEEL_SEGMENTS = liveOffers.map((offer, index) => {
-//         return {
-//             label: offer.text,   // API ka 'text' yahan 'label' ban jayega
-//             weight: offer.weight,
-//             color: premiumColors[index].bg // API ke liye naya premium color
-//         };
-//     });
-
-//     // Wheel ke angles ko wapas calculate karo (Ab yeh 6 hisson mein katega)
-//     SEGMENT_COUNT = WHEEL_SEGMENTS.length;
-//     SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT;
-
-//     // Wheel ko screen par fresh draw karo (Angle 0 se shuru)
-//     drawWheelAtAngle(0); 
-// }
-
-
-
 // ================================================================
-//  SECTION 9: WHEEL DRAWING (Canvas pe wheel banana)
-//  Canvas = HTML ka drawing area
+//  SECTION 9: WHEEL DRAWING 
 // ================================================================
 
 const canvasCtx = wheelCanvas.getContext("2d"); // Drawing context
@@ -863,12 +796,13 @@ function onSpinComplete(winningSegmentIndex) {
   }, 150);
 
   // Data sheet mein save karo
-  saveDataToGoogleSheet("spin", currentQrId, userName, inputWhatsapp.value.trim(), wonPrize, 0);
+  saveDataToMongoDB("spin", currentQrId, userName, inputWhatsapp.value.trim(), wonPrize, 0);
 
   // 👇👇 CTO HACK 1: PHONE MEMORY (LOCAL STORAGE) MEIN SAVE KARO 👇👇
   localStorage.setItem("scanzy_status_" + currentQrId, "pending");
   localStorage.setItem("scanzy_prize_" + currentQrId, wonPrize);
   localStorage.setItem("scanzy_name_" + currentQrId, userName);
+  localStorage.setItem("scanzy_phone_" + currentQrId, document.getElementById("input-whatsapp").value.trim());
   localStorage.setItem("scanzy_saved_at_" + currentQrId, Date.now());
   // 👆👆 ========================================================= 👆👆
 
@@ -1012,19 +946,19 @@ function setupStarRatingUI() {
        // Ye code Blur hatayega aur Lock icon gayab karega
       document.getElementById('result-prize-text').style.filter = 'none';
       document.getElementById('lock-overlay-display').style.display = 'none';
-      // 👇👇 NAYA CRASH-PROOF FETCH CODE (Isko Copy-Paste maar) 👇👇
+
       console.log("Saving Rating " + currentRating + " for ID " + currentQrId);
       
-      fetch(GOOGLE_SHEET_URL, {
+      fetch("/api/manager", { // 🚀 Naya MongoDB Manager Link
           method: 'POST',
-          headers: { "Content-Type": "text/plain;charset=utf-8" }, // Tere Section 15 ka Super-Header!
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
               action: "save_rating", 
-              qrId: currentQrId,     // 🎯 YEH HAI TERA SAHI VARIABLE!
+              qrId: currentQrId,     
               rating: currentRating
           })
       }).catch(function(e) { console.log("Rating error:", e); });
-      // 👆👆 ==================================================== 👆👆
+    
     });
 
     // Hover effects
@@ -1046,7 +980,6 @@ function setupStarRatingUI() {
   btnClaim.innerHTML = "<span>⭐ Give a Rating to Claim</span>";
 }
 
-
 // ================================================================
 //  SECTION 13: CLAIM BUTTON (Timer screen pe le jata hai)
 // ================================================================
@@ -1061,12 +994,8 @@ btnClaim.addEventListener("click", function() {
 
   // 3+ rating pe Google review page open karo
   if (currentRating >= 1 && shopReviewUrl) {
-    const reviewLink = document.createElement("a");
-    reviewLink.href = shopReviewUrl;
-    reviewLink.target = "_blank";
-    document.body.appendChild(reviewLink);
-    reviewLink.click();
-    document.body.removeChild(reviewLink);
+    console.log("Opening Review Link:", shopReviewUrl); // X-Ray ke liye
+    window.open(shopReviewUrl, "_blank"); // 👈 Yeh official tareeqa hai, browser block nahi karega!
   }
 
   // 🛑 API CALL HATA DIYA: Taki ghar baithe Claim na ho jaye!
@@ -1084,10 +1013,8 @@ btnClaim.addEventListener("click", function() {
   playClickSound();
 });
 
-
 // ================================================================
 //  SECTION 14: SOCIAL BUTTONS (Timer screen pe community links)
-//  Google Sheet se aate hain — dynamicLinksFromSheet array
 // ================================================================
 
 // Platform ke hisab se color aur icon decide karta hai
@@ -1168,27 +1095,31 @@ function renderSocialButtons() {
   });
 }
 
+// ============================================================================
+//   SECTION 15: SAVE DATA (Vercel ke zariye MongoDB mein data bhejta hai)
+// ============================================================================
 
-// ================================================================
-//  SECTION 15: SAVE DATA (Google Sheets mein data bhejta hai)
-// ================================================================
-
-function saveDataToGoogleSheet(actionType, qrId, name, phone, prize, rating) {
-  fetch(GOOGLE_SHEET_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      action: actionType,
-      qrId:   qrId,
-      name:   name,
-      phone:  phone,
-      prize:  prize,
-      rating: rating
+function saveDataToMongoDB(actionType, qrId, name, phone, prize, rating) {
+    // Ab hum data POST request se Vercel (/api/manager) ko bhej rahe hain
+    fetch("/api/manager", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            action: actionType, 
+            qrId: qrId,
+            name: name,
+            phone: phone,
+            prize: prize,
+            rating: rating
+        })
     })
-  })
-  .then(function(response) { return response.json(); })
-  .then(function(data)     { console.log("Saved:", data); })
-  .catch(function(error)   { console.error("Save error:", error); });
+    .then(response => response.json())
+    .then(data => {
+        console.log("Data MongoDB mein Save Ho Gaya Bhai! 🚀", data);
+    })
+    .catch(error => {
+        console.error("MongoDB Save Error:", error);
+    });
 }
 
 // ================================================================
@@ -1320,13 +1251,12 @@ function setupVoucherScreen() {
     document.getElementById('pin-input').addEventListener('keydown', e => {
         if (e.key === 'Enter') verifyPinLogic();
     });
-
-    function verifyPinLogic() {
+ 
+function verifyPinLogic() {
       const inp = document.getElementById('pin-input');
       const entered = inp.value.trim().toUpperCase().replace(/\s+/g,' ');
       
-      // Tera Sheet se aaya hua real PIN
-      const real = String(window.currentShopPin || "").trim().toUpperCase().replace(/\s+/g,' ');
+      // 🚨 CTO FIX: Yahan se 'real' PIN wali line hata di gayi hai!
       const ring = document.getElementById('icon-ring');
       const icon = document.getElementById('lock-icon');
 
@@ -1340,97 +1270,141 @@ function setupVoucherScreen() {
         return;
       }
 
-      // 💥 MATCH HO GAYA!
-      if (entered === real) {
-        inp.classList.add('win');
-        ring.className = 'icon-ring success';
-        icon.setAttribute('stroke','#5dba7e');
-        icon.innerHTML = '<polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>';
-        setFeedback('ok','PIN verified — reward unlocked!');
-        playSuccess(); vibrate([50,30,100]);
+      // 🚀 NAYA FETCH: Ab Manager (Backend) se pucho kya PIN sahi hai?
+      fetch("/api/manager?action=verifyShopPin&id=" + currentQrId + "&enteredPin=" + entered)
+        .then(res => res.json())
+        .then(result => {
+            if (result.success === true) {
+                // 💥 MATCH HO GAYA! (Manager ne bola Yes)
+                inp.classList.add('win');
+                ring.className = 'icon-ring success';
+                icon.setAttribute('stroke','#5dba7e');
+                icon.innerHTML = '<polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>';
+                setFeedback('ok','PIN verified — reward unlocked!');
+                playSuccess(); vibrate([50,30,100]);
 
-        // 1.5 Second ka wait karo taaki customer ko success sound aur animation dikhe, fir popup close!
-        setTimeout(() => {
-            const modal = document.getElementById("new-pin-modal");
-            if (modal) modal.classList.add("hidden");
-            // Tera timer aur Google Sheet backend start!
-            saveDataToGoogleSheet("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-            localStorage.setItem("scanzy_timer_start_" + currentQrId, Date.now());
-            startCountdownTimer(300);
-        }, 1500);
+                // 1.5 Second ka wait karo taaki customer ko success sound aur animation dikhe, fir popup close!
+                setTimeout(() => {
+                    const modal = document.getElementById("new-pin-modal");
+                    if (modal) modal.classList.add("hidden");
+                    // Tera timer aur Google Sheet backend start!
+                    // saveDataToMongoDB("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
+                    const savedPhone = localStorage.getItem("scanzy_phone_" + currentQrId) || document.getElementById("input-whatsapp").value.trim();
+                    saveDataToMongoDB("claim", currentQrId, userName, savedPhone, wonPrize, currentRating);
+                    localStorage.setItem("scanzy_timer_start_" + currentQrId, Date.now());
+                    localStorage.setItem("scanzy_locked_rating_" + currentQrId, currentRating);
+                    startCountdownTimer(300);
+                }, 1500);
 
-      } else {
-        // ❌ GALAT PIN
-        inp.classList.add('shake');
-        ring.className = 'icon-ring fail';
-        icon.setAttribute('stroke','#dc5050');
-        setFeedback('err','Incorrect PIN. Please check the standee.');
-        playError(); vibrate([100,50,100,50,150]);
-        setTimeout(() => resetIcon(), 800);
-      }
+            } else {
+                // ❌ GALAT PIN (Manager ne bola No)
+                inp.classList.add('shake');
+                ring.className = 'icon-ring fail';
+                icon.setAttribute('stroke','#dc5050');
+                setFeedback('err','Incorrect PIN. Please check the standee.');
+                playError(); vibrate([100,50,100,50,150]);
+                setTimeout(() => resetIcon(), 800);
+            }
+        })
+        .catch(err => {
+            console.error("PIN check failed", err);
+            setFeedback('err','Network error. Try again.');
+        });
     }
-  
+
 }
 
+// ==========================================================
+// ⏱️ 1. SMART COUNTDOWN TIMER (Refresh & Offline Proof)
+// ==========================================================
 
 function startCountdownTimer(totalSeconds) {
-  let remainingSeconds = totalSeconds;
-  updateTimerDisplay(remainingSeconds);
-
-  timerInterval = setInterval(function() {
-    remainingSeconds--;
-    updateTimerDisplay(remainingSeconds);
-
-    if (remainingSeconds <= 0) {
-      clearInterval(timerInterval);
-      onTimerExpired();
-    }
-  }, 1000);
-}
-
-function updateTimerDisplay(totalSeconds) {
-  if (!timerDisplay) return;
-  
-  const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-  const seconds = String(totalSeconds % 60).padStart(2, "0");
-  const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
-  
-  timerDisplay.innerHTML = `
-    <div style="width:100%; box-sizing:border-box; text-align:center; display:flex; flex-direction:column; align-items:center;">
-        <div style="color:#10b981; font-size:14px; font-weight:bold; margin-bottom:12px; display:flex; align-items:center; justify-content:center; ${normalText}">
-           <span style="display:inline-block; width:10px; height:10px; background:#10b981; border-radius:50%; animation: pulse 1s infinite; margin-right:5px;"></span>
-           LIVE VERIFICATION
-        </div>
-        <div style="font-size:52px; font-weight:bold; color:#111827; margin-bottom:12px; line-height:1; letter-spacing: -1px !important; font-family: Arial, sans-serif !important;">
-          ${minutes}:${seconds}
-        </div>
-        <div style="font-size:14px; color:#6b7280; font-weight:bold; padding:0 10px; margin-bottom: 12px; text-align:center; ${normalText}">
-          Show this ticking timer to the cashier.<br>
-          They don't need to wait for it to end.
-        </div>
-    </div>
-    <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
-  `;
-
-  if (timerCardFrame) {
-    timerCardFrame.style.height = "auto";
-    timerCardFrame.style.minHeight = "fit-content";
-    timerCardFrame.style.borderColor = "#10b981";
-    timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
-    timerCardFrame.style.borderRadius = "16px";
-    timerCardFrame.style.padding = "25px 15px 15px 15px";
+    // 🚀 BUG FIX: Refresh ke waqt ID gayab na ho isliye URL se nikaalo!
+    const urlParams = new URLSearchParams(window.location.search);
+    const activeId = (typeof currentQrId !== 'undefined' && currentQrId) ? currentQrId : urlParams.get("id");
     
-    // 🚀 TERA FIX: Timer chalne ke baad bhi pill ko center rakhne ka command
-    timerCardFrame.style.display = "flex";
-    timerCardFrame.style.flexDirection = "column";
-    timerCardFrame.style.alignItems = "center";
-    timerCardFrame.style.justifyContent = "center";
-  }
+    let startTime = localStorage.getItem("scanzy_timer_start_" + activeId);
+
+    // Agar naya start hai
+    if (!startTime) {
+        startTime = Date.now();
+        localStorage.setItem("scanzy_timer_start_" + activeId, startTime);
+    } else {
+        startTime = parseInt(startTime); 
+    }
+
+    // 🚀 UI FIX: Refresh hone par 1 second ke liye 5:00 na dikhe!
+    let initialElapsed = Math.floor((Date.now() - startTime) / 1000);
+    let initialRemaining = totalSeconds - initialElapsed;
+    if (initialRemaining < 0) initialRemaining = 0;
+    updateTimerDisplay(initialRemaining); // Direct actual time dikhega
+
+    // Har 1 second wala loop
+    timerInterval = setInterval(function() {
+        let elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        let remainingSeconds = totalSeconds - elapsedSeconds;
+
+        if (remainingSeconds <= 0) {
+            clearInterval(timerInterval);
+            updateTimerDisplay(0); 
+            onTimerExpired(); 
+        } else {
+            updateTimerDisplay(remainingSeconds); 
+        }
+    }, 1000);
 }
 
+// ==========================================================
+// 🎨 2. TERA 2-DIN KI MEHNAT WALA UI (updateTimerDisplay)
+// ==========================================================
+function updateTimerDisplay(totalSeconds) {
+    if (!timerDisplay) return;
+    
+    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+    const seconds = String(totalSeconds % 60).padStart(2, "0");
+    const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
+    
+    timerDisplay.innerHTML = `
+      <div style="width:100%; box-sizing:border-box; text-align:center; display:flex; flex-direction:column; align-items:center;">
+          <div style="color:#10b981; font-size:14px; font-weight:bold; margin-bottom:12px; display:flex; align-items:center; justify-content:center; ${normalText}">
+             <span style="display:inline-block; width:10px; height:10px; background:#10b981; border-radius:50%; animation: pulse 1s infinite; margin-right:5px;"></span>
+             LIVE VERIFICATION
+          </div>
+          <div style="font-size:52px; font-weight:bold; color:#111827; margin-bottom:12px; line-height:1; letter-spacing: -1px !important; font-family: Arial, sans-serif !important;">
+            ${minutes}:${seconds}
+          </div>
+          <div style="font-size:14px; color:#6b7280; font-weight:bold; padding:0 10px; margin-bottom: 12px; text-align:center; ${normalText}">
+            Show this ticking timer to the cashier.<br>
+            They don't need to wait for it to end.
+          </div>
+      </div>
+      <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
+    `;
+
+    if (timerCardFrame) {
+      timerCardFrame.style.height = "auto";
+      timerCardFrame.style.minHeight = "fit-content";
+      timerCardFrame.style.borderColor = "#10b981";
+      timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
+      timerCardFrame.style.borderRadius = "16px";
+      timerCardFrame.style.padding = "25px 15px 15px 15px";
+      timerCardFrame.style.display = "flex";
+      timerCardFrame.style.flexDirection = "column";
+      timerCardFrame.style.alignItems = "center";
+      timerCardFrame.style.justifyContent = "center";
+    }
+}
+
+// ==========================================================
+// 🚀 3. TIMER EXPIRED (SIRF UI UPDATE, NO DATABASE TOUCH!)
+// ==========================================================
 function onTimerExpired() {
-  if(timerCardFrame) timerCardFrame.classList.add("hidden");    
-  if(timerExpiredDiv) timerExpiredDiv.classList.remove("hidden"); 
+    if (timerCardFrame) timerCardFrame.classList.add("hidden");    
+    if (timerExpiredDiv) timerExpiredDiv.classList.remove("hidden"); 
+
+    console.log("⏳ 5 Min Time Up! UI Updated.");
+    // 🚀 CTO MASTER STROKE: Yahan se API Fetch hata diya! 
+    // Database PIN dalte hi update ho chuka tha, ab usme nahi ghusna hai.
 }
 
 
@@ -1441,20 +1415,21 @@ function onTimerExpired() {
 let hasAdBeenViewed   = false;
 let hasAdBeenClicked  = false;
 
-// Sponsor action track karo (viewed/clicked)
-function trackSponsorEvent(eventType, sponsorName) {
-  fetch(GOOGLE_SHEET_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      action:       "sponsor_track",
-      qrId:         currentQrId,
-      sponsorName:  sponsorName,
-      trackType:    eventType
+function trackSponsorEvent(qrId, sponsorName, trackType) {
+    // 👇 NAYA FETCH LINK 👇
+    fetch("/api/manager", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            action: "sponsor_track", // Yeh action hum backend mein pakdenge
+            qrId: qrId,
+            sponsorName: sponsorName,
+            trackType: trackType
+        })
     })
-  }).catch(function(error) {
-    console.log("Tracking error:", error);
-  });
+    .then(res => res.json())
+    .then(data => console.log("Sponsor tracked in MongoDB:", data))
+    .catch(err => console.error("Sponsor track error:", err));
 }
 
 // Sponsor banner dikhao (sheet se aaya data)
@@ -1486,7 +1461,8 @@ function showSponsorBanner(sponsorsList) {
 
     // View track karo (ek baar)
     if (!hasAdBeenViewed) {
-      trackSponsorEvent("Viewed", selectedAd.name);
+      // trackSponsorEvent("Viewed", selectedAd.name);
+      trackSponsorEvent(currentQrId, selectedAd.name, "Viewed");
       hasAdBeenViewed = true;
     }
 
@@ -1501,7 +1477,8 @@ function showSponsorBanner(sponsorsList) {
     // Click track karo
     document.getElementById("sponsor-link-btn").addEventListener("click", function() {
       if (!hasAdBeenClicked) {
-        trackSponsorEvent("Clicked", selectedAd.name);
+        // trackSponsorEvent("Clicked", selectedAd.name);
+        trackSponsorEvent(currentQrId, selectedAd.name, "Clicked");
         hasAdBeenClicked = true;
       }
     });
@@ -1523,71 +1500,42 @@ function switchToScreen(fromScreen, toScreen) {
   }, 50); // 50ms delay taaki smooth transition ho
 }
 
+// ================================================================
+// 🛡️ FRONTEND SECURITY SHIELD (Copycats ko rokne ke liye)
+// ================================================================
 
+// 1. Right Click Disable
+document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+});
 
-// ================================================================
-//  SECTION 1: SETTINGS
-// ================================================================
-// ================================================================
-//  SECTION 2: STATE VARIABLES (Data store karne ke liye)
-//  Ye variables poori app mein use hote hain
-// ================================================================
-// ================================================================
-//  SECTION 3: DOM REFERENCES (HTML elements pakad rahe hain)
-//  getElementById = HTML mein us id wala element dhundo
-// ================================================================
-// ================================================================
-//  SECTION 4: T&C MODAL (Terms popup open/close)
-// ================================================================
-// ================================================================
-//  SECTION 5: AUDIO (Sound effects)
-//  Web Audio API use kar raha hai — koi external file nahi chahiye
-// ================================================================
-// ================================================================
-//  SECTION 6: URL VALIDATION (Security check)
-//  URL mein ?id=123&pin=xyz hona chahiye
-//  Pin formula: (id * 847) + 3921 = expected pin
-//  Galat URL pe "Link Not Valid" dikhata hai
-// ================================================================
-// ================================================================
-//  SECTION 7: PARTICLES (Floating tiny colored dots)
-//  JS se dots create karta hai aur CSS unhe upar float karta hai
-// ================================================================
-// ================================================================
-//  SECTION 8: FORM SUBMIT (Spin button dabane pe)
-// ================================================================
-// ================================================================
-//  SECTION 9: WHEEL DRAWING (Canvas pe wheel banana)
-//  Canvas = HTML ka drawing area
-// ================================================================
-// ================================================================
-//  SECTION 10: SPIN LOGIC (Wheel spin karna)
-// ================================================================
-// ================================================================
-//  SECTION 11: CONFETTI ANIMATION (Prize jeetne pe colorful confetti)
-// ================================================================
-// ================================================================
-//  SECTION 12: STAR RATING (Result screen pe 5 star rating)
-//  Claim button tab enable hota hai jab user rating deta hai
-// ================================================================
-// ================================================================
-//  SECTION 13: CLAIM BUTTON (Timer screen pe le jata hai)
-// ================================================================
-// ================================================================
-//  SECTION 14: SOCIAL BUTTONS (Timer screen pe community links)
-//  Google Sheet se aate hain — dynamicLinksFromSheet array
-// ================================================================
-// ================================================================
-//  SECTION 15: SAVE DATA (Google Sheets mein data bhejta hai)
-// ================================================================
-// ================================================================
-//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (CENTER FIX)
-// ================================================================
-// ================================================================
-//  SECTION 17: SPONSOR BANNER (Ad banner show karna)
-// ================================================================
-// ================================================================
-//  SECTION 18: SCREEN SWITCHING (Ek screen se doosre pe jaana)
-//  from = current screen, to = next screen
-// ================================================================
+// 2. F12, Ctrl+Shift+I, aur Ctrl+U Disable
+document.onkeydown = function(e) {
+    // Agar F12 dabaya
+    if (e.key === 'F12' || e.keyCode === 123) {
+        return false;
+    }
+    // Agar Ctrl + Shift + I (Inspect) dabaya
+    if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.keyCode === 73)) {
+        return false;
+    }
+    // Agar Ctrl + Shift + J (Console) dabaya
+    if (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.keyCode === 74)) {
+        return false;
+    }
+    // Agar Ctrl + U (View Source) dabaya
+    if (e.ctrlKey && (e.key === 'U' || e.keyCode === 85)) {
+        return false;
+    }
+    // Agar Ctrl + Shift + C (Inspect Element) dabaya
+    if (e.ctrlKey && e.shiftKey && (e.key === 'C' || e.keyCode === 67)) {
+        return false;
+    }
+};
+
+// 3. Image aur text ko khinch kar copy karne se rokna
+document.addEventListener('dragstart', function(e) {
+    e.preventDefault();
+});
+
 

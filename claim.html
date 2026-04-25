@@ -814,31 +814,22 @@
             document.body.classList.toggle('light-mode'); // CSS variables switch ho jaenge
         });
 
-
         /* ================================================
-           PART 4: SHOP NAME — URL se nikalo
-           Example URL: yoursite.com/verify?shop=Jalsa Fashion
-           shopName = "Jalsa Fashion"
+           PART 4: SHOP NAME & MONGODB SETUP
         ================================================ */
-
-        // Apna Google Apps Script URL yahan daalo
-        var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyce-XYld2NeuOZOxUYI5ET_uRLP3aoB54E4Mh0rqr4PGzWONrEuBVeJd27grimGTNvA/exec";
-
-        // Main app URL (reward claim page)
-        var APP_URL = "/";
-
-        // URL parameters parse karo
+        // 🚀 TERA NAYA VERCEL MANAGER API
+        var SCRIPT_URL = "/api/manager";
+        var APP_URL = "/"; // Main app URL
+        
         var params   = new URLSearchParams(window.location.search);
-        var shopName = params.get('shop'); // ?shop=... se value lo
+        var shopName = params.get('shop');
 
         var shopEl  = document.getElementById('shop-display');
         var formSec = document.getElementById('form-section');
 
         if (shopName) {
-            // Valid shop name mila — display karo
             shopEl.textContent = shopName;
         } else {
-            // QR code mein shop nahi tha — error show karo
             shopEl.textContent = 'Invalid QR Code';
             shopEl.style.color     = 'var(--red)';
             shopEl.style.animation = 'none';
@@ -846,67 +837,58 @@
             document.querySelector('.sdot').style.cssText         = 'background:var(--red); box-shadow:0 0 7px var(--red);';
             document.querySelector('.slabel').textContent         = 'No active reward found';
             document.querySelector('.slabel').style.color         = 'var(--red)';
-            formSec.style.display = 'none'; // Form chhupao
+            formSec.style.display = 'none';
         }
 
-
         /* ================================================
-           PART 5: VERIFY FUNCTION — Button click hone par
+           PART 5: VERIFY FUNCTION (MONGODB CONNECTION)
         ================================================ */
         function verifyPass() {
-
             var mobile = document.getElementById('mobile').value.trim();
-
-            // Validation: exactly 10 digits chahiye
             if (mobile.length !== 10) {
                 SFX.error();
                 showError('Please enter a valid 10-digit mobile number.');
-                return; // Aage mat jao
+                return;
             }
 
             SFX.click();
-
-            // Form chhupao, loading state dikhao
             document.getElementById('error-msg').style.display = 'none';
             formSec.style.display = 'none';
             document.getElementById('api-loader').style.display = 'block';
 
-            // Google Script ko API call karo
-            fetch(SCRIPT_URL + '?action=check_mobile&phone=' + mobile + '&shop=' + encodeURIComponent(shopName || ''))
-                .then(function(response) {
-                    return response.json(); // Response ko JSON mein convert karo
+            // 🚀 NAYA SECURE POST FETCH (Backend ko json body bhej rahe hain)
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'recover_qr',
+                    phone: mobile,
+                    shop: shopName || ''
                 })
-                .then(function(data) {
-
-                    if (data.status === 'pending' && data.qr_id) {
-                        // ✅ SUCCESS — reward mila!
-                        SFX.success();
-                        setTimeout(function() {
-                            // Security PIN calculate karo (same formula as before)
-                            var pin = (Number(data.qr_id) * 847) + 3921;
-                            // Reward claim page pe redirect karo
-                            window.location.href = APP_URL + '?id=' + data.qr_id + '&pin=' + pin;
-                        }, 650);
-
-                    } else if (data.status === 'used') {
-                        // ❌ Already claimed
-                        SFX.error();
-                        showError('This reward has already been claimed.');
-
-                    } else {
-                        // ❌ Koi reward nahi mila
-                        SFX.error();
-                        showError('No active reward found for this number at this location.');
-                    }
-                })
-                .catch(function() {
-                    // ❌ Network error
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                if (data.status === 'success' && data.qrId) {
+                    SFX.success();
+                    setTimeout(function() {
+                        var pin = (Number(data.qrId) * 847) + 3921; 
+                        window.location.href = APP_URL + '?id=' + data.qrId + '&pin=' + pin;
+                    }, 650);
+                } else if (data.message && data.message.includes('Wait')) {
                     SFX.error();
-                    showError('Connection error. Please check your network and try again.');
-                });
+                    showError('Too many attempts! Please wait 1 minute. 🛡️');
+                } else {
+                    SFX.error();
+                    showError('No active reward found for this number at this location.');
+                }
+            })
+            .catch(function() {
+                SFX.error();
+                showError('Connection error. Please check your network and try again.');
+            });
         }
-
-        // Error message dikhao aur form wapas lao
         function showError(message) {
             document.getElementById('api-loader').style.display = 'none';
             formSec.style.display = 'block';
@@ -915,15 +897,11 @@
             errorEl.style.display = 'block';
         }
 
-        // Button click listener
         document.getElementById('authBtn').addEventListener('click', verifyPass);
-
-        // Enter key press pe bhi verify karo
         document.getElementById('mobile').addEventListener('keydown', function(e) {
             if (e.key === 'Enter') verifyPass();
         });
 
     </script>
-
 </body>
 </html>
