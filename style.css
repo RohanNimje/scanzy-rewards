@@ -476,7 +476,7 @@ body {
   box-shadow:
     0 1px 0 rgba(255,255,255,0.06) inset,
     0 12px 28px -16px rgba(0,0,0,0.45);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: none;
 }
 .ticket-pin-input::placeholder {
   color: rgba(248,250,252,0.38);
@@ -712,6 +712,24 @@ body {
   width: 100%;
   min-width: 0;
   min-height: 100%;
+}
+#ticket-front {
+  pointer-events: auto;
+}
+#ticket-back {
+  pointer-events: none;
+}
+#flipper.flipped #ticket-front {
+  pointer-events: none;
+}
+#flipper.flipped #ticket-back {
+  pointer-events: auto;
+  z-index: 5;
+}
+#pin-input {
+  pointer-events: auto;
+  z-index: 10;
+  touch-action: manipulation;
 }
 
 /* Force every text element inside the ticket to render crisply during

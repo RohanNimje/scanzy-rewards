@@ -1194,10 +1194,6 @@ const TICKET_GIFT_BOX_MARKUP =
     if (cta) cta.classList.add('hidden');
     flipper.classList.add('flipped');
     state.phase = 5;
-    setTimeout(() => {
-      const pinInput = $('#pin-input');
-      if (pinInput) pinInput.focus();
-    }, 260);
   }
 
   // Phase 4 -> 5: Open PIN (flip)
@@ -1266,19 +1262,23 @@ const TICKET_GIFT_BOX_MARKUP =
     }
 
     flipStageEl.addEventListener('touchstart', (e) => {
+      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
       const t = e.touches[0];
       if (!t) return;
       startSwipe(t.clientX, t.clientY);
     }, { passive: true });
     flipStageEl.addEventListener('touchend', (e) => {
+      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
       const t = e.changedTouches[0];
       if (!t) return;
       endSwipe(t.clientX, t.clientY);
     }, { passive: true });
     flipStageEl.addEventListener('mousedown', (e) => {
+      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
       startSwipe(e.clientX, e.clientY);
     }, { passive: true });
     flipStageEl.addEventListener('mouseup', (e) => {
+      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
       endSwipe(e.clientX, e.clientY);
     }, { passive: true });
   }
@@ -1318,10 +1318,10 @@ const TICKET_GIFT_BOX_MARKUP =
       setTimeout(() => {
         flipper.removeEventListener('transitionend', onFlipDone);
         finalizeUnlockUI();
-      }, 650);
+      }, 300);
     } else {
       if (flipper) flipper.classList.remove('flipped');
-      setTimeout(finalizeUnlockUI, 650);
+      setTimeout(finalizeUnlockUI, 300);
     }
   }
 
@@ -1353,6 +1353,7 @@ const TICKET_GIFT_BOX_MARKUP =
       setVerifying(false);
       return;
     }
+    pinInput.blur();
 
     if (!currentQrId) {
       $('#pin-error').classList.add('hidden');
@@ -1367,7 +1368,6 @@ const TICKET_GIFT_BOX_MARKUP =
     fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
       .then((res) => res.json())
       .then((result) => {
-        setVerifying(false);
         if (result.success === true) {
           lockCardNow();
           swipeFlipEnabled = false;
@@ -1376,8 +1376,12 @@ const TICKET_GIFT_BOX_MARKUP =
           state.pin = v;
           localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
           saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.ratingFinalized ? state.rating : undefined);
-          completeUnlockFlow();
+          setTimeout(() => {
+            setVerifying(false);
+            completeUnlockFlow();
+          }, 300);
         } else {
+          setVerifying(false);
           $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
           $('#pin-error').classList.remove('hidden');
           $('#pin-input').classList.add('border-rose-400');
