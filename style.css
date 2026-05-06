@@ -1,1383 +1,947 @@
-/* ============================================================
-   SmartSpin — style.css  (BEGINNER FRIENDLY VERSION)
-
-   KAISE PADHE YE FILE:
-   - Yahan likhe comments explanation hain (run nahi hote)
-   - Pencil emoji wali lines = aap wahan change kar sakte ho
-   - Har section clearly labeled hai
-   ============================================================ */
-
-
-/* ============================================================
-   SECTION 1: COLOR VARIABLES
-   Saare colors ek jagah — sirf yahan badlo
-   var(--p) likhne se indigo color aata hai
-   ============================================================ */
 :root {
-  --bg:    #f0f2f8;
-  --bg2:   #e8eaf2;
-  --white: #ffffff;
-
-  --p:        #4f46e5;
-  --p2:       #6366f1;
-  --p-lt:     #eef2ff;
-  --p-glow:   rgba(79,70,229,0.18);
-
-  --ok:       #10b981;
-  --ok-dk:    #059669;
-  --ok-glow:  rgba(16,185,129,0.25);
-
-  --gold:     #f59e0b;
-  --gold-lt:  #fffbeb;
-  --gold-glow:rgba(245,158,11,0.25);
-
-  --red:      #ef4444;
-  --red-lt:   #fef2f2;
-
-  --t1: #111827;
-  --t2: #6b7280;
-  --t3: #9ca3af;
-  --t4: #d1d5db;
-
-  --bd:  rgba(0,0,0,0.07);
-  --bd2: rgba(0,0,0,0.04);
-
-  /* Pencil: Shadow change karna ho to yahan edit karo */
-  --sh-card:  0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
-  --sh-btn:   0 4px 0 #3730a3, 0 6px 24px rgba(79,70,229,0.35);
-  --sh-claim: 0 4px 0 #065f46, 0 6px 24px rgba(16,185,129,0.35);
-  --sh-prize: 0 2px 12px rgba(245,158,11,0.2), 0 8px 32px rgba(0,0,0,0.08);
-
-  /* Pencil: Font change karna ho to yahan Google Font ka naam likho */
-  --font: 'Plus Jakarta Sans', sans-serif;
-
-  --ease:   cubic-bezier(0.4,0,0.2,1);
-  --spring: cubic-bezier(0.34,1.56,0.64,1);
+  --ink: #0b1220;
+  --ink-2: #1e293b;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --accent: #4f46e5;
+  --emerald: #059669;
+  --rose: #e11d48;
+  --amber: #f59e0b;
 }
-
-/* ============================================================
-   PREMIUM LOADER ANIMATION
-   ============================================================ */
-/* .premium-loader {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #f8fafc;
-  z-index: 99999;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  transition: opacity 0.5s ease;
-}
-
-.spinner {
-  width: 50px;
-  height: 50px;
-  border: 5px solid #e2e8f0;
-  border-top: 5px solid #4f46e5;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-} */
-
-/* --- SCANZY VIP LOADER STYLING --- */
-#loader-wrapper {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: #ffffff;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 99999; 
-    transition: opacity 0.8s ease, visibility 0.8s;
-}
-
-.loader-container {
-    position: relative;
-    width: 220px; 
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.loader-logo {
-    width: 100%;
-    mix-blend-mode: multiply; 
-    animation: pulse-glow 2s infinite ease-in-out;
-}
-
-@keyframes pulse-glow {
-    0%, 100% { 
-        transform: scale(0.98); 
-        filter: drop-shadow(0 0 5px rgba(102, 204, 0, 0.4));
-    }
-    50% { 
-        transform: scale(1.05); 
-        filter: drop-shadow(0 0 20px rgba(102, 204, 0, 0.8));
-    }
-}
-
-.scan-line {
-    position: absolute;
-    width: 90%;
-    height: 3px;
-    background: linear-gradient(to right, transparent, #66cc00, transparent);
-    box-shadow: 0 0 15px #66cc00;
-    z-index: 10;
-    animation: scan-move 2s infinite ease-in-out;
-}
-
-@keyframes scan-move {
-    0% { top: 10%; opacity: 0; }
-    50% { opacity: 1; }
-    100% { top: 90%; opacity: 0; }
-}
-
-.fade-out {
-    opacity: 0 !important;
-    visibility: hidden !important;
-}
-
-/* ============================================================
-   SECTION 2: RESET
-   Har element ka default margin/padding hatata hai
-   Isko mat chhedo
-   ============================================================ */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-html, body {
-  height: 100%;
-  width: 100%;
-  overflow-x: hidden;
-}
+* { -webkit-tap-highlight-color: transparent; }
+html, body { background: #eef0f4; }
 body {
-  background: var(--bg);
-  color: var(--t1);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.5;
+  font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.font-serif-display { font-family: 'Instrument Serif', serif; letter-spacing: -0.02em; }
+
+/* Phases */
+.phase { display: none; }
+.phase.active { display: block; }
+
+/* Scrollbar hide */
+::-webkit-scrollbar { display: none; }
+
+/* Premium soft shadow */
+.shadow-elev {
+  box-shadow:
+    0 1px 2px rgba(15,23,42,0.04),
+    0 8px 24px -8px rgba(15,23,42,0.12),
+    0 24px 48px -24px rgba(15,23,42,0.18);
+}
+.shadow-deep {
+  box-shadow:
+    0 2px 4px rgba(15,23,42,0.06),
+    0 16px 40px -12px rgba(15,23,42,0.22),
+    0 32px 80px -24px rgba(15,23,42,0.28);
 }
 
-/* Kisi bhi element ko .hidden class lagane se chhupaaya ja sakta hai */
-.hidden {
-  display: none !important;
+/* Wheel halo */
+.wheel-halo {
+  position: relative;
+  filter: drop-shadow(0 30px 40px rgba(15, 23, 42, 0.28));
 }
-
-
-/* ============================================================
-   SECTION 3: BACKGROUND BUBBLES
-   Page ke peeche dikhne wale decorative circles
-   Pencil: Size change = width/height badlo
-   Pencil: Color change = background mein rgba values badlo
-   ============================================================ */
-.bubble {
-  position: fixed;
+.wheel-halo::before {
+  content: '';
+  position: absolute;
+  inset: -22px;
   border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(79,70,229,0.22), rgba(79,70,229,0) 70%);
+  z-index: -1;
   pointer-events: none;
-  z-index: 0;
-  animation: bFloat ease-in-out infinite alternate;
+  animation: haloPulse 3.6s ease-in-out infinite;
 }
-.b1 { width:340px; height:340px; top:-80px;   left:-100px; background:radial-gradient(circle,rgba(79,70,229,.08),transparent 70%);  animation-duration:10s; }
-.b2 { width:260px; height:260px; top:38%;     right:-70px; background:radial-gradient(circle,rgba(16,185,129,.07),transparent 70%); animation-duration:13s; animation-delay:-5s; }
-.b3 { width:200px; height:200px; bottom:15%;  left:-50px;  background:radial-gradient(circle,rgba(245,158,11,.07),transparent 70%); animation-duration:9s;  animation-delay:-3s; }
-.b4 { width:180px; height:180px; bottom:30%;  right:10px;  background:radial-gradient(circle,rgba(79,70,229,.05),transparent 70%);  animation-duration:11s; animation-delay:-7s; }
-
-@keyframes bFloat {
-  from { transform: translateY(0) scale(1); }
-  to   { transform: translateY(-28px) scale(1.06); }
+@keyframes haloPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
 }
 
+/* Wheel blur states */
+.wheel-stage { transition: filter 0.7s ease, transform 0.7s ease, opacity 0.7s ease; }
+.wheel-blurred { filter: blur(18px) saturate(110%); transform: scale(0.94); opacity: 0.85; }
+.wheel-sharp   { filter: blur(0) saturate(100%); transform: scale(1); opacity: 1; }
 
-/* ============================================================
-   SECTION 4: PARTICLES
-   Floating tiny dots — JS se bante hain
-   ============================================================ */
-#particles {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
+/* Float */
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
-.particle {
-  position: absolute;
-  border-radius: 50%;
-  animation: pUp linear infinite;
-  opacity: 0;
-}
-@keyframes pUp {
-  0%   { transform: translateY(0);      opacity: 0; }
-  8%   { opacity: .14; }
-  90%  { opacity: .06; }
-  100% { transform: translateY(-108vh); opacity: 0; }
-}
+.float-y { animation: floatY 3.4s ease-in-out infinite; }
 
+/* Soft pulse CTA — focuses attention after the ticket lands */
+@keyframes ctaPulse {
+  0%, 100% {
+    box-shadow:
+      0 14px 32px -10px rgba(11,18,32,0.55),
+      0 0 0 0 rgba(11,18,32,0.30),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  50% {
+    box-shadow:
+      0 18px 38px -10px rgba(11,18,32,0.65),
+      0 0 0 16px rgba(11,18,32,0),
+      inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+}
+.cta-pulse { animation: ctaPulse 2.4s ease-out infinite; }
 
-/* ============================================================
-   SECTION 5: APP SHELL
-   Sab screens ka baap container
-   Pencil: Max width change = max-width value badlo (430px = iPhone size)
-   ============================================================ */
-#app {
-  position: relative;
-  z-index: 1;
-  min-height: 100dvh;
-  max-width: 430px;
-  margin: 0 auto;
-  padding-bottom: 60px;
+/* Ticket phase: dead-center stage in viewport between sponsor + social dock (no extra scroll) */
+#app main.app-main-stage:has(#ticket-section.active) {
+  min-height: calc(100dvh - 160px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  background: linear-gradient(180deg,rgba(79,70,229,.04) 0%,transparent 30%), var(--bg);
-}
-
-/* Har screen ka base style + entry animation */
-.screen {
-  width: 100%;
-  padding: 0 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: scIn .4s var(--ease) both;
-}
-@keyframes scIn {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-
-/* ============================================================
-   SECTION 6: SCREEN 0 — INVALID LINK
-   Jab URL galat ho tab dikhta hai
-   Lock icon + "Link Not Valid" message
-   ============================================================ */
-#screen-invalid {
-  position: fixed;
-  inset: 0;
-  background: var(--bg);
-  display: flex;
   justify-content: center;
-  align-items: center;
-  z-index: 9999;
-  padding: 24px;
-}
-.invalid-wrap {
-  text-align: center;
-  max-width: 300px;
+  box-sizing: border-box;
+  padding-bottom: 96px;
 }
 
-/* Lock icon + 3 animated rings ka container */
-.lock-stage {
+/* ================================================================== */
+/* REWARD TICKET — tear-off perforation mask + premium fluid gradient   */
+/* ================================================================== */
+
+@keyframes ticketGradientShift {
+  0%, 100% { background-position: 0% 40%, 100% 60%, 0% 0%; }
+  50%      { background-position: 100% 55%, 0% 45%, 100% 100%; }
+}
+
+.ticket {
+  /* ===== Public theming API (mutated by applyTicketTheme) ===== */
+  --ticket-bg:                #6b5db8;
+  --ticket-bg-2:              #4c3f8f;
+  --ticket-text-color:        #ffffff;
+  --ticket-rotated-text-color: rgba(255,255,255,0.78);
+  --ticket-blob-bg:           #fef3c7;
+  --ticket-line:              rgba(255,255,255,0.55);
+  --ticket-ink:               rgba(255,255,255,0.95);
+
+  /* ===== Geometry ===== */
+  --radius:    20px;
+
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 130px;
-  height: 130px;
-  margin-bottom: 22px;
-}
-.lock-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 2px solid;
-  animation: lrPulse 2.2s ease-out infinite;
-}
-.lock-ring.r1 { width:56px;  height:56px;  border-color:rgba(239,68,68,.7);  animation-delay:0s; }
-.lock-ring.r2 { width:84px;  height:84px;  border-color:rgba(239,68,68,.4);  animation-delay:.55s; }
-.lock-ring.r3 { width:118px; height:118px; border-color:rgba(239,68,68,.18); animation-delay:1.1s; }
-@keyframes lrPulse {
-  0%   { transform: scale(.65); opacity: 1; }
-  100% { transform: scale(1.2); opacity: 0; }
-}
-
-.lock-emoji {
-  font-size: 52px;
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 4px 16px rgba(239,68,68,.35));
-  animation: lockWig .5s ease .4s both;
-}
-@keyframes lockWig {
-  0%,100% { transform: rotate(0); }
-  25%     { transform: rotate(-8deg); }
-  75%     { transform: rotate(8deg); }
-}
-
-/* Pencil: "Link Not Valid" ka size/color */
-.invalid-h1 {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--red);
-  margin-bottom: 12px;
-  letter-spacing: -.3px;
-}
-.invalid-p {
-  font-size: 15px;
-  color: var(--t2);
-  line-height: 1.65;
-  margin-bottom: 20px;
-}
-
-/* Dashed box "Find the sticker near billing counter" */
-.invalid-hint {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  background: var(--white);
-  border: 1.5px dashed var(--t4);
-  border-radius: 14px;
-  padding: 14px 18px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--p);
-  box-shadow: var(--sh-card);
-}
-
-
-/* ============================================================
-   SECTION 7: SPONSOR BANNER
-   Top pe dikhne wala ad banner
-   Pencil: Border radius = border-radius value badlo
-   Pencil: Margin = margin value badlo
-   ============================================================ */
-#sponsor-banner-container {
-  width: calc(100% - 24px);
-  margin: 12px 0 4px;
-  border-radius: 16px;
-  overflow: hidden;
-  position: relative;
-  flex-shrink: 0;
-  box-shadow: 0 4px 20px rgba(0,0,0,.1);
-  border: 1px solid var(--bd);
-  background: #000;
-}
-#sponsor-banner-container img,
-#sponsor-banner-container a img {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
-}
-#sponsor-banner-container a {
-  display: block;
-  line-height: 0;
-}
-
-/* "SPONSORED" label top-right corner pe */
-.banner-label {
-  position: absolute;
-  top: 8px;
-  right: 10px;
-  z-index: 2;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: rgba(255,255,255,.85);
-  background: rgba(0,0,0,.5);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255,255,255,.15);
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-family: var(--font);
-}
-
-
-/* ============================================================
-   SECTION 8: SHOP BADGE
-   "VERIFIED SECURE + LIVE" pill — top mein dikhti hai
-   ============================================================ */
-#shop-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 12px 0 0;
-  background: var(--white);
-  border: 1.5px solid var(--bd);
-  border-radius: 100px;
-  padding: 7px 18px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--t2);
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  box-shadow: var(--sh-card);
-}
-
-/* Green blinking dot */
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-  animation: lp 1.4s ease infinite;
-}
-.live-label {
-  font-size: 10px;
-  font-weight: 800;
-  color: var(--ok);
-  letter-spacing: 2px;
-}
-@keyframes lp {
-  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.6); }
-  50%     { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
-}
-
-
-/* ============================================================
-   SECTION 9: BRAND HERO
-   Logo icon + "SMARTSPIN" heading section
-   Pencil: App name change = HTML mein .brand-name ke andar
-   Pencil: Icon change = HTML mein .brand-icon ke andar emoji
-   ============================================================ */
-.brand-hero {
-  text-align: center;
-  margin: 18px 0 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-/* Icon ka container (rounded square) */
-.brand-icon-shell {
-  position: relative;
-  width: 76px;
-  height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.brand-icon-bg {
-  position: absolute;
-  inset: 0;
-  border-radius: 22px;
-  background: linear-gradient(135deg,var(--p-lt),#ddd6fe);
-  box-shadow: 0 4px 16px var(--p-glow);
-}
-.brand-icon {
-  font-size: 42px;
-  position: relative;
-  z-index: 1;
-  animation: iconFloat 3.5s ease-in-out infinite alternate;
-}
-@keyframes iconFloat {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-6px); }
-}
-
-/* Pencil: "SMARTSPIN" ka font size */
-.brand-name {
-  font-size: 52px;
-  font-weight: 900;
-  letter-spacing: 4px;
-  color: var(--t1);
-  line-height: 1;
-}
-/* "SPIN" part indigo color mein */
-.brand-name span {
-  color: var(--p);
-}
-.brand-tag {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--t2);
-}
-
-
-/* ============================================================
-   SECTION 10: MARQUEE
-   Scrolling prizes ticker tape
-   Pencil: Speed = animation-duration badlo (12s = slow, 6s = fast)
-   Pencil: Prizes = HTML mein span ke andar text edit karo
-   ============================================================ */
-.marquee-wrap {
-  width: 100%;
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-  margin-bottom: 16px;
-}
-.marquee {
-  display: flex;
-  gap: 8px;
-  white-space: nowrap;
-  animation: mq 12s linear infinite;
-}
-@keyframes mq {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* Har ek prize badge/pill */
-.marquee span {
-  flex-shrink: 0;
-  background: var(--white);
-  border: 1.5px solid var(--p-lt);
-  color: var(--p);
-  font-size: 11px;
-  font-weight: 800;
-  padding: 5px 16px;
-  border-radius: 100px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  box-shadow: 0 2px 8px var(--p-glow);
-}
-
-
-/* ============================================================
-   SECTION 11: FORM CARD
-   White box jisme form fields hain
-   Pencil: Padding = padding value badlo
-   Pencil: Corner roundness = border-radius value badlo
-   ============================================================ */
-.card {
-  background: var(--white);
-  border: 1px solid var(--bd);
-  border-radius: 22px;
-  padding: 24px 20px;
-  width: 100%;
-  box-shadow: var(--sh-card);
-  position: relative;
-  overflow: hidden;
-}
-
-/* Shimmer line card ke top pe */
-.card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 10%;
-  right: 10%;
-  height: 2px;
-  background: linear-gradient(90deg,transparent,rgba(79,70,229,.25),transparent);
-  border-radius: 2px;
-}
-
-/* "YOUR INFORMATION" label */
-.card-section-lbl {
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 2.5px;
-  color: var(--t3);
-  margin-bottom: 18px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--bd);
-}
-
-/* Form group = label + input + error ek saath */
-.fg { margin-bottom: 16px; }
-
-/* Field label (jaise "FULL NAME") */
-.fg label {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--t2);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 7px;
-}
-
-/* Input ka container (icon aur input ek saath) */
-.fi {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-/* Icon jo input ke andar left side mein hota hai */
-.fi-icon {
-  position: absolute;
-  left: 14px;
-  width: 17px;
-  height: 17px;
-  color: var(--t3);
-  flex-shrink: 0;
-}
-
-/* Input box */
-.fg input {
-  width: 100%;
-  background: #f8faff;
-  border: 1.5px solid var(--bd);
-  border-radius: 13px;
-  color: var(--t1);
-  font-family: var(--font);
-  font-size: 16px;
-  font-weight: 500;
-  padding: 13px 16px 13px 43px;
-  outline: none;
-  transition: border-color .18s, box-shadow .18s, background .18s;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,.04);
-}
-.fg input::placeholder {
-  color: var(--t3);
-  font-weight: 400;
-}
-
-/* Input pe click karne ke baad (focus state) */
-.fg input:focus {
-  border-color: var(--p);
-  background: #fff;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,.04), 0 0 0 3px rgba(79,70,229,.12);
-}
-
-/* Error message below input */
-.ferr {
-  display: block;
-  font-size: 12px;
-  color: var(--red);
-  font-weight: 600;
-  margin-top: 5px;
-  min-height: 16px;
-}
-
-
-/* ============================================================
-   SECTION 12: DATA ROW
-   "Your data is protected. View Terms" — ek line
-   Pencil: Background = background value badlo
-   ============================================================ */
-.data-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--p-lt);
-  border: 1px solid rgba(79,70,229,.15);
-  border-radius: 11px;
-  padding: 10px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--p);
-  margin-bottom: 18px;
-  flex-wrap: nowrap;
-}
-.data-row a {
-  color: var(--p);
-  font-weight: 800;
-  text-decoration: underline;
-  cursor: pointer;
-  margin-left: 2px;
-  white-space: nowrap;
-}
-
-
-/* ============================================================
-   SECTION 13: MAIN BUTTON — "Spin the Wheel"
-   Pencil: Color change = background gradient badlo
-   Pencil: Size change = padding aur font-size badlo
-   ============================================================ */
-.btn-main {
-  position: relative;
-  width: 100%;
-  padding: 16px;
-  background: linear-gradient(135deg, var(--p), #3730a3);
-  color: #fff;
-  font-family: var(--font);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: .3px;
-  border: none;
-  border-radius: 15px;
-  cursor: pointer;
-  overflow: hidden;
-  box-shadow: var(--sh-btn);
-  transition: transform .15s, box-shadow .15s;
-}
-/* Button dabane ka effect */
-.btn-main:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #3730a3, 0 4px 12px rgba(79,70,229,.3);
-}
-
-/* Button pe shiny sweep animation */
-.btn-shine {
-  position: absolute;
-  top: 0;
-  left: -80%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(to right, transparent, rgba(255,255,255,.2), transparent);
-  transform: skewX(-15deg);
-  animation: shine 3s ease-in-out infinite;
-}
-@keyframes shine {
-  0%,100% { left: -80%; }
-  50%     { left: 120%; }
-}
-
-/* Small text below button */
-.fine-txt {
-  font-size: 12px;
-  color: var(--t3);
-  text-align: center;
-  margin-top: 12px;
-  font-weight: 500;
-}
-.mt10 { margin-top: 10px; }
-
-
-/* ============================================================
-   SECTION 14: WHEEL SCREEN
-   Spin karne wala screen
-   ============================================================ */
-
-/* ============================================================
-   FIX: Remove Blue Tap Highlight Box on Wheel & Buttons
-   ============================================================ */
-#wheel-canvas, .btn-spin, .btn-claim {
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-  user-select: none;
-}
-.s-title {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--t1);
-  text-align: center;
-  margin: 20px 0 4px;
-  letter-spacing: -.3px;
-}
-.s-sub {
-  font-size: 14px;
-  color: var(--t2);
-  text-align: center;
-  margin-bottom: 6px;
-  font-weight: 500;
-}
-
-/* Neeche pointing arrow (pointer) */
-.ptr-wrap { text-align: center; z-index: 5; }
-.wheel-ptr {
-  font-size: 24px;
-  color: var(--p);
-  display: inline-block;
-  margin-bottom: -5px;
-  filter: drop-shadow(0 3px 6px rgba(79,70,229,.3));
-  animation: pBob 1s ease-in-out infinite alternate;
-}
-@keyframes pBob {
-  from { transform: translateY(0); }
-  to   { transform: translateY(8px); }
-}
-
-/* Wheel canvas wrapper */
-.wheel-stage {
-  position: relative;
-  width: 306px;
-  height: 306px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-}
-
-/* Rotating glow halo wheel ke peeche */
-.w-halo {
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-  background: conic-gradient(rgba(79,70,229,.14),rgba(16,185,129,.1),rgba(245,158,11,.1),rgba(239,68,68,.1),rgba(79,70,229,.14));
-  animation: hSpin 6s linear infinite;
-  filter: blur(10px);
-  z-index: 0;
-}
-@keyframes hSpin { to { transform: rotate(360deg); } }
-
-/* Actual wheel canvas */
-#wheel-canvas {
-  border-radius: 50%;
-  cursor: pointer;
-  position: relative;
-  z-index: 2;
-  box-shadow: 0 0 0 5px rgba(255,255,255,.8), 0 8px 40px rgba(0,0,0,.15), 0 2px 8px rgba(0,0,0,.08);
-  transition: filter .3s;
-}
-#wheel-canvas.spinning {
-  filter: drop-shadow(0 0 16px rgba(79,70,229,.4));
-}
-
-/* "TAP TO SPIN" button */
-.btn-spin {
-  margin-top: 22px;
-  padding: 14px 50px;
-  background: linear-gradient(135deg, var(--p), #3730a3);
-  color: #fff;
-  font-family: var(--font);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  border: none;
-  border-radius: 15px;
-  cursor: pointer;
-  box-shadow: var(--sh-btn);
-  transition: transform .15s, box-shadow .15s, opacity .15s;
-}
-.btn-spin:disabled { opacity: .4; cursor: not-allowed; }
-.btn-spin:not(:disabled):active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #3730a3;
-}
-
-
-/* ============================================================
-   SECTION 15: RESULT SCREEN
-   Prize jeetnye ke baad wala screen
-   ============================================================ */
-.res-emoji {
-  font-size: 68px;
-  margin-top: 28px;
-  animation: popIn .6s var(--spring) both;
-}
-@keyframes popIn {
-  from { transform: scale(0) rotate(-10deg); opacity: 0; }
-  to   { transform: scale(1) rotate(0);      opacity: 1; }
-}
-
-.res-title {
-  font-size: 40px;
-  font-weight: 900;
-  letter-spacing: -.5px;
-  color: var(--t1);
-  text-align: center;
-  margin: 8px 0 18px;
-}
-
-/* Gold border wala prize card */
-.prize-card {
-  background: var(--white);
-  border: 2px solid rgba(245,158,11,.3);
-  border-radius: 20px;
-  padding: 24px 28px;
-  text-align: center;
-  width: 100%;
-  box-shadow: var(--sh-prize);
-  margin-bottom: 16px;
-  position: relative;
-  overflow: hidden;
-}
-.prize-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, var(--gold), transparent);
-}
-.prize-shine {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,.5) 50%, transparent 60%);
-  background-size: 200% 200%;
-  animation: pShine 3.5s ease-in-out infinite;
-}
-@keyframes pShine {
-  0%,100% { background-position: 0 0; }
-  50%     { background-position: 100% 100%; }
-}
-.prize-tag {
-  font-size: 11px;
-  color: var(--t3);
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-
-/* Pencil: Prize text ka size change karo */
-.prize-val {
-  font-size: 35px;
-  font-weight: 900;
-  color: var(--p);
-  letter-spacing: -.5px;
-  line-height: 1.1;
-}
-
-.res-name {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--t1);
-  text-align: center;
-  margin-bottom: 6px;
-}
-.res-guide {
-  font-size: 13px;
-  color: var(--t2);
-  text-align: center;
-  margin-bottom: 22px;
-  font-weight: 500;
-}
-/* =========================================
-   SCANZY ANTI-FRAUD SECURE BLUR UI 🚀🔒
-   ========================================= */
-.secure-prize-wrapper {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-}
-
-.prize-locked {
-    filter: blur(8px) !important;
-    -webkit-filter: blur(8px) !important;
-    pointer-events: none;
-    user-select: none;
-}
-
-.lock-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: rgba(255, 255, 255, 0.5); /* Halka white glass effect */
-    border-radius: 8px; /* Tere card ke hisab se set kiya hai */
-    z-index: 10;
-}
-
-.lock-emoji { font-size: 35px; margin-bottom: 5px; }
-.lock-msg { font-size: 14px; font-weight: 800; color: #d32f2f; margin: 0; }
-
-/* Jab rating complete ho jayegi, tab in classes se JS lock hatayega */
-.hide-lock { display: none !important; }
-.remove-blur { filter: none !important; -webkit-filter: none !important; }
-
-/* Green "Claim at Counter" button */
-.btn-claim {
-  width: 100%;
-  padding: 16px;
-  background: linear-gradient(135deg, var(--ok), var(--ok-dk));
-  color: #fff;
-  font-family: var(--font);
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: .3px;
-  text-transform: uppercase;
-  border: none;
-  border-radius: 15px;
-  cursor: pointer;
-  box-shadow: var(--sh-claim);
-  transition: transform .15s, box-shadow .15s, opacity .15s;
-  animation: clPulse 2.2s ease-in-out infinite;
-}
-.btn-claim:disabled { opacity: .4; animation: none; cursor: not-allowed; }
-.btn-claim:not(:disabled):active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #065f46;
-}
-@keyframes clPulse {
-  0%,100% { box-shadow: 0 4px 0 #065f46, 0 0 16px var(--ok-glow); }
-  50%     { box-shadow: 0 4px 0 #065f46, 0 0 36px rgba(16,185,129,.5); }
-}
-.caution-txt {
-  font-size: 12px;
-  color: var(--red);
-  font-weight: 700;
-  text-align: center;
-  margin-top: 12px;
-}
-
-/* ============================================================
-   SECTION 16: TIMER SCREEN
-   Shopkeeper ko dikhane wala live countdown screen
-   Pencil: Timer duration = script.js mein TIMER_SECONDS = 300
-   ============================================================ */
-#screen-timer {
-  padding: 12px 16px 48px;
-  gap: 14px;
-}
-
-/* "LIVE VERIFICATION" top label */
-.timer-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 4px;
-  text-transform: uppercase;
-  color: var(--ok);
-  margin-top: 12px;
-}
-
-/* Main timer card */
-.timer-card {
-  width: 100%;
-  border-radius: 22px;
-  padding: 22px 14px 20px;
-  background: var(--white);
-  border: 2.5px solid var(--ok);
-  box-shadow: 0 0 0 4px rgba(16,185,129,.08), var(--sh-card);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  position: relative;
-  overflow: hidden;
-  animation: tBlink 1s step-start infinite;
-}
-@keyframes tBlink {
-  0%,  49% { border-color: var(--ok); box-shadow: 0 0 0 4px rgba(16,185,129,.08),var(--sh-card); }
-  50%, 100% { border-color: var(--red); box-shadow: 0 0 0 4px rgba(239,68,68,.08),var(--sh-card); }
-}
-
-/* 3 colored dots top-right corner pe */
-.timer-dots {
-  display: flex;
-  gap: 5px;
-  position: absolute;
-  top: 14px;
-  right: 14px;
-}
-.timer-dots span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--ok);
-  animation: tDot 1s ease-in-out infinite alternate;
-}
-.timer-dots span:nth-child(2) { background: #fbbf24; animation-delay: .2s; }
-.timer-dots span:nth-child(3) { background: var(--red); animation-delay: .4s; }
-@keyframes tDot {
-  from { opacity: .4; }
-  to   { opacity: 1; }
-}
-
-.timer-msg {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--t1);
-  line-height: 1.65;
-}
-.timer-prize {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--p);
-  letter-spacing: .3px;
-}
-
-/* Clock container — overflow nahi hone deta */
-.clock-shell {
-  width: 100%;
-  padding: 0 4px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-}
-
-/* Big countdown numbers "05:00" */
-.clock-face {
-  font-size: clamp(56px, 17vw, 84px);
-  font-weight: 900;
-  letter-spacing: 4px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  max-width: 100%;
-  white-space: nowrap;
-  animation: cBlink 1s step-start infinite;
-}
-@keyframes cBlink {
-  0%,  49% { color: var(--ok); text-shadow: 0 0 20px rgba(16,185,129,.35); }
-  50%, 100% { color: var(--red); text-shadow: 0 0 20px rgba(239,68,68,.35); }
-}
-
-/* "LIVE NOT A SCREENSHOT" pill */
-.live-pill {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--ok);
-  background: rgba(16,185,129,.07);
-  border: 1px solid rgba(16,185,129,.2);
-  border-radius: 100px;
-  padding: 6px 16px;
-}
-
-/* Animated blinking dot */
-.pulse-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--red);
-  animation: lp .9s ease infinite;
-  flex-shrink: 0;
-}
-.pulse-dot.green { background: var(--ok); }
-
-.staff-note {
-  font-size: 12px;
-  color: var(--t3);
-  text-align: center;
-  padding: 0 8px;
-  line-height: 1.6;
-  font-weight: 500;
-}
-.expired-msg {
-  font-size: 16px;
-  color: var(--red);
-  font-weight: 800;
-  line-height: 1.5;
-  text-align: center;
-  margin-top: 8px;
-}
-
-
-/* ============================================================
-   SECTION 17: SOCIAL BUTTONS
-   Timer screen pe community join buttons
-   Ye JS se inject hote hain (script.js se)
-   ============================================================ */
-#dynamic-social-container {
-  width: 100%;
-  padding: 0 16px;
-  margin-top: 24px;
-}
-.soc-lbl {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 2.5px;
-  text-transform: uppercase;
-  color: var(--t3);
-  text-align: center;
-  margin-bottom: 12px;
-}
-.soc-btn {
-  display: flex !important;
-  align-items: center !important;
-  gap: 14px !important;
-  padding: 13px 16px !important;
-  text-decoration: none !important;
-  border-radius: 15px !important;
-  font-family: var(--font) !important;
-  font-size: 15px !important;
-  font-weight: 700 !important;
-  color: #fff !important;
-  letter-spacing: .2px !important;
-  transition: transform .15s, box-shadow .15s !important;
-  position: relative !important;
-  overflow: hidden !important;
-  border: 1px solid rgba(255,255,255,.15) !important;
-}
-.soc-btn:active { transform: translateY(2px) !important; }
-.soc-icon-box {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  border-radius: 10px;
-  background: rgba(255,255,255,.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.soc-icon-box svg { width: 20px; height: 20px; }
-.soc-btn-lbl { flex: 1; font-weight: 700; }
-.soc-btn-arr { font-size: 14px; opacity: .7; margin-right: 4px; }
-
-
-/* ============================================================
-   SECTION 18: T&C BOTTOM SHEET
-   "View Terms" dabane pe neeche se slide hoti hai
-   Pencil: Terms change karna ho = HTML mein li items edit karo
-   ============================================================ */
-.tc-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.5);
-  backdrop-filter: blur(8px);
-  z-index: 9999;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-.tc-sheet {
-  background: var(--white);
-  border-radius: 26px 26px 0 0;
-  padding: 14px 20px 44px;
-  width: 100%;
-  max-width: 430px;
-  max-height: 80vh;
-  overflow-y: auto;
-  box-shadow: 0 -12px 50px rgba(0,0,0,.12);
-  animation: shUp .3s var(--ease);
-}
-@keyframes shUp {
-  from { transform: translateY(100%); }
-  to   { transform: translateY(0); }
-}
-.tc-grip {
-  width: 38px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--t4);
-  margin: 0 auto 14px;
-}
-.tc-close {
-  display: block;
-  margin: 0 auto 14px;
-  background: var(--bg);
-  border: 1px solid var(--bd);
-  border-radius: 100px;
-  color: var(--t2);
-  font-family: var(--font);
-  font-size: 13px;
-  font-weight: 700;
-  padding: 7px 20px;
-  cursor: pointer;
-  letter-spacing: .5px;
-}
-.tc-ttl {
-  font-size: 20px;
-  font-weight: 800;
-  color: var(--t1);
-  text-align: center;
-  margin-bottom: 16px;
-  letter-spacing: -.3px;
-}
-.tc-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.tc-list li {
-  background: var(--bg);
-  border: 1px solid var(--bd);
-  border-radius: 12px;
-  padding: 11px 14px 11px 28px;
-  font-size: 13.5px;
-  color: var(--t2);
-  line-height: 1.55;
-  position: relative;
-}
-/* Purple bullet dot */
-.tc-list li::before {
-  content: '';
-  position: absolute;
-  left: 12px;
-  top: 18px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--p);
-}
-.tc-list strong {
-  color: var(--t1);
-  font-weight: 700;
-}
-
-
-/* ============================================================
-   SECTION 19: STAR RATING
-   Result screen pe 5 star rating UI
-   ============================================================ */
-#star-rating-container p {
-  font-size: 13px !important;
-  color: var(--t2) !important;
-  font-weight: 600 !important;
-}
-
-
-/* ============================================================
-   SECTION 20: RESPONSIVE
-   Bade phones pe thoda larger font
-   ============================================================ */
-@media (min-width: 390px) {
-  .brand-name { font-size: 58px; }
-}
-
-/* Accessibility: User ne animations off ki hain to sab ruk jaayega */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+  color: var(--ticket-text-color);
+  border-radius: var(--radius);
+
+  /* Rich premium stack: brand hues + deep violet → midnight + subtle motion */
+  background:
+    radial-gradient(ellipse 140% 90% at 15% -10%, rgba(167,139,250,0.45), transparent 52%),
+    radial-gradient(ellipse 120% 80% at 95% 110%, rgba(30,27,75,0.55), transparent 48%),
+    linear-gradient(
+      148deg,
+      color-mix(in srgb, var(--ticket-bg) 88%, #4c1d95) 0%,
+      color-mix(in srgb, var(--ticket-bg) 55%, #312e81) 28%,
+      #1e1b4b 58%,
+      color-mix(in srgb, var(--ticket-bg-2) 70%, #020617) 88%,
+      #020617 100%
+    );
+  background-size: 180% 180%, 160% 160%, 100% 100%;
+  background-position: 0% 40%, 100% 60%, 0% 0%;
+  background-repeat: no-repeat;
+  animation: ticketGradientShift 18s ease-in-out infinite;
+
+  /*
+   * Physical voucher: exactly one semi-circular notch on the left and one on the right,
+   * vertically centered (mask cuts through; page background shows in the holes).
+   */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='p'%3E%3Crect width='100' height='200' rx='5.6' fill='white'/%3E%3Ccircle cx='0' cy='100' r='6' fill='black'/%3E%3Ccircle cx='100' cy='100' r='6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='white' mask='url(%23p)'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 200' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cmask id='p'%3E%3Crect width='100' height='200' rx='5.6' fill='white'/%3E%3Ccircle cx='0' cy='100' r='6' fill='black'/%3E%3Ccircle cx='100' cy='100' r='6' fill='black'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='100%25' height='100%25' fill='white' mask='url(%23p)'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+
+  isolation: isolate;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,0.15);
+  transition: background 0.5s ease;
+}
+
+@supports not (background: color-mix(in srgb, white 50%, black)) {
+  .ticket {
+    background:
+      radial-gradient(ellipse 140% 90% at 15% -10%, rgba(167,139,250,0.45), transparent 52%),
+      radial-gradient(ellipse 120% 80% at 95% 110%, rgba(30,27,75,0.55), transparent 48%),
+      linear-gradient(148deg, var(--ticket-bg) 0%, var(--ticket-bg-2) 45%, #1e1b4b 72%, #020617 100%);
+    background-size: 180% 180%, 160% 160%, 100% 100%;
+    background-position: 0% 40%, 100% 60%, 0% 0%;
+    animation: ticketGradientShift 18s ease-in-out infinite;
   }
 }
 
-/* ================= PREMIUM PIN MODAL ================= */
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
-
-#new-pin-modal {
-  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(8,8,16,0.95); backdrop-filter: blur(8px);
-  z-index: 99999; display: flex; align-items: center; justify-content: center;
-  opacity: 1; transition: opacity 0.3s ease; font-family: 'Outfit', sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  .ticket {
+    animation: none;
+  }
 }
-#new-pin-modal.hidden { opacity: 0; pointer-events: none; visibility: hidden; }
 
-.bg-radial {
-  position: absolute; width: 600px; height: 600px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(198,160,100,0.12) 0%, transparent 65%);
-  top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none;
+/* Soft inner highlight + bottom shading (under everything) */
+.ticket::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(255,255,255,0.12), transparent 60%),
+    radial-gradient(80% 110% at 0% 120%, rgba(0,0,0,0.20), transparent 55%);
+  pointer-events: none;
+  z-index: 0;
 }
+
+/* Ultra-fine grain for physical print / cardstock feel */
+.ticket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ============================================================== */
+/* BODY: 40 / 60 horizontal split — image LEFT, reward TEXT RIGHT */
+/* ============================================================== */
+.ticket-body {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: 40% 60%;
+  min-height: 180px;
+  align-items: center;
+}
+
+/* — IMAGE ZONE (left) — */
+.ticket-image {
+  position: relative;
+  z-index: 2;
+  display: grid; place-items: center;
+  align-self: stretch;
+  padding: 18px 10px 18px 18px;
+}
+/* The reward image (raster) — JS sets src; falls back to inline SVG */
+#reward-image {
+  position: relative; z-index: 1;
+  max-width: 88%; max-height: 150px;
+  width: auto; height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.28));
+  display: none; /* shown only when src is set */
+}
+/* Inline SVG fallback container */
+#ticket-image-container {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 124px;
+  filter: drop-shadow(0 10px 14px rgba(0,0,0,0.28));
+}
+
+.ticket-gift-lock {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+}
+/* .ticket-gift-emoji {
+  font-size: 4.25rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 14px rgba(0,0,0,0.28));
+} */
+
+/* Purana .ticket-gift-img hata kar ye naya wala */
+.ticket-gift-img {
+    width: 100px;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply; 
+    filter: drop-shadow(0 15px 12px rgba(0, 0, 0, 0.45));
+    z-index: 1;
+    display: block;
+    margin: 0 auto;
+    transform: rotate(-3deg); 
+}
+
+/* Isko rehne dena taaki gift center mein rahe */
+.ticket-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* — REWARD TEXT ZONE (right) — */
+.ticket-reward {
+  position: relative; z-index: 2;
+  align-self: stretch;
+  padding: 20px 24px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+.ticket-reward .you-won {
+  font-size: 9.5px; font-weight: 800;
+  letter-spacing: 0.24em; text-transform: uppercase;
+  color: #fff8e7;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  opacity: 0.98;
+}
+.ticket-reward .reward-title {
+  font-family: 'Instrument Serif', serif;
+  letter-spacing: -0.018em; line-height: 0.95;
+  font-size: 42px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 0;
+  text-shadow:
+    0 1px 0 rgba(0,0,0,0.25),
+    0 2px 12px rgba(0,0,0,0.35),
+    0 0 1px rgba(0,0,0,0.8);
+}
+.ticket-reward .reward-sub {
+  font-size: 11.5px; line-height: 1.45;
+  color: rgba(255,255,255,0.94);
+  opacity: 1;
+  margin-top: 4px;
+  max-width: 95%;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+
+/* Ticket column: main handles vertical center when active (see #app main.app-main-stage:has) */
+#ticket-section.ticket-section-root.active {
+  margin-top: 0;
+  margin-bottom: 0;
+  flex-shrink: 0;
+}
+
+.ticket-action-wrap {
+  margin-top: 18px;
+}
+
+#open-pin-cta {
+  box-shadow:
+    0 2px 4px rgba(15,23,42,0.06),
+    0 16px 40px -12px rgba(15,23,42,0.22),
+    0 32px 80px -24px rgba(15,23,42,0.28);
+}
+
+/* Verify — premium gold/amber (distinct from WhatsApp green + ticket purple) */
+.ticket-verify-fab,
+#verify-pin.ticket-verify-fab {
+  color: #1c1917;
+  background: linear-gradient(135deg, #fde68a 0%, #fbbf24 38%, #d97706 100%);
+  box-shadow:
+    0 2px 4px rgba(120,53,15,0.12),
+    0 14px 32px -8px rgba(217,119,6,0.45),
+    0 24px 48px -14px rgba(180,83,9,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.55);
+}
+.ticket-verify-fab:hover {
+  filter: brightness(1.05);
+}
+.ticket-verify-fab:active {
+  filter: brightness(0.96);
+}
+
+/* FAB below card: PIN verify only while flipper shows back face */
+.ticket-verify-wrap {
+  display: none;
+  margin-top: 18px;
+}
+#ticket-section:has(#flipper.flipped) .ticket-verify-wrap {
+  display: block;
+}
+#ticket-section:has(#flipper.flipped:not(.flip-complete)) .ticket-verify-wrap {
+  display: none;
+}
+
+/* ---------- Back face: PIN entry (matches front ticket chrome) ---------- */
+.ticket--pin-back {
+  --ticket-ink: rgba(255,255,255,0.92);
+  display: flex;
+  flex-direction: column;
+}
+
+.ticket-pin-inner {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 8px 12px 4px;
+  gap: 0;
+}
+
+.ticket-pin-top {
+  flex: 0 0 auto;
+}
+
+.ticket-pin-mid {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  min-height: 140px;
+}
+
+.ticket-pin-backlink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  padding: 10px 12px 10px 0;
+  margin-left: -4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.92);
+  -webkit-tap-highlight-color: transparent;
+}
+.ticket-pin-backlink:hover {
+  color: #fff;
+}
+
+.ticket-pin-title {
+  font-size: 26px;
+  line-height: 1.05;
+  margin: 10px 0 0;
+  color: var(--ticket-text-color);
+  text-shadow: 0 1px 0 rgba(0,0,0,0.12);
+}
+
+.ticket-pin-label {
+  display: block;
+  margin-top: 0;
+}
+/* .ticket-pin-label-text {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.55);
+} */
+
+.ticket-pin-label-text {
+    display: block;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: #ffffff;
+    opacity: 0.95;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+
+    /* --- AAPKE MANUAL CONTROLS YAHAN HAIN --- */
+    
+    margin-top: 0px;     /* Uper-Neeche: (+) niche jayega, (-) upar jayega */
+    margin-left: 11px;    /* Left-Right: (+) right jayega, (-) left jayega */
+    
+    /* Agar margin se kaam na chale toh isey use karein: */
+    transform: translate(0px, 0px); /* Pehla number Left/Right, Dusra Upar/Neeche */
+    
+    margin-bottom: 8px; /* Input box se doori */
+}
+
+
+.ticket-pin-input {
+  margin-top: 14px;
+  margin-bottom: 0;
+  width: 100%;
+  min-height: 56px;
+  padding: 20px 20px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: #0f172a;
+  border: 1px solid #334155;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.06) inset,
+    0 12px 28px -16px rgba(0,0,0,0.45);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ticket-pin-input::placeholder {
+  color: rgba(248,250,252,0.38);
+  font-weight: 600;
+}
+.ticket-pin-input:focus {
+  outline: none;
+  border-color: rgba(255,255,255,0.35);
+  box-shadow:
+    0 0 0 3px rgba(255,255,255,0.12),
+    0 18px 36px -18px rgba(0,0,0,0.55);
+}
+
+.ticket-pin-error {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fda4af;
+}
+
+.ticket .ticket-strip.bottom {
+  position: relative;
+  z-index: 2;
+  padding: 12px 16px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255,255,255,0.78);
+  border-top: 1px solid rgba(255,255,255,0.12);
+  background: linear-gradient(180deg, rgba(0,0,0,0.04), rgba(0,0,0,0.10));
+}
+
+/* Voucher chip — replaces the old top strip */
+.ticket-voucher-chip {
+  position: absolute;
+  top: 10px; left: 16px;
+  z-index: 2;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8.5px; font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ticket-text-color);
+  opacity: 0.7;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255,255,255,0.10);
+  backdrop-filter: blur(2px);
+}
+
+/* Issued info / live timer — small inline rows under the reward */
+.ticket-meta-row {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 12px;
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ticket-text-color);
+  opacity: 0.78;
+}
+.ticket-meta-row .meta-divider {
+  width: 1px; height: 12px;
+  background: var(--ticket-text-color);
+  opacity: 0.3;
+}
+.ticket-meta-row .meta-value {
+  letter-spacing: 0.04em; text-transform: none;
+  font-weight: 800; opacity: 1;
+}
+.ticket-meta-row .meta-value.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  letter-spacing: 0.10em;
+}
+
+/* Rotated vertical stub label on the far-right edge */
+.ticket-stub-text {
+  position: absolute;
+  right: 14px; top: 50%;
+  transform: translate(50%, -50%) rotate(-90deg);
+  transform-origin: center center;
+  white-space: nowrap;
+  font-size: 11px; font-weight: 800;
+  letter-spacing: 0.34em; text-transform: uppercase;
+  color: var(--ticket-rotated-text-color);
+  z-index: 2;
+  pointer-events: none;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.08);
+}
+.ticket-stub-text small {
+  font-size: 7.5px; font-weight: 700;
+  letter-spacing: 0.22em; opacity: 0.7;
+  margin-left: 8px;
+}
+
+/* ============================================================== */
+/* PHASE-4 LOCKED TEASE — light frosted glass + dark pill          */
+/* ============================================================== */
+.frosted-lock {
+  position: absolute; inset: 0;
+  z-index: 4;
+  display: grid; place-items: center;
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+  background: rgba(15, 23, 42, 0.35);
+  pointer-events: none; /* lock is purely visual; CTA below handles input */
+}
+.lock-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateZ(0);
+  padding: 0 16px;
+  text-align: center;
+}
+.lock-pill {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(11,18,32,0.88);
+  color: #ffffff;
+  box-shadow:
+    0 12px 28px -8px rgba(11,18,32,0.65),
+    inset 0 1px 0 rgba(255,255,255,0.14);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+}
+.lock-pill-emoji {
+  font-size: 24px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.4));
+}
+.lock-caption {
+  margin: 0;
+  max-width: 16rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: rgba(255,255,255,0.95);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+}
+.lock-pill-svg {
+  display: block;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,0.35));
+}
+.lock-pill .lock-emoji {
+  font-size: 22px;
+  line-height: 1;
+}
+.lock-subtext {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase;
+  color: rgba(11,18,32,0.78);
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(4px);
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+
+/* ============================================================== */
+/* 3D Flip system + anti-blur (text stays crisp during transforms) */
+/* ============================================================== */
+.tilt-wrap {
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease;
+  will-change: transform;
+  transform: perspective(1100px) rotateX(0) rotateY(0) translateZ(0);
+}
+.flip-stage {
+  perspective: 1600px;
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  #ticket-section .tilt-wrap:hover .flip-stage {
+    transform: scale(1.02) rotateX(2deg);
+  }
+}
+.flipper {
+  position: relative;
+  width: 100%;
+  display: grid;
+  align-content: start;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.95s cubic-bezier(0.65, 0.0, 0.25, 1);
+  transform: translateZ(0);
+}
+.flipper.flipped { transform: rotateY(180deg); }
+.flipper .face-back .ticket-pin-mid,
+.flipper .face-back .ticket-pin-error,
+.flipper .face-back #pin-status {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.flipper.flip-complete .face-back .ticket-pin-mid,
+.flipper.flip-complete .face-back .ticket-pin-error,
+.flipper.flip-complete .face-back #pin-status {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.flipper > .face,
+.flipper > .face-back {
+  grid-area: 1 / 1 / 2 / 2;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+}
+.face {
+  position: relative;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+}
+.face-back {
+  position: relative;
+  transform: rotateY(180deg) translateZ(0);
+  transform-style: preserve-3d;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 24px;
+  box-sizing: border-box;
+}
+.face-back .ticket--pin-back {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}
+
+/* Force every text element inside the ticket to render crisply during
+   3D transforms, floating animations and the flip. We pin descendants
+   to their own compositor layers via translateZ(0) which prevents the
+   browser from snapshotting them as raster textures. */
+.tilt-wrap, .tilt-wrap * {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+}
+.tilt-wrap .reward-title,
+.tilt-wrap .reward-sub,
+.tilt-wrap .ticket-stub-text,
+.tilt-wrap .ticket-voucher-chip,
+.tilt-wrap .ticket-meta-row,
+.tilt-wrap .you-won,
+.tilt-wrap .lock-stack,
+.tilt-wrap .lock-caption,
+.tilt-wrap .lock-pill,
+.tilt-wrap .lock-pill-svg,
+.tilt-wrap .lock-pill-emoji,
+.tilt-wrap .lock-subtext {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* Pop “Back to offer” forward in 3D so it receives taps reliably (overrides compositor hints) */
+.tilt-wrap #back-to-offer.ticket-pin-backlink {
+  position: relative;
+  transform: translateZ(40px);
+  pointer-events: auto;
+  z-index: 100;
+}
+
+/* Legacy horizontal perforation (kept for the BACK PIN-entry face) */
+.perf {
+  border-top: 2px dashed #cbd5e1;
+  position: relative;
+}
+.perf .notch {
+  position: absolute;
+  width: 24px; height: 24px;
+  background: #eef0f4;
+  border-radius: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.perf .notch.left  { left: -12px; }
+.perf .notch.right { right: -12px; }
+
+/* Slide up */
+@keyframes slideUpDock {
+  from { transform: translateY(110%); opacity: 0; }
+  to   { transform: translateY(0); opacity: 1; }
+}
+.slide-up { animation: slideUpDock 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+/* Modal in */
+@keyframes modalIn {
+  from { transform: scale(0.92) translateY(16px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+.modal-in { animation: modalIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.overlay-in { animation: overlayIn 0.35s ease forwards; }
+
+/* Fade */
+@keyframes fadeOut { to { opacity: 0; transform: translateY(-8px); } }
+.fade-out { animation: fadeOut 0.45s ease forwards; }
+@keyframes fadeIn  { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.5s ease forwards; }
+
+/* Star */
+.star { color: #cbd5e1; transition: transform 0.18s ease, color 0.18s ease; cursor: pointer; }
+.star.active { color: #f59e0b; transform: scale(1.12); }
+.star:hover { transform: scale(1.18); }
+
+/* Pointer */
+.pointer-tri {
+  width: 0; height: 0;
+  border-left: 16px solid transparent;
+  border-right: 16px solid transparent;
+  border-top: 26px solid #0b1220;
+  filter: drop-shadow(0 6px 8px rgba(0,0,0,0.25));
+}
+.pointer-cap {
+  width: 38px; height: 38px;
+  background: #0b1220;
+  border-radius: 50%;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.3), inset 0 -3px 6px rgba(255,255,255,0.08);
+  display: grid; place-items: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+/* Glowing live timer */
+.timer-display {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.timer-pulse {
+  animation: timerGlow 1.6s ease-in-out infinite;
+}
+@keyframes timerGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(5,150,105,0); }
+  50%      { box-shadow: 0 0 0 6px rgba(5,150,105,0.18); }
+}
+
+/* No mirror text on flip — face-back already counter-rotated */
+#wheel {
+  filter: drop-shadow(0 20px 45px rgba(0,0,0,0.45));
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* Disable text selection on UI chrome */
+.no-select { user-select: none; -webkit-user-select: none; }
+
+/* Subtle dotted bg pattern for premium */
 .bg-grid {
-  position: absolute; inset: 0; pointer-events: none;
-  background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px),
-                    repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,0.015) 40px);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(15,23,42,0.06) 1px, transparent 0);
+  background-size: 22px 22px;
 }
-.pin-card {
-  position: relative; z-index: 2; background: linear-gradient(160deg, #111120 0%, #0d0d1a 100%);
-  border: 1px solid rgba(198,160,100,0.22); border-radius: 14px; width: 90%; max-width: 370px;
-  overflow: hidden; box-shadow: 0 0 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(198,160,100,0.05);
-  transform: translateY(0); transition: transform 0.3s ease;
+
+/* Dynamic socials buttons */
+.social-btn {
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
-#new-pin-modal.hidden .pin-card { transform: translateY(20px); }
+.social-btn:active { transform: scale(0.96); }
 
-.gold-bar { height: 3px; background: linear-gradient(90deg, transparent 0%, #c6a064 30%, #f0d090 60%, #c6a064 80%, transparent 100%); }
-.card-body { padding: 32px 28px 26px; }
-.icon-ring { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(198,160,100,0.3); background: rgba(198,160,100,0.07); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; transition: all 0.4s; box-shadow: 0 0 18px rgba(198,160,100,0.08); }
-.icon-ring.success { border-color: rgba(93,186,126,0.55); background: rgba(93,186,126,0.09); box-shadow: 0 0 20px rgba(93,186,126,0.18); }
-.icon-ring.fail { border-color: rgba(220,80,80,0.5); background: rgba(220,80,80,0.07); box-shadow: 0 0 20px rgba(220,80,80,0.15); }
-.icon-ring svg { width: 26px; height: 26px; }
-.eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 4.5px; text-transform: uppercase; color: #c6a064; text-align: center; margin-bottom: 9px; opacity: 0.85; }
-.mtitle { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 700; color: #f4ede0; text-align: center; margin-bottom: 10px; line-height: 1.15; letter-spacing: 0.5px; }
-.mdesc { font-size: 13px; font-weight: 300; color: rgba(242,237,227,0.4); text-align: center; line-height: 1.5; margin-bottom: 24px; }
-.divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(198,160,100,0.18), transparent); margin-bottom: 22px; }
-.inp-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(242,237,227,0.28); font-weight: 500; display: block; margin-bottom: 8px; }
+/* Lock chip */
+.lock-chip {
+  background: linear-gradient(180deg, #0b1220, #1e293b);
+}
 
-#pin-input { width: 100%; background: #13131f; border: 1.5px solid rgba(255,255,255,0.08); border-bottom: 2.5px solid #c6a064; border-radius: 6px 6px 0 0; color: #f4ede0; font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 600; text-align: center; letter-spacing: 6px; padding: 16px; outline: none; text-transform: uppercase; transition: all 0.25s; margin-bottom: 10px; }
-#pin-input::placeholder { color: rgba(242,237,227,0.15); letter-spacing: 3px; font-size: 13px; font-weight: 400; }
-#pin-input:focus { background: #16162a; border-color: rgba(198,160,100,0.35); border-bottom-color: #e8c980; box-shadow: 0 4px 20px rgba(198,160,100,0.06); }
-#pin-input.shake { animation: shake 0.42s ease; border-bottom-color: #dc5050 !important; border-color: rgba(220,80,80,0.4) !important; }
-#pin-input.win { border-bottom-color: #5dba7e !important; border-color: rgba(93,186,126,0.35) !important; background: #0f1c14 !important; }
-@keyframes shake { 0%,100%{transform:translateX(0)} 15%{transform:translateX(-9px)} 30%{transform:translateX(9px)} 45%{transform:translateX(-7px)} 60%{transform:translateX(7px)} 75%{transform:translateX(-4px)} 90%{transform:translateX(4px)} }
+/* Hide number input arrows */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; }
 
-.feedback { min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12.5px; font-weight: 400; margin-bottom: 18px; }
-.fb-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
-.fb-err { color: #e06060; } .fb-err .fb-dot { background: #e06060; }
-.fb-ok  { color: #5dba7e; } .fb-ok  .fb-dot { background: #5dba7e; }
+/* Tap target */
+button, a { -webkit-tap-highlight-color: transparent; }
 
-.btn-verify { display: block; width: 100%; background: linear-gradient(135deg, #c9a55a 0%, #e8c97a 45%, #c6a064 100%); border: none; border-radius: 7px; color: #07070e; font-family: 'Outfit', sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; padding: 16px; cursor: pointer; margin-bottom: 10px; position: relative; overflow: hidden; transition: all 0.3s; box-shadow: 0 0 18px rgba(198,160,80,0.35), 0 4px 12px rgba(0,0,0,0.4); }
-.btn-verify::before { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent); transform: skewX(-20deg); animation: shimmer 3s infinite; }
-@keyframes shimmer { 0% { left: -100%; } 40% { left: 120%; } 100% { left: 120%; } }
-.btn-cancel { display: block; width: 100%; background: rgba(255,255,255,0.04); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 7px; color: rgba(242,237,227,0.5); font-size: 13px; font-weight: 400; padding: 14px; cursor: pointer; transition: all 0.2s; }
-.card-footer { border-top: 1px solid rgba(255,255,255,0.04); padding: 13px 28px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.ft-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(198,160,100,0.35); }
-.ft-txt { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(198,160,100,0.35); font-weight: 500; }
+/* ========= ScanZy VIP loader (from live.html / live.css; scoped to avoid clashing with .fade-out phases) ========= */
+#loader-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  transition: opacity 0.8s ease, visibility 0.8s;
+}
+.loader-container {
+  position: relative;
+  width: 220px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.loader-logo {
+  width: 100%;
+  mix-blend-mode: multiply;
+  animation: pulse-glow 2s infinite ease-in-out;
+}
+@keyframes pulse-glow {
+  0%, 100% {
+    transform: scale(0.98);
+    filter: drop-shadow(0 0 5px rgba(102, 204, 0, 0.4));
+  }
+  50% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 20px rgba(102, 204, 0, 0.8));
+  }
+}
+.scan-line {
+  position: absolute;
+  width: 90%;
+  height: 3px;
+  background: linear-gradient(to right, transparent, #66cc00, transparent);
+  box-shadow: 0 0 15px #66cc00;
+  z-index: 10;
+  animation: scan-move 2s infinite ease-in-out;
+}
+@keyframes scan-move {
+  0% { top: 10%; opacity: 0; }
+  50% { opacity: 1; }
+  100% { top: 90%; opacity: 0; }
+}
+#loader-wrapper.loader-dismissed {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+.pin-status-loader {
+  margin-top: 8px;
+  min-height: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255,255,255,0.86);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.pin-status-loader.active { opacity: 1; }
+.pin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.9);
+  animation: pinDotPulse 0.95s ease-in-out infinite;
+}
+.pin-dot:nth-child(2) { animation-delay: 0.14s; }
+.pin-dot:nth-child(3) { animation-delay: 0.28s; }
+.pin-loader-label {
+  margin-left: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+@keyframes pinDotPulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.35; }
+  50% { transform: scale(1); opacity: 1; }
+}

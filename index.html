@@ -1,389 +1,315 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <!-- ✅ Ye line mobile pe screen zoom fix karti hai -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-
-  <!-- ✅ Browser tab ka title -->
-  <title>ScanZy — Exclusive Rewards</title>
-
-  <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>ScanZy Rewards · Spin &amp; Win</title>
+  <!-- index.html mein <head> ke andar daalein -->
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 
-  <!-- ✅ Hamari CSS file link kar rahe hain -->
-  <link rel="stylesheet" href="style.css"/>
-
-  <!-- ✅ Google se font load ho raha hai (Plus Jakarta Sans) -->
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
+<body class="bg-[#eef0f4]">
 
-<body>
+  <!-- ScanZy loader (from live — scan line + logo) -->
   <div id="loader-wrapper">
     <div class="loader-container">
-        <div class="scan-line"></div>
-        
-        <img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1774086159/ScanZy-Logo_2_-Photoroom_aoz3if.png" 
-             class="loader-logo" alt="ScanZy Logo">
-    </div>
-</div>
-  
-
-  <!-- ===========================================================
-       SCREEN 0: INVALID LINK PAGE
-       Ye tab dikhega jab link galat ho ya directly khola ho
-       Lock icon + "Link Not Valid" message
-  =========================================================== -->
-  <div id="screen-invalid" class="screen hidden">
-    <div class="invalid-wrap">
-
-      <!-- Lock icon ke 3 ring circles (animated) -->
-      <div class="lock-stage">
-        <div class="lock-ring r1"></div>
-        <div class="lock-ring r2"></div>
-        <div class="lock-ring r3"></div>
-        <span class="lock-emoji">🔒</span>
-      </div>
-
-      <!-- Heading aur message -->
-      <h1 class="invalid-h1">Link Not Valid</h1>
-      <p class="invalid-p">Please scan the official ScanZy sticker at the store counter to access your reward.</p>
-
-      <!-- Hint box — sticker kahan milega -->
-      <div class="invalid-hint">📍 Find the sticker near the billing counter</div>
-
+      <div class="scan-line"></div>
+      <img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1774086159/ScanZy-Logo_2_-Photoroom_aoz3if.png" class="loader-logo" alt="ScanZy Logo" width="220" height="80" />
     </div>
   </div>
-  <!-- ===== SCREEN 0 KHATAM ===== -->
 
+  <div id="fatal-screen" class="hidden fixed inset-0 z-[100000] bg-[#eef0f4] flex flex-col items-center justify-center text-center px-6 no-select" aria-live="polite">
+    <p id="fatal-emoji" class="text-5xl mb-4">🔒</p>
+    <h2 id="fatal-title" class="font-bold text-lg text-[#0b1220] mb-2">Something went wrong</h2>
+    <p id="fatal-message" class="text-[13px] text-slate-500 max-w-sm leading-relaxed"></p>
+  </div>
 
-  <!-- ===========================================================
-       MAIN APP
-       Sab screens iske andar hain
-       Jab tak URL validate nahi hota, ye hidden rehta hai
-  =========================================================== -->
-  <div id="app" class="hidden">
+  <!-- =========== APP FRAME =========== -->
+  <div id="app" class="max-w-md mx-auto min-h-screen relative bg-[#f5f6f8] overflow-hidden no-select">
 
-    <!-- Background floating circles (decorative, ignore kar sakte ho) -->
-    <div class="bubble b1"></div>
-    <div class="bubble b2"></div>
-    <div class="bubble b3"></div>
-    <div class="bubble b4"></div>
-
-    <!-- Floating particles container (JS se fill hota hai) -->
-    <div id="particles"></div>
-
-
-    <!-- ===========================================================
-         SPONSOR BANNER
-         Top pe dikhne wala ad banner
-         ✏️ CHANGE KARNA HO TO: script.js mein showSmartSponsor() function dekho
-    =========================================================== -->
-    <div id="sponsor-banner-container">
-      <span class="banner-label">SPONSORED</span>
-      <img src="https://placehold.co/430x110/4f46e5/ffffff?text=Your+Brand+Ad+Here" alt="Sponsor"/>
-    </div>
-
-
-    <!-- ===========================================================
-         SHOP BADGE (top pe "VERIFIED SECURE • LIVE" wali pill)
-         ✏️ Text change karna ho to: id="shop-id-display" ke andar
-    =========================================================== -->
-    <div id="shop-badge">
-      <span>🛡️</span>
-      <span id="shop-id-display">VERIFIED SECURE</span>
-      <span class="live-dot"></span>
-      <span class="live-label">LIVE</span>
-    </div>
-
-
-    <!-- ===========================================================
-         SCREEN 1: FORM
-         Yahan user apna naam aur WhatsApp number bharta hai
-         "Spin the Wheel" button dabata hai
-    =========================================================== -->
-    <div id="screen-form" class="screen">
-
-      <!-- App logo + title section -->
-      <div class="brand-hero">
-        <div class="brand-icon-shell">
-          <div class="brand-icon-bg"></div>
-          <span class="brand-icon">🎰</span>
-        </div>
-        <!-- ✏️ App ka naam change karna ho to neeche wali line edit karo -->
-        <!-- <h1 class="brand-name">Scan<span>Zy</span></h1> -->
-       <img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1774094571/ScanZy_Logo-Photoroom_zaevti.png" alt="ScanZy Rewards" style="width: 220px; max-width: 80%; height: auto; display: block; margin: 0 auto; margin-bottom: 15px;">
-        <p class="brand-tag">Fill in your details to spin the wheel</p>
-      </div>
-
-      <!-- Scrolling prizes marquee (ticker tape) -->
-      <!-- ✏️ Prizes change karne ho to <span> ke andar text edit karo -->
-      <div class="marquee-wrap">
-        <div class="marquee">
-          <span>87% OFF</span><span>Mystery Gift</span><span>₹500 Cashback</span>
-          <span>Free Upgrade</span><span>VIP: BUY 1 GET 1 FREE</span><span>Lucky Draw</span>
-          <!-- Duplicate spans hain taaki seamless loop ho -->
-          <span>87% OFF</span><span>Mystery Gift</span><span>₹500 Cashback</span>
-          <span>Free Upgrade</span><span>VIP: BUY 1 GET 1 FREE</span><span>Lucky Draw</span>
-        </div>
-      </div>
-
-      <!-- Form card (white box) -->
-      <div class="card">
-
-        <div class="card-section-lbl">Your Information</div>
-
-        <!-- Name field -->
-        <div class="fg">
-          <label for="input-name">Full Name</label>
-          <div class="fi">
-            <!-- Person icon (SVG) -->
-            <svg class="fi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-              <circle cx="12" cy="8" r="4"/>
-              <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-            </svg>
-            <!-- ✏️ Placeholder text change karna ho to "placeholder" attribute edit karo -->
-            <input type="text" id="input-name" placeholder="e.g. Rahul Sharma" autocomplete="name" maxlength="40"/>
-          </div>
-          <!-- Error message (JS se fill hoti hai) -->
-          <span class="ferr" id="err-name"></span>
-        </div>
-
-        <!-- WhatsApp number field -->
-        <div class="fg">
-          <label for="input-whatsapp">WhatsApp Number</label>
-          <div class="fi">
-            <!-- WhatsApp icon (SVG) -->
-            <svg class="fi-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 0C5.373 0 0 5.373 0 12c0 2.025.507 3.933 1.395 5.605L0 24l6.584-1.369A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.028-1.382l-.36-.214-3.733.977.998-3.646-.235-.374A9.818 9.818 0 012.182 12C2.182 6.575 6.575 2.182 12 2.182S21.818 6.575 21.818 12 17.425 21.818 12 21.818z"/>
-            </svg>
-            <input type="tel" id="input-whatsapp" placeholder="10-digit mobile number" autocomplete="tel" maxlength="15"/>
-          </div>
-          <span class="ferr" id="err-wa"></span>
-        </div>
-
-        <!-- Data protection + Terms link (ek line mein) -->
-        <div class="data-row">
-          <!-- Shield icon -->
-          <svg width="14" height="14" viewBox="0 0 24 24">
-            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.25C16.6 22.15 20 17.25 20 12V6l-8-4z" fill="#4f46e5"/>
-            <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Your data is protected.</span>
-          <!-- "View Terms" link — T&C modal kholta hai -->
-          <a href="#" id="tc-reopen-link">View Terms</a>
-        </div>
-
-        <!-- Main CTA button -->
-        <!-- ✏️ Button text change karna ho to <span> ke andar edit karo -->
-        <button id="btn-spin-now" class="btn-main">
-          <span>🎯 Spin the Wheel</span>
-          <span class="btn-shine"></span>
-        </button>
-
-        <!-- Small note below button -->
-        <p class="fine-txt">One spin per visit · No purchase required</p>
-
-      </div>
-    </div>
-    <!-- ===== SCREEN 1 KHATAM ===== -->
-
-
-    <!-- ===========================================================
-         SCREEN 2: WHEEL
-         Spin karne ka screen
-         Canvas pe wheel draw hoti hai (JS karta hai)
-    =========================================================== -->
-    <div id="screen-wheel" class="screen hidden">
-
-      <h2 class="s-title">Your Wheel is Ready!</h2>
-
-      <!-- Greeting (JS se update hota hai, e.g. "Hey Rahul, tap to spin!") -->
-      <p class="s-sub" id="wheel-greeting">Tap to spin your luck!</p>
-
-      <!-- Neeche pointing arrow (pointer) -->
-      <div class="ptr-wrap">
-        <span class="wheel-ptr">▼</span>
-      </div>
-
-      <!-- Wheel canvas container -->
-      <div class="wheel-stage">
-        <div class="w-halo"></div>
-        <!-- ✏️ Wheel size change karna ho to width/height change karo (JS mein bhi update karna hoga) -->
-        <canvas id="wheel-canvas" width="290" height="290"></canvas>
-      </div>
-
-      <!-- Spin button -->
-      <button id="btn-tap-spin" class="btn-spin">
-        <span>🌀 TAP TO SPIN</span>
-      </button>
-
-      <p class="fine-txt mt10">Wheel stops automatically · Good luck!</p>
-
-    </div>
-    <!-- ===== SCREEN 2 KHATAM ===== -->
-
-
-    <!-- ===========================================================
-         SCREEN 3: RESULT
-         Spin karne ke baad prize dikhta hai
-         "Claim at Counter" button hota hai
-    =========================================================== -->
-    <div id="screen-result" class="screen hidden">
-
-      <div class="res-emoji">🎊</div>
-      <h2 class="res-title">Congratulations!</h2>
-
-      <!-- Prize display card (gold border wala box) -->
-      <div class="prize-card">
-        <div class="prize-tag">YOU WON</div>
-        <!-- Prize text JS se bharta hai -->
-        <!-- <div class="prize-val" id="result-prize-text">--</div> -->
-      <div class="secure-prize-wrapper">
-        <div class="prize-val prize-locked" id="result-prize-text">--</div>
+    <!-- ============ TOP: SPONSORED ============ -->
+    <header id="sponsor-header" class="sticky top-0 z-40 px-4 pt-3 pb-3">
+      <div id="sponsor-banner-container" class="rounded-2xl bg-[#0b1220] text-white shadow-elev relative overflow-hidden cursor-pointer">
         
-        <div class="lock-overlay" id="lock-overlay-display">
-            <span class="lock-emoji">🔒</span>
-            <p class="lock-msg">Rate to Unlock!</p>
-        </div>
-    </div>
-        <div class="prize-shine"></div>
-      </div>
-
-      <!-- User ka naam (JS se update hota hai) -->
-      <p class="res-name" id="result-name-line">Congratulations!</p>
-      <p class="res-guide">Show this to the shopkeeper, then tap Claim.</p>
-
-      <!-- Claim button (pehle disabled hota hai, rating dene ke baad enable hota hai) -->
-      <button id="btn-claim" class="btn-claim">
-        <span>🏷️ Claim at Counter</span>
-      </button>
-
-      <p class="caution-txt">⚠️ Valid today only · Do not close this screen</p>
-
-    </div>
-    <!-- ===== SCREEN 3 KHATAM ===== -->
-
-
-    <!-- ===========================================================
-         SCREEN 4: TIMER
-         Shopkeeper ko dikhane wala live countdown timer
-         5 minute ka timer hota hai
-    =========================================================== -->
-    <div id="screen-timer" class="screen hidden">
-
-      <!-- Top label "LIVE VERIFICATION" -->
-      <div class="timer-eyebrow">
-        <span class="pulse-dot"></span>LIVE VERIFICATION
-      </div>
-
-      <!-- Main timer card -->
-      <div class="timer-card" id="timer-frame">
-
-        <!-- Top-right colored dots (decorative) -->
-        <div class="timer-dots">
-          <span></span>
-          <span></span>
-          <span></span>
+        <!-- PHASE 4-6: EXPANDED VIEW (Old Live Style - Naturally fits image) -->
+        <div id="sponsor-expanded-view" class="hidden relative w-full">
+          <div class="absolute top-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded backdrop-blur-md z-10 tracking-widest border border-white/10">AD</div>
+          <img id="sponsor-expanded-img" src="" class="w-full h-auto block" alt="Sponsor Ad" />
         </div>
 
-        <p class="timer-msg">Show this live screen to the<br/>shopkeeper right now</p>
+        <!-- PHASE 1-3: COMPACT VIEW -->
+        <div id="sponsor-compact-view" class="flex items-center gap-3 px-4 py-3.5 w-full relative z-10 bg-[#0b1220]">
+          <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full bg-indigo-600/30 blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-8 -bottom-10 w-24 h-24 rounded-full bg-emerald-500/20 blur-2xl pointer-events-none"></div>
+          <div id="sponsor-icon-slot" class="h-10 w-10 rounded-xl bg-white/10 grid place-items-center shrink-0 ring-1 ring-white/15 overflow-hidden">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h12" stroke-linecap="round"/></svg>
+          </div>
+          <div class="flex-1 min-w-0 relative">
+            <div class="flex items-center gap-2">
+              <span class="text-[9px] uppercase tracking-[0.18em] text-slate-400 font-semibold">Sponsored</span>
+              <span class="h-1 w-1 rounded-full bg-slate-500"></span>
+              <span class="text-[9px] uppercase tracking-[0.18em] text-slate-400 font-semibold">Partner</span>
+            </div>
+            <div class="mt-0.5 flex items-baseline gap-2">
+              <h3 id="sponsor-title-text" class="font-bold text-[15px] leading-tight truncate">Acme Pro · Save 40%</h3>
+            </div>
+            <p id="sponsor-sub-text" class="text-[11px] text-slate-300 leading-snug truncate">Premium tools used by 50,000+ teams worldwide</p>
+          </div>
+          <a id="sponsor-visit-btn" href="#" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold bg-white text-[#0b1220] rounded-full px-3.5 py-2 shrink-0 relative inline-flex items-center justify-center no-underline">Visit →</a>
+        </div>
+      </div>
+    </header>
 
-        <!-- Prize reminder (JS se update hota hai, e.g. "🎁 10% OFF") -->
-        <div class="timer-prize" id="timer-prize-reminder">🎁 --</div>
+    <!-- ============ MAIN STAGE ============ -->
+    <main class="px-5 relative pb-40 app-main-stage">
 
-        <!-- Countdown clock (JS se update hota hai) -->
-        <div class="clock-shell">
-          <div class="clock-face" id="timer-display">05:00</div>
+      <!-- ===== WHEEL STAGE (visible Phase 1-3) ===== -->
+      <section id="wheel-stage" class="wheel-stage relative mt-6 mb-6 mx-auto" style="width: 320px; height: 320px;">
+        <div class="wheel-halo absolute inset-0 grid place-items-center">
+          <canvas id="wheel" width="640" height="640" class="w-[300px] h-[300px] rounded-full"></canvas>
+        </div>
+        <!-- Pointer -->
+        <div class="absolute left-1/2 -translate-x-1/2 -top-1 z-10 flex flex-col items-center">
+          <div class="pointer-cap mb-[-10px]">SPIN</div>
+          <div class="pointer-tri"></div>
+        </div>
+      </section>
+
+      <!-- ===== PHASE 1: HOOK FORM (foreground over blurred wheel) ===== -->
+      <section id="phase-1" class="phase active relative z-20 -mt-16">
+        <div class="bg-white rounded-3xl shadow-deep p-6 relative overflow-hidden ring-1 ring-slate-100">
+          <div class="absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-slate-200 to-transparent"></div>
+          <div class="flex items-center gap-2 mb-4">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full ring-1 ring-emerald-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live Reward
+            </span>
+            <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-[0.16em]">Today only</span>
+          </div>
+          <h1 class="font-serif-display text-[34px] leading-[1.05] text-[#0b1220]">Spin to win<br/>an instant reward.</h1>
+          <p class="text-slate-500 text-[13px] mt-2 leading-relaxed">Enter your details to unlock one premium offer in this store. No spam, no nonsense.</p>
+
+          <form id="entry-form" class="mt-5 space-y-3" novalidate>
+            <label class="block">
+              <span class="text-[11px] font-semibold text-slate-700 uppercase tracking-[0.12em]">Full name</span>
+              <input id="f-name" required type="text" placeholder="e.g. Aarav Mehta"
+                class="mt-1.5 w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3.5 text-[15px] text-[#0b1220] placeholder:text-slate-400 focus:outline-none focus:border-[#0b1220] focus:bg-white transition" />
+            </label>
+            <label class="block">
+              <span class="text-[11px] font-semibold text-slate-700 uppercase tracking-[0.12em]">Phone number</span>
+              <div class="mt-1.5 flex items-stretch bg-slate-50 border border-slate-200 rounded-xl overflow-hidden focus-within:border-[#0b1220] focus-within:bg-white transition">
+                <span class="px-3.5 grid place-items-center text-[15px] font-semibold text-slate-700 border-r border-slate-200">+91</span>
+                <input id="f-phone" required type="tel" maxlength="10" inputmode="numeric" placeholder="98765 43210"
+                  class="flex-1 bg-transparent px-3 py-3.5 text-[15px] text-[#0b1220] placeholder:text-slate-400 focus:outline-none" />
+              </div>
+            </label>
+
+            <button type="submit" id="spin-now-btn"
+              class="cta-pulse mt-2 w-full bg-[#4f46e5] hover:bg-[#4338ca] text-white font-bold text-[15px] py-4 rounded-xl flex items-center justify-center gap-2 transition-colors">
+              <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3" stroke-linecap="round"/></svg>
+              Spin Now
+            </button>
+
+            <div class="flex items-center gap-2 justify-center pt-1">
+              <svg viewBox="0 0 24 24" class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 11V7a4 4 0 118 0v4M5 11h14v10H5z"/></svg>
+              <span class="text-[11px] text-slate-500">Encrypted &amp; never shared</span>
+            </div>
+          </form>
         </div>
 
-        <!-- "LIVE · NOT A SCREENSHOT" pill -->
-        <div class="live-pill" id="timer-status">
-          <span class="pulse-dot green"></span>LIVE · NOT A SCREENSHOT
+        <!-- Trust strip -->
+        <div class="mt-4 flex items-center justify-between px-2">
+          <div class="flex -space-x-2">
+            <div class="w-7 h-7 rounded-full bg-rose-200 ring-2 ring-[#f5f6f8]"></div>
+            <div class="w-7 h-7 rounded-full bg-emerald-200 ring-2 ring-[#f5f6f8]"></div>
+            <div class="w-7 h-7 rounded-full bg-indigo-200 ring-2 ring-[#f5f6f8]"></div>
+            <div class="w-7 h-7 rounded-full bg-amber-200 ring-2 ring-[#f5f6f8]"></div>
+          </div>
+          <p class="text-[11px] text-slate-500"><span class="font-bold text-[#0b1220]">12,847</span> spun today</p>
+        </div>
+      </section>
+
+      <!-- ===== PHASE 2: SPINNING (overlay caption) ===== -->
+      <section id="phase-2" class="phase">
+        <div class="text-center mt-2">
+          <div class="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full shadow-elev">
+            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#0b1220]">Spinning</span>
+          </div>
+          <h2 class="font-serif-display text-[28px] leading-tight mt-3 text-[#0b1220]">Hold tight…</h2>
+          <p class="text-slate-500 text-[13px] mt-1">The wheel is finding your reward.</p>
+        </div>
+      </section>
+
+      <!-- ===== PHASE 4-6: TICKET ===== -->
+      <section id="ticket-section" class="phase ticket-section-root">
+        <div class="float-y ticket-float-y">
+          <div class="tilt-wrap" id="tilt">
+            <div class="flip-stage">
+              <div class="flipper" id="flipper">
+
+                <!-- ===== FRONT — premium digital reward card ===== -->
+                <div class="face">
+                  <div class="ticket shadow-deep" id="ticket-front" data-category="discount">
+
+                    <!-- BODY: image LEFT · reward TEXT RIGHT -->
+                    <div class="ticket-body" id="reward-content">
+                      <!-- Image side (with accent blob) -->
+                      <div class="ticket-image">
+                        <div class="img-art ticket-gift-lock" id="ticket-image-container" aria-hidden="true">
+                          <!-- Is naye code ko wahan daal do -->
+                        <img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1777962468/White-gift-box-with-red-bow-premium-vector-PNG_2_irnzqc.png" 
+                            class="ticket-gift-img" 
+                            alt="Premium Gift Box">
+                        </div>
+                      </div>
+
+                      <!-- Reward text side -->
+                      <div class="ticket-reward">
+                        <span class="you-won">You won</span>
+                        <h3 class="reward-title" id="reward-title">—</h3>
+                        <p class="reward-sub" id="reward-sub">Valid only at this store · One-time use</p>
+                      </div>
+
+                      <!-- LOCKED FROSTED TEASE OVERLAY -->
+                      <div id="lock-overlay" class="frosted-lock">
+                        <div class="lock-stack">
+                          <div class="lock-pill" aria-hidden="true">
+                            <span class="lock-pill-emoji" role="img" aria-label="">🔒</span>
+                          </div>
+                          <p class="lock-caption">Reward Secured &amp; Locked</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="timer-row" class="hidden ticket-strip bottom items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                        <span>Expires in</span>
+                      </div>
+                      <div id="timer" class="timer-display timer-pulse text-[14px] font-bold tracking-[0.10em]" style="color: var(--ticket-ink); background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 8px;">05:00</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ===== BACK — premium PIN face (matches front palette) ===== -->
+                <div class="face face-back">
+                  <div class="ticket ticket--pin-back shadow-deep" id="ticket-back" data-category="discount">
+                    <div class="ticket-pin-inner">
+                      <div class="ticket-pin-top">
+                        <button type="button" id="back-to-offer" class="ticket-pin-backlink">
+                          <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                          Back to offer
+                        </button>
+                        <h3 class="ticket-pin-title font-serif-display">Enter Store PIN</h3>
+                      </div>
+                      <div class="ticket-pin-mid">
+                        <label class="ticket-pin-label">
+                          <span class="ticket-pin-label-text">Ask the cashier for the unlock pin</span>
+                          <input id="pin-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+                            placeholder="e.g. Shop 111"
+                            class="ticket-pin-input" />
+                        </label>
+                        <p id="pin-error" class="hidden ticket-pin-error">PIN required to unlock your reward.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
         </div>
 
+        <!-- CTA below the ticket (Phase 4 only) -->
+        <div class="ticket-action-wrap">
+          <button id="open-pin-cta" class="cta-pulse w-full bg-[#0b1220] text-white font-bold text-[15px] py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-[#1e293b] transition-colors">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 10V7a5 5 0 0110 0v3M5 10h14v11H5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Tap to enter Store PIN
+          </button>
+        </div>
+
+        <div class="ticket-action-wrap ticket-verify-wrap">
+          <button type="button" id="verify-pin" class="ticket-verify-fab w-full font-bold text-[15px] py-4 rounded-xl flex items-center justify-center gap-2 transition-colors">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Verify &amp; Unlock
+          </button>
+        </div>
+
+        <!-- Already unlocked: store info card -->
+        <div id="unlocked-info" class="hidden mt-5 bg-white rounded-2xl shadow-elev p-4 flex items-center gap-3">
+          <div class="h-11 w-11 rounded-xl bg-emerald-50 ring-1 ring-emerald-200 grid place-items-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="flex-1">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">Unlocked · Show at counter</p>
+            <p class="text-[13px] font-bold text-[#0b1220] leading-tight mt-0.5">Reward live — enjoy your visit.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ============ PHASE 3: RATING MODAL ============ -->
+    <div id="phase-3" class="phase fixed inset-0 z-[60]">
+      <div class="absolute inset-0 bg-[#0b1220]/55 backdrop-blur-md overlay-in"></div>
+      <div class="absolute inset-0 grid place-items-center px-5">
+        <div class="modal-in bg-white rounded-3xl w-full max-w-sm shadow-deep overflow-hidden">
+          <div class="px-6 pt-6 pb-2 text-center">
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full ring-1 ring-amber-200">
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+              Quick Step
+            </div>
+            <h2 class="font-serif-display text-[30px] leading-[1.05] text-[#0b1220] mt-3">How was your<br/>experience?</h2>
+            <p class="text-slate-500 text-[13px] mt-2 leading-relaxed">Rate this store to unlock and reveal your reward ticket.</p>
+          </div>
+
+          <div class="px-6 py-5">
+            <div id="stars" class="flex items-center justify-center gap-2.5">
+              <button data-v="1" class="star" aria-label="1 star"><svg viewBox="0 0 24 24" class="w-9 h-9" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></button>
+              <button data-v="2" class="star" aria-label="2 stars"><svg viewBox="0 0 24 24" class="w-9 h-9" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></button>
+              <button data-v="3" class="star" aria-label="3 stars"><svg viewBox="0 0 24 24" class="w-9 h-9" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></button>
+              <button data-v="4" class="star" aria-label="4 stars"><svg viewBox="0 0 24 24" class="w-9 h-9" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></button>
+              <button data-v="5" class="star" aria-label="5 stars"><svg viewBox="0 0 24 24" class="w-9 h-9" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg></button>
+            </div>
+            <p id="rating-label" class="text-center text-[12px] font-semibold text-slate-500 mt-4 h-4">Tap to rate</p>
+          </div>
+
+          <div class="px-6 pb-6">
+            <button id="submit-rating" disabled
+              class="w-full bg-[#4f46e5] disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-[15px] py-4 rounded-xl transition-colors">
+              Submit &amp; Reveal Reward
+            </button>
+          </div>
+        </div>
       </div>
-
-      <!-- Staff note below card -->
-      <p class="staff-note">Staff: Confirm the timer is counting down live before redeeming.</p>
-
-      <!-- Expired message (tab dikhta hai jab timer 0 ho jaye) -->
-      <div id="timer-expired" class="hidden">
-        <p style="font-size:52px; text-align:center; margin-top:20px">⏰</p>
-        <p class="expired-msg">This offer has expired.<br/>Please revisit the counter.</p>
-      </div>
-
     </div>
-    <!-- ===== SCREEN 4 KHATAM ===== -->
 
-
-    <!-- ===========================================================
-         T&C BOTTOM SHEET (popup)
-         "View Terms" dabane pe slide up hota hai
-         ✏️ Terms change karne ho to <li> items edit karo
-    =========================================================== -->
-    <div id="tc-modal-overlay" class="tc-overlay hidden">
-      <div class="tc-sheet">
-        <div class="tc-grip"></div>
-        <button id="tc-modal-close" class="tc-close">✕ Close</button>
-        <h3 class="tc-ttl">Terms &amp; Conditions</h3>
-        <ul class="tc-list">
-          <li>Your <strong>mobile number is encrypted</strong> and securely stored strictly for reward verification.</li>
-          <li>Your <strong>prize is locked to your number</strong> and can be claimed anytime at the store counter.</li>
-          <li>We maintain a <strong>strict zero-spam policy</strong> and will never sell your data to third parties.</li>
-          <li>Rewards are <strong>strictly non-transferable</strong> and limited to one verified claim per customer.</li>
-          <li>Final redemption is always subject to <strong>store verification and stock availability</strong>.</li>
-        </ul>
+    <!-- ============ BOTTOM: DYNAMIC SOCIALS ============ -->
+    <div id="socials-dock" class="fixed bottom-0 left-0 right-0 z-30 hidden pointer-events-none">
+      <div class="max-w-md mx-auto px-4 pb-4 pt-3 pointer-events-auto">
+        <div class="bg-white rounded-2xl shadow-deep px-4 py-3.5 ring-1 ring-slate-100">
+          <div class="flex items-center justify-between mb-2.5">
+            <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Follow this store</p>
+            <p class="text-[10px] text-slate-400">Stay in the loop</p>
+          </div>
+          <div id="socials-grid" class="grid grid-cols-4 gap-2">
+            <!-- generated by renderDynamicSocials -->
+          </div>
+        </div>
       </div>
     </div>
-    <!-- ===== T&C KHATAM ===== -->
-
 
   </div>
-  <!-- ===== MAIN APP KHATAM ===== -->
 
-
-  <!-- JavaScript file load ho rahi hai (sabse last mein hona chahiye) -->
   <script src="script.js"></script>
-
-<div id="new-pin-modal" class="hidden">
-  <div class="bg-radial"></div>
-  <div class="bg-grid"></div>
-
-  <div class="pin-card">
-    <div class="gold-bar"></div>
-    <div class="card-body">
-
-      <div class="icon-ring" id="icon-ring">
-        <svg id="lock-icon" viewBox="0 0 24 24" fill="none" stroke="#c6a064" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-        </svg>
-      </div>
-
-      <p class="eyebrow">Exclusive Access</p>
-      <p class="mtitle">Claim Your Reward</p>
-      <p class="mdesc">Enter the secret PIN from the ScanZy standee at the counter to verify and unlock your reward.</p>
-
-      <div class="divider"></div>
-
-      <span class="inp-label">Enter Secret PIN</span>
-      <input type="text" id="pin-input" placeholder="e.g. 8055" autocomplete="off" maxlength="10" inputmode="text">
-
-      <div class="feedback" id="feedback"></div>
-
-      <button class="btn-verify" id="btn-verify-pin">Verify & Claim</button>
-      <button class="btn-cancel" id="btn-cancel-pin">Cancel</button>
-
-    </div>
-    <div class="card-footer">
-      <div class="ft-dot"></div>
-      <span class="ft-txt">Secured by ScanZy</span>
-      <div class="ft-dot"></div>
-    </div>
-  </div>
-</div>
-  
-
 </body>
 </html>

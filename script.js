@@ -1,1541 +1,1483 @@
-// ================================================================
-//  SECTION 1: SETTINGS
-// ================================================================
-let WHEEL_SEGMENTS = [
-  { label: "LOADING OFFER 1...", color: "#4f46e5", weight: 40 },
-  { label: "LOADING OFFER 2...", color: "#0891b2", weight: 30 },
-  { label: "LOADING OFFER 3...", color: "#7c3aed", weight: 15 },
-  { label: "LOADING OFFER 4...", color: "#ef4444", weight: 10 },
-  { label: "LOADING OFFER 5...", color: "#10b981", weight: 4 },
-  { label: "LOADING JACKPOT...", color: "#f59e0b", weight: 1 }
-];
+(function () {
+  'use strict';
 
-// ✏️ Spin animation kitne milliseconds mein complete ho (4500 = 4.5 seconds)
-const SPIN_DURATION_MS = 7500;
+  const urlParams = new URLSearchParams(window.location.search);
+  const CACHE_MIN_MS = 15 * 60 * 1000;
+  let currentQrId = '';
+  let securityPin = '';
 
-// ✏️ Timer kitne seconds ka ho (300 = 5 minutes)
-const TIMER_SECONDS = 300;
+  // ============== STATE ==============
+  const state = {
+    phase: 1,
+    name: '',
+    phone: '',
+    rating: 0,
+    ratingFinalized: false,
+    reward: null,
+    pin: '',
+    timerEnd: 0,
+    timerInt: null,
+    shopReviewUrl: '',
+    socialLinks: [],
+  };
+  const FLIP_DURATION_MS = 950;
+  const DEFAULT_SEGMENT_WEIGHTS = [25, 25, 24, 24, 2, 0];
 
-// ✏️ Wheel minimum kitne chakkar lage (5 = at least 5 full rotations)
-const MIN_FULL_SPINS = 7;
+  // ============== UTIL ==============
+  const $ = (s, r=document) => r.querySelector(s);
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const haptic = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
+  function hideLoader() {
+    const loader = $('#loader-wrapper');
+    if (!loader) return;
+    loader.classList.add('loader-dismissed');
+    setTimeout(() => { loader.style.display = 'none'; }, 800);
+  }
 
-// ================================================================
-//  SECTION 2: STATE VARIABLES (Data store karne ke liye)
-//  Ye variables poori app mein use hote hain
-// ================================================================
+  function showFatal(title, message, emoji) {
+    const fs = $('#fatal-screen');
+    if (!fs) return;
+    if (emoji && $('#fatal-emoji')) $('#fatal-emoji').textContent = emoji;
+    if ($('#fatal-title')) $('#fatal-title').textContent = title;
+    if ($('#fatal-message')) $('#fatal-message').textContent = message;
+    fs.classList.remove('hidden');
+    const app = $('#app');
+    if (app) app.classList.add('hidden');
+  }
 
-let currentQrId = "";            // URL se aaya QR/shop ID
-let userName = "";               // User ka naam (form se)
-let wonPrize = "";               // Spin mein jeeta prize
-let currentRating = 0;          // User ne kitne stars diye (0-5)
-let timerInterval = null;       // Timer interval reference
-let shopReviewUrl = "";         // Shop ka Google review URL
-let dynamicLinksFromSheet = []; // Social links (sheet se aate hain)
+  function purgeStaleScanzyCache(shopId) {
+    const savedAt = localStorage.getItem('scanzy_saved_at_' + shopId);
+    if (!savedAt) return;
+    if (Date.now() - parseInt(savedAt, 10) <= CACHE_MIN_MS) return;
+    localStorage.removeItem('scanzy_status_' + shopId);
+    localStorage.removeItem('scanzy_prize_' + shopId);
+    localStorage.removeItem('scanzy_name_' + shopId);
+    localStorage.removeItem('scanzy_phone_' + shopId);
+    localStorage.removeItem('scanzy_timer_start_' + shopId);
+    localStorage.removeItem('scanzy_saved_at_' + shopId);
+    localStorage.removeItem('scanzy_sponsors_' + shopId);
+    localStorage.removeItem('scanzy_socials_' + shopId);
+    localStorage.removeItem('scanzy_review_url_' + shopId);
+  }
 
+  function saveDataToMongoDB(actionType, qrId, name, phone, prize, rating) {
+    const payload = {
+      action: actionType,
+      qrId,
+      name,
+      phone,
+      prize,
+    };
+    if (Number.isFinite(rating)) payload.rating = rating;
+    fetch('/api/manager', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }).then(r => r.json()).catch(() => {});
+  }
 
-// ================================================================
-//  SECTION 3: DOM REFERENCES (HTML elements pakad rahe hain)
-//  getElementById = HTML mein us id wala element dhundo
-// ================================================================
+  let sponsorHasViewed = false;
+  let sponsorHasClicked = false;
+  function trackSponsorEvent(sponsorName, trackType) {
+    fetch('/api/manager', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'sponsor_track',
+        qrId: currentQrId,
+        sponsorName,
+        trackType,
+      }),
+    }).catch(() => {});
+  }
 
-// Screens
-const appContainer      = document.getElementById("app");
-const screenInvalid     = document.getElementById("screen-invalid");
-const screenForm        = document.getElementById("screen-form");
-const screenWheel       = document.getElementById("screen-wheel");
-const screenResult      = document.getElementById("screen-result");
-const screenTimer       = document.getElementById("screen-timer");
+  // function showSponsorBanner(sponsorsList) {
+  //   const titleEl = $('#sponsor-title-text');
+  //   const subEl = $('#sponsor-sub-text');
+  //   const visitEl = $('#sponsor-visit-btn');
+  //   const iconSlot = $('#sponsor-icon-slot');
+  //   if (!titleEl || !visitEl) return;
+  //   if (!sponsorsList || !sponsorsList.length) return;
 
-// Form elements
-const inputName         = document.getElementById("input-name");
-const inputWhatsapp     = document.getElementById("input-whatsapp");
-const btnSpinNow        = document.getElementById("btn-spin-now");
+  //   let lastIndex = localStorage.getItem('smartSpinAdIndex');
+  //   let adIndex;
+  //   if (lastIndex !== null) {
+  //     adIndex = (parseInt(lastIndex, 10) + 1) % sponsorsList.length;
+  //   } else {
+  //     adIndex = (parseInt(currentQrId, 10) || 1) % sponsorsList.length;
+  //   }
+  //   localStorage.setItem('smartSpinAdIndex', String(adIndex));
+  //   const ad = sponsorsList[adIndex];
 
-// Wheel elements
-const wheelGreeting     = document.getElementById("wheel-greeting");
-const btnTapSpin        = document.getElementById("btn-tap-spin");
-const wheelCanvas       = document.getElementById("wheel-canvas");
+  //   titleEl.textContent = ad.name || 'Partner';
+  //   if (subEl) subEl.textContent = 'Tap Visit to explore this partner.';
+  //   visitEl.setAttribute('href', ad.redirectUrl || '#');
 
-// Result elements
-const resultPrizeText   = document.getElementById("result-prize-text");
-const resultNameLine    = document.getElementById("result-name-line");
-const btnClaim          = document.getElementById("btn-claim");
+  //   if (iconSlot && ad.imageUrl) {
+  //     iconSlot.textContent = '';
+  //     const img = document.createElement('img');
+  //     img.src = ad.imageUrl;
+  //     img.alt = '';
+  //     img.className = 'w-full h-full object-cover rounded-xl';
+  //     iconSlot.appendChild(img);
+  //   }
 
-// Timer elements
-const timerDisplay      = document.getElementById("timer-display");
-const timerPrizeText    = document.getElementById("timer-prize-reminder");
-const timerExpiredDiv   = document.getElementById("timer-expired");
-const timerCardFrame    = document.getElementById("timer-frame");
+  //   if (!sponsorHasViewed) {
+  //     trackSponsorEvent(ad.name, 'Viewed');
+  //     sponsorHasViewed = true;
+  //   }
+  //   visitEl.onclick = () => {
+  //     if (!sponsorHasClicked) {
+  //       trackSponsorEvent(ad.name, 'Clicked');
+  //       sponsorHasClicked = true;
+  //     }
+  //   };
+  // }
 
-// Badge
-const shopBadgeText     = document.getElementById("shop-id-display");
+ function showSponsorBanner(sponsorsList) {
+    const titleEl = $('#sponsor-title-text');
+    const subEl = $('#sponsor-sub-text');
+    const visitEl = $('#sponsor-visit-btn');
+    const iconSlot = $('#sponsor-icon-slot');
+    const expImg = $('#sponsor-expanded-img');
+    const container = $('#sponsor-banner-container');
+    
+    if (!titleEl || !visitEl) return;
+    if (!sponsorsList || !sponsorsList.length) return;
 
-// T&C modal
-const tcOpenLink        = document.getElementById("tc-reopen-link");
-const tcOverlay         = document.getElementById("tc-modal-overlay");
-const tcCloseBtn        = document.getElementById("tc-modal-close");
-
-
-// ================================================================
-//  SECTION 4: T&C MODAL (Terms popup open/close)
-// ================================================================
-
-// "View Terms" link dabane pe modal open hoga
-if (tcOpenLink) {
-  tcOpenLink.addEventListener("click", function(e) {
-    e.preventDefault();              // Link ke default action ko rok do
-    tcOverlay.classList.remove("hidden"); // Modal dikhao
-  });
-}
-
-// "✕ Close" button dabane pe modal band hoga
-if (tcCloseBtn) {
-  tcCloseBtn.addEventListener("click", function() {
-    tcOverlay.classList.add("hidden"); // Modal chhupao
-  });
-}
-
-// Modal ke bahar (dark area) click karne pe band hoga
-if (tcOverlay) {
-  tcOverlay.addEventListener("click", function(e) {
-    if (e.target === tcOverlay) {    // Sirf bahar click ho (sheet pe nahi)
-      tcOverlay.classList.add("hidden");
+    let lastIndex = localStorage.getItem('smartSpinAdIndex');
+    let adIndex;
+    if (lastIndex !== null) {
+      adIndex = (parseInt(lastIndex, 10) + 1) % sponsorsList.length;
+    } else {
+      adIndex = (parseInt(currentQrId, 10) || 1) % sponsorsList.length;
     }
-  });
-}
+    localStorage.setItem('smartSpinAdIndex', String(adIndex));
+    const ad = sponsorsList[adIndex];
 
+    titleEl.textContent = ad.name || 'Partner';
+    if (subEl) subEl.textContent = 'Tap Visit to explore this partner.';
+    visitEl.setAttribute('href', ad.redirectUrl || '#');
 
-// ================================================================
-//  SECTION 5: AUDIO (Sound effects)
-//  Web Audio API use kar raha hai — koi external file nahi chahiye
-// ================================================================
+    if (iconSlot && ad.imageUrl) {
+      iconSlot.textContent = '';
+      const img = document.createElement('img');
+      img.src = ad.imageUrl;
+      img.alt = '';
+      img.className = 'w-full h-full object-cover rounded-xl';
+      iconSlot.appendChild(img);
+    }
+    
+    // Set big image naturally
+    if (expImg && ad.imageUrl) {
+      expImg.src = ad.imageUrl;
+    }
+    
+    if (container) {
+      container.onclick = (e) => {
+        // Track clikcs if expanded view is visible
+        const expView = $('#sponsor-expanded-view');
+        if (expView && !expView.classList.contains('hidden')) {
+          if(ad.redirectUrl && ad.redirectUrl !== '#') window.open(ad.redirectUrl, '_blank');
+          if (!sponsorHasClicked) {
+            trackSponsorEvent(ad.name, 'Clicked');
+            sponsorHasClicked = true;
+          }
+        }
+      };
+    }
 
-let audioContext = null;
-
-// Audio context lazy create karta hai (browser ke rules ke wajah se)
-function getAudioContext() {
-  if (!audioContext) {
-    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (!sponsorHasViewed) {
+      trackSponsorEvent(ad.name, 'Viewed');
+      sponsorHasViewed = true;
+    }
+    visitEl.onclick = (e) => {
+      e.stopPropagation();
+      if (!sponsorHasClicked) {
+        trackSponsorEvent(ad.name, 'Clicked');
+        sponsorHasClicked = true;
+      }
+    };
   }
-  return audioContext;
-}
 
-// Tick sound (wheel spin ke waqt)
-// freq = pitch, vol = volume
-function playTickSound(freq = 650, vol = 0.12) {
-  try {
-    const ctx = getAudioContext();
-    const oscillator = ctx.createOscillator();
-    const gainNode   = ctx.createGain();
-
-    oscillator.connect(gainNode);
-    gainNode.connect(ctx.destination);
-
-    oscillator.type = 'triangle';
-    oscillator.frequency.setValueAtTime(freq, ctx.currentTime);
-    gainNode.gain.setValueAtTime(vol, ctx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.044);
-
-    oscillator.start(ctx.currentTime);
-    oscillator.stop(ctx.currentTime + 0.048);
-  } catch(e) {
-    // Sound nahi chala to koi problem nahi
+  function linksFromApiSocialData(links) {
+    const fallback = [
+      { type: 'instagram', url: 'https://instagram.com', label: 'Instagram' },
+      { type: 'whatsapp', url: 'https://wa.me/0', label: 'WhatsApp' },
+      { type: 'google', url: '#', label: 'Review' },
+      { type: 'website', url: '#', label: 'Website' },
+    ];
+    if (!links || !links.length) return fallback;
+    return links.map((row) => {
+      const name = String(row.name || row.label || 'Link');
+      const url = row.url || '#';
+      const n = name.toLowerCase();
+      let type = 'website';
+      if (n.includes('instagram') || n.includes('insta')) type = 'instagram';
+      else if (n.includes('whatsapp') || n.includes('wa.me')) type = 'whatsapp';
+      else if (n.includes('twitter') || /\bx\b/.test(n)) type = 'twitter';
+      else if (n.includes('telegram') || n.includes('t.me')) type = 'telegram';
+      else if (n.includes('facebook') || n.includes('fb')) type = 'facebook';
+      else if (n.includes('youtube')) type = 'youtube';
+      else if (n.includes('google') || n.includes('review') || n.includes('maps')) type = 'google';
+      return { type, url, label: row.name || row.label || name };
+    });
   }
-}
 
-// Win sound (prize jeetnye ke baad)
-function playWinSound() {
-  try {
-    const ctx = getAudioContext();
-    // Musical notes ka sequence
-    const notes = [523, 659, 784, 988, 1047, 1318];
+  // ============== PHASE CONTROL ==============
+  function showPhase(n) {
+    state.phase = n;
+    $$('.phase').forEach(p => p.classList.remove('active'));
+    
+    // NEW: Toggling simple hidden classes, NO fixed CSS heights
+    const expView = $('#sponsor-expanded-view');
+    const cmpView = $('#sponsor-compact-view');
+    if(n >= 4) {
+      if(expView) expView.classList.remove('hidden');
+      if(cmpView) cmpView.classList.add('hidden');
+    } else {
+      if(expView) expView.classList.add('hidden');
+      if(cmpView) cmpView.classList.remove('hidden');
+    }
 
-    notes.forEach(function(frequency, index) {
+    const wheelStage = $('#wheel-stage');
+    if (n === 1) {
+      wheelStage.classList.remove('hidden');
+      wheelStage.classList.add('wheel-blurred');
+      wheelStage.classList.remove('wheel-sharp');
+      $('#phase-1').classList.add('active');
+    } else if (n === 2) {
+      wheelStage.classList.remove('hidden');
+      wheelStage.classList.add('wheel-sharp');
+      wheelStage.classList.remove('wheel-blurred');
+      $('#phase-2').classList.add('active');
+    } else if (n === 3) {
+      wheelStage.classList.remove('hidden');
+      wheelStage.classList.add('wheel-blurred');
+      wheelStage.classList.remove('wheel-sharp');
+      $('#phase-3').classList.add('active');
+    } else if (n >= 4) {
+      wheelStage.classList.add('hidden');
+      $('#ticket-section').classList.add('active');
+    }
+
+    const dock = $('#socials-dock');
+    if (n >= 4) {
+      if (dock.classList.contains('hidden')) {
+        dock.classList.remove('hidden');
+        dock.classList.add('slide-up');
+      }
+    } else {
+      dock.classList.add('hidden');
+      dock.classList.remove('slide-up');
+    }
+  }
+
+  // ============== AUDIO (live.js Web Audio: tick / win / click + v0 chords) ==============
+  let audioContext = null;
+  function getAudioContext() {
+    if (!audioContext) {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    return audioContext;
+  }
+
+  function playTickSound(freq = 650, vol = 0.12) {
+    try {
+      const ctx = getAudioContext();
       const oscillator = ctx.createOscillator();
-      const gainNode   = ctx.createGain();
-
+      const gainNode = ctx.createGain();
       oscillator.connect(gainNode);
       gainNode.connect(ctx.destination);
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(freq, ctx.currentTime);
+      gainNode.gain.setValueAtTime(vol, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.044);
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + 0.048);
+    } catch (e) { /* ignore */ }
+  }
 
-      const startTime = ctx.currentTime + index * 0.1; // Har note thoda baad mein
+  function playWinSound() {
+    try {
+      const ctx = getAudioContext();
+      const notes = [523, 659, 784, 988, 1047, 1318];
+      notes.forEach((frequency, index) => {
+        const oscillator = ctx.createOscillator();
+        const gainNode = ctx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(ctx.destination);
+        const startTime = ctx.currentTime + index * 0.1;
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency, startTime);
+        gainNode.gain.setValueAtTime(0.18, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.48);
+      });
+    } catch (e) { /* ignore */ }
+  }
+
+  function playClickSound() {
+    try {
+      const ctx = getAudioContext();
+      const oscillator = ctx.createOscillator();
+      const gainNode = ctx.createGain();
+      oscillator.connect(gainNode);
+      gainNode.connect(ctx.destination);
       oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(frequency, startTime);
-      gainNode.gain.setValueAtTime(0.18, startTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
+      oscillator.frequency.setValueAtTime(880, ctx.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.08);
+      gainNode.gain.setValueAtTime(0.08, ctx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+      oscillator.start(ctx.currentTime);
+      oscillator.stop(ctx.currentTime + 0.12);
+    } catch (e) { /* ignore */ }
+  }
 
-      oscillator.start(startTime);
-      oscillator.stop(startTime + 0.48);
+  function ensureAudio() {
+    const a = getAudioContext();
+    if (a.state === 'suspended') a.resume();
+    return a;
+  }
+
+  function tone(freq, dur=0.18, type='sine', gainPeak=0.12, delay=0) {
+    const a = ensureAudio();
+    const t0 = a.currentTime + delay;
+    const o = a.createOscillator();
+    const g = a.createGain();
+    o.type = type;
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gainPeak, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(a.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.05);
+  }
+
+  function playTick() {
+    playTickSound(1400, 0.05);
+  }
+  function playSuccessChord() {
+    // Major chord rising
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.6, 'sine', 0.13, i * 0.06));
+  }
+  function playVIPChord() {
+    // Big spread chord
+    [261.63, 329.63, 392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 1.1, 'triangle', 0.14, i * 0.05));
+    // Sparkle high tones
+    setTimeout(() => {
+      [1318.5, 1567.98, 2093.0].forEach((f, i) => tone(f, 0.45, 'sine', 0.10, i * 0.08));
+    }, 280);
+  }
+
+  // ============== CONFETTI ==============
+  function confettiPreset() {
+    const cores = navigator.hardwareConcurrency || 4;
+    const lowTierDevice = cores <= 4 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return {
+      micro: lowTierDevice ? 3 : 6,
+      burst: lowTierDevice ? 52 : 130,
+      vipBurst: lowTierDevice ? 88 : 220,
+      stream: lowTierDevice ? 4 : 9,
+      spark: lowTierDevice ? 2 : 4,
+    };
+  }
+  function confettiBurst() {
+    const preset = confettiPreset();
+    const end = Date.now() + 1400;
+    const colors = ['#4f46e5', '#0b1220', '#059669', '#f59e0b', '#e11d48', '#ffffff'];
+    (function frame() {
+      confetti({ particleCount: preset.micro, angle: 60, spread: 70, startVelocity: 55, origin: { x: 0, y: 0.7 }, colors });
+      confetti({ particleCount: preset.micro, angle: 120, spread: 70, startVelocity: 55, origin: { x: 1, y: 0.7 }, colors });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+    confetti({ particleCount: preset.burst, spread: 100, origin: { y: 0.6 }, colors });
+  }
+  function confettiVIP() {
+    const preset = confettiPreset();
+    const colors = ['#4f46e5', '#0b1220', '#059669', '#f59e0b', '#e11d48', '#ffffff', '#a78bfa'];
+    const duration = 2400;
+    const end = Date.now() + duration;
+    // Big initial blast
+    confetti({ particleCount: preset.vipBurst, spread: 160, startVelocity: 65, origin: { y: 0.55 }, colors });
+    (function frame() {
+      confetti({ particleCount: preset.stream, angle: 60, spread: 80, startVelocity: 60, origin: { x: 0, y: 0.65 }, colors });
+      confetti({ particleCount: preset.stream, angle: 120, spread: 80, startVelocity: 60, origin: { x: 1, y: 0.65 }, colors });
+      confetti({ particleCount: preset.spark, spread: 360, startVelocity: 30, origin: { x: 0.5, y: 0.4 }, colors, scalar: 1.2 });
+      if (Date.now() < end) requestAnimationFrame(frame);
+    })();
+  }
+
+  // ============== WHEEL (default 6 segments; API can replace via applyLiveOffersToSegments) ==============
+  const OFFER_WHEEL_COLORS = ['#0f172a', '#5b21b6', '#065f46', '#3730a3', '#9f1239', '#b45309'];
+  let SEGMENTS = [
+    { label: '₹50 OFF',     color: '#0f172a', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[0], reward: { title: '₹50 OFF',      sub: 'On purchases above ₹299',     category: 'discount'  } },
+    { label: 'FREE GIFT',   color: '#5b21b6', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[1], reward: { title: 'Free Gift',    sub: 'Surprise gift at the counter', category: 'gift'      } },
+    { label: '10% OFF',     color: '#065f46', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[2], reward: { title: '10% OFF',      sub: 'On your entire bill today',    category: 'discount'  } },
+    { label: 'ICE CREAM',   color: '#3730a3', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[3], reward: { title: 'Free Ice Cream', sub: 'Any single scoop · on us',   category: 'ice-cream' } },
+    { label: '₹100 OFF',    color: '#9f1239', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[4], reward: { title: '₹100 OFF',     sub: 'On purchases above ₹499',     category: 'discount'  } },
+    { label: 'FREE COFFEE', color: '#b45309', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[5], reward: { title: 'Free Coffee',  sub: 'Any small beverage, on us',   category: 'coffee'    } },
+  ];
+
+  function guessCategoryFromLabel(text) {
+    const t = String(text || '').toLowerCase();
+    if (t.includes('ice') || t.includes('cream')) return 'ice-cream';
+    if (t.includes('coffee')) return 'coffee';
+    if (t.includes('gift')) return 'gift';
+    return 'discount';
+  }
+
+  function applyLiveOffersToSegments(offers) {
+    if (!offers || !offers.length) return;
+    SEGMENTS = offers.map((o, i) => {
+      const label = o.text || o.label || 'Offer';
+      return {
+        label,
+        color: OFFER_WHEEL_COLORS[i % OFFER_WHEEL_COLORS.length],
+        text: '#ffffff',
+        weight: o.weight,
+        reward: {
+          title: label,
+          sub: o.sub || 'Valid only at this store · One-time use',
+          category: guessCategoryFromLabel(label),
+        },
+      };
     });
-  } catch(e) {}
-}
+    if (SEGMENTS.length === DEFAULT_SEGMENT_WEIGHTS.length) {
+      SEGMENTS.forEach((segment, i) => {
+        segment.weight = DEFAULT_SEGMENT_WEIGHTS[i];
+      });
+    }
+  }
 
-// Click sound (button press pe)
-function playClickSound() {
-  try {
-    const ctx = getAudioContext();
-    const oscillator = ctx.createOscillator();
-    const gainNode   = ctx.createGain();
+  function segmentUsesWeights() {
+    return SEGMENTS.some((s) => s.weight != null && Number(s.weight) >= 0);
+  }
 
-    oscillator.connect(gainNode);
-    gainNode.connect(ctx.destination);
+  function pickSpinIndex() {
+    if (!segmentUsesWeights()) {
+      return Math.floor(Math.random() * SEGMENTS.length);
+    }
+    const pool = [];
+    SEGMENTS.forEach((s, i) => {
+      const w = Math.max(0, Math.floor(Number(s.weight)) || 0);
+      for (let k = 0; k < w; k++) pool.push(i);
+    });
+    if (!pool.length) return Math.floor(Math.random() * SEGMENTS.length);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
 
-    oscillator.type = 'sine';
-    oscillator.frequency.setValueAtTime(880, ctx.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.08);
-    gainNode.gain.setValueAtTime(0.08, ctx.currentTime);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+  const wheelEl = $('#wheel');
+  const wctx = wheelEl.getContext('2d');
+  const W = wheelEl.width, H = wheelEl.height;
+  const CX = W / 2, CY = H / 2, R = W / 2 - 32;
+  let rotation = 0;
 
-    oscillator.start(ctx.currentTime);
-    oscillator.stop(ctx.currentTime + 0.12);
-  } catch(e) {}
-}
+  function drawWheel(rot) {
+    wctx.clearRect(0, 0, W, H);
+    const seg = (Math.PI * 2) / SEGMENTS.length;
 
-// ================================================================
-//  SECTION 6: URL VALIDATION (Security check)
-//  Galat URL pe "Link Not Valid" dikhata hai
-// ================================================================
+    // ── Outer chrome bezel (silver gradient) ─────────────────────
+    const bezel = wctx.createLinearGradient(0, CY - R - 24, 0, CY + R + 24);
+    bezel.addColorStop(0,   '#f1f5f9');
+    bezel.addColorStop(0.45,'#94a3b8');
+    bezel.addColorStop(0.5, '#64748b');
+    bezel.addColorStop(0.55,'#94a3b8');
+    bezel.addColorStop(1,   '#1e293b');
+    wctx.beginPath();
+    wctx.arc(CX, CY, R + 24, 0, Math.PI * 2);
+    wctx.fillStyle = bezel;
+    wctx.fill();
 
-(function validateUrlOnLoad() {
+    // Inner deep ink ring
+    wctx.beginPath();
+    wctx.arc(CX, CY, R + 12, 0, Math.PI * 2);
+    const ink = wctx.createRadialGradient(CX, CY - R, 8, CX, CY, R + 12);
+    ink.addColorStop(0, '#1e293b');
+    ink.addColorStop(1, '#0b1220');
+    wctx.fillStyle = ink;
+    wctx.fill();
 
-    const urlParams   = new URLSearchParams(window.location.search);
-    const shopId      = urlParams.get("id");    
-    const securityPin = urlParams.get("pin");   
+    // ── Segments with radial depth + inner highlight stripe ──────
+    SEGMENTS.forEach((s, i) => {
+      const a0 = i * seg + rot - Math.PI / 2 - seg / 2;
+      const a1 = a0 + seg;
 
-    // 👇👇 1. CTO SECRET ADMIN KEY (Stealth Mode) 👇👇
-    if (urlParams.get("rohan_godmode") === "active") {
-        localStorage.clear(); // Ek second mein saara kachra saaf!
-        alert("CTO Mode: Saara kachra saaf ho gaya!");
-        
-        // Jadoo: URL se secret password gayab kar do taaki koi dekh na paye
-        window.history.replaceState({}, document.title, window.location.pathname + "?id=" + shopId + "&pin=" + securityPin);
+      wctx.beginPath();
+      wctx.moveTo(CX, CY);
+      wctx.arc(CX, CY, R, a0, a1);
+      wctx.closePath();
+      const grad = wctx.createRadialGradient(CX, CY, R * 0.18, CX, CY, R);
+      grad.addColorStop(0,   shade(s.color, 26));
+      grad.addColorStop(0.55, shade(s.color, 6));
+      grad.addColorStop(1,   shade(s.color, -10));
+      wctx.fillStyle = grad;
+      wctx.fill();
+
+      // Crisp white divider lines between segments
+      wctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      wctx.lineWidth = 1.5;
+      wctx.stroke();
+
+      // Subtle inner highlight arc near outer edge for "polished" feel
+      wctx.beginPath();
+      wctx.arc(CX, CY, R - 4, a0 + 0.04, a1 - 0.04);
+      wctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      wctx.lineWidth = 6;
+      wctx.stroke();
+
+      // Premium crisp label
+      // wctx.save();
+      // wctx.translate(CX, CY);
+      // wctx.rotate(a0 + seg / 2);
+      // wctx.textAlign = 'right';
+      // wctx.textBaseline = 'middle';
+      // wctx.fillStyle = s.text;
+      // const safeLabel = String(s.label || '');
+      // const len = safeLabel.length || 1;
+      // const targetWidth = R * 0.56;
+      // const baseSize = Math.max(16, Math.min(30, 30 - Math.max(0, len - 8) * 1.1));
+      // wctx.font = `800 ${baseSize}px Inter`;
+      // const measured = wctx.measureText(safeLabel).width;
+      // const fitScale = measured > targetWidth ? targetWidth / measured : 1;
+      // if (fitScale < 1) {
+      //   wctx.scale(fitScale, 1);
+      // }
+      // wctx.shadowColor = 'rgba(0,0,0,0.45)';
+      // wctx.shadowBlur = 6;
+      // wctx.shadowOffsetY = 2;
+      // wctx.fillText(safeLabel, (R - 38) / fitScale, 0);
+      // wctx.restore();
+
+      //   wctx.save();
+      // wctx.translate(CX, CY);
+      // wctx.rotate(a0 + seg / 2);
+      // wctx.textAlign = 'right';
+      // wctx.textBaseline = 'middle';
+      // wctx.fillStyle = s.text;
+      // wctx.font = '800 30px Inter';
+      // wctx.shadowColor = 'rgba(0,0,0,0.45)';
+      // wctx.shadowBlur = 6;
+      // wctx.shadowOffsetY = 2;
+      // wctx.fillText(s.label, R - 38, 0);
+      // wctx.restore();
+
+
+      wctx.save();
+      
+      // 1. Boundary Clipping: Text ko sirf apne segment ke andar restrict karne ke liye path banaya
+      wctx.beginPath();
+      wctx.moveTo(CX, CY);
+      wctx.arc(CX, CY, R, a0, a0 + seg);
+      wctx.closePath();
+      wctx.clip(); // Ab is path ke bahar text kabhi ja hi nahi sakta!
+
+      // 2. Aapka exact favorite old rendering logic
+      wctx.translate(CX, CY);
+      wctx.rotate(a0 + seg / 2);
+      wctx.textAlign = 'right';
+      wctx.textBaseline = 'middle';
+      wctx.fillStyle = s.text;
+      
+      // STRICTLY 30px BOLD (No size scaling, no horizontal squeezing!)
+      wctx.font = '800 30px Inter';
+      
+      wctx.shadowColor = 'rgba(0,0,0,0.45)';
+      wctx.shadowBlur = 6;
+      wctx.shadowOffsetY = 2;
+      
+      // Exact same text placement and alignment
+      wctx.fillText(s.label, R - 38, 0);
+      
+      wctx.restore();
+      
+
+    });
+
+    // ── Top vignette (subtle) ────────────────────────────────────
+    const gloss = wctx.createLinearGradient(0, CY - R, 0, CY + R);
+    gloss.addColorStop(0,   'rgba(255,255,255,0.14)');
+    gloss.addColorStop(0.5, 'rgba(255,255,255,0)');
+    gloss.addColorStop(1,   'rgba(0,0,0,0.20)');
+    wctx.beginPath();
+    wctx.arc(CX, CY, R, 0, Math.PI * 2);
+    wctx.fillStyle = gloss;
+    wctx.fill();
+
+    // ── LED dot ring (pegs around the rim) ───────────────────────
+    const dotCount = 24;
+    for (let i = 0; i < dotCount; i++) {
+      const ang = (i / dotCount) * Math.PI * 2;
+      const x = CX + Math.cos(ang) * (R + 6);
+      const y = CY + Math.sin(ang) * (R + 6);
+      wctx.beginPath();
+      wctx.arc(x, y, 3.2, 0, Math.PI * 2);
+      wctx.fillStyle = i % 2 === 0 ? '#fde68a' : 'rgba(255,255,255,0.85)';
+      wctx.shadowColor = 'rgba(253, 230, 138, 0.7)';
+      wctx.shadowBlur = 8;
+      wctx.fill();
+      wctx.shadowBlur = 0;
     }
 
-    if (!shopId || !securityPin || shopId.trim() === "") {
-        const loader = document.getElementById('loader-wrapper');
-        if (loader) loader.style.display = 'none'; 
-        document.body.innerHTML = buildInvalidPageHTML("Please scan a valid QR code at the billing counter.");
-        return; 
+    // Outer rim hairline
+    wctx.beginPath();
+    wctx.arc(CX, CY, R + 0.5, 0, Math.PI * 2);
+    wctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    wctx.lineWidth = 1.5;
+    wctx.stroke();
+
+    // ── Center hub — chrome bezel ────────────────────────────────
+    wctx.beginPath();
+    wctx.arc(CX, CY, 70, 0, Math.PI * 2);
+    const hubBezel = wctx.createLinearGradient(0, CY - 70, 0, CY + 70);
+    hubBezel.addColorStop(0,   '#f8fafc');
+    hubBezel.addColorStop(0.5, '#cbd5e1');
+    hubBezel.addColorStop(1,   '#475569');
+    wctx.fillStyle = hubBezel;
+    wctx.fill();
+
+    // Inner dark dome
+    wctx.beginPath();
+    wctx.arc(CX, CY, 56, 0, Math.PI * 2);
+    const dome = wctx.createRadialGradient(CX - 14, CY - 18, 4, CX, CY, 56);
+    dome.addColorStop(0, '#1e293b');
+    dome.addColorStop(1, '#0b1220');
+    wctx.fillStyle = dome;
+    wctx.fill();
+
+    // Hub gold accent ring
+    wctx.beginPath();
+    wctx.arc(CX, CY, 50, 0, Math.PI * 2);
+    wctx.strokeStyle = 'rgba(253,230,138,0.45)';
+    wctx.lineWidth = 1.5;
+    wctx.stroke();
+
+    // Brand mark
+    wctx.fillStyle = '#fde68a';
+    wctx.font = '900 22px Inter';
+    wctx.textAlign = 'center';
+    wctx.textBaseline = 'middle';
+    wctx.shadowColor = 'rgba(0,0,0,0.45)';
+    wctx.shadowBlur = 6;
+    wctx.fillText('SZ', CX, CY + 1);
+    wctx.shadowBlur = 0;
+  }
+  function shade(hex, amt) {
+    // Shift hex lightness by amt (positive=lighter, negative=darker)
+    const c = hex.replace('#','');
+    const r = clamp255(parseInt(c.substring(0,2),16) + amt);
+    const g = clamp255(parseInt(c.substring(2,4),16) + amt);
+    const b = clamp255(parseInt(c.substring(4,6),16) + amt);
+    return '#' + [r,g,b].map(x => x.toString(16).padStart(2,'0')).join('');
+  }
+  function clamp255(v) { return Math.max(0, Math.min(255, v)); }
+
+  function spin(callback) {
+    const seg = (Math.PI * 2) / SEGMENTS.length;
+    const idx = pickSpinIndex();
+    const winSeg = SEGMENTS[idx];
+
+    // Pointer is at top (12 o'clock = -PI/2). With our drawing, segment i is centered at angle i*seg + rot - PI/2.
+    // We want segment idx center to land at -PI/2 (i.e. top), so:
+    // i*seg + rot - PI/2 = -PI/2  -> rot = -i*seg (mod 2pi)
+    const targetMod = ((-idx * seg) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const turns = 6 + Math.floor(Math.random() * 2); // full turns
+    const startRot = rotation;
+    const finalRot = startRot - (startRot % (Math.PI * 2)) + Math.PI * 2 * turns + targetMod;
+    const totalDelta = finalRot - startRot;
+
+    const duration = 7000;
+    const t0 = performance.now();
+    function ease(t) { return 1 - Math.pow(1 - t, 5); } // easeOutQuint
+    let lastSegIndex = -1;
+
+    function frame(now) {
+      const t = Math.min((now - t0) / duration, 1);
+      const e = ease(t);
+      rotation = startRot + totalDelta * e;
+      drawWheel(rotation);
+
+      // Tick on segment crossings
+      const cur = Math.floor(((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / seg);
+      if (cur !== lastSegIndex) {
+        lastSegIndex = cur;
+        if (t < 0.98) {
+          const speed = 1 - t;
+          playTickSound(380 + speed * 780, 0.05 + speed * 0.16);
+          haptic(8);
+        }
+      }
+
+      if (t < 1) requestAnimationFrame(frame);
+      else {
+        state.reward = winSeg.reward;
+        setTimeout(() => { playWinSound(); }, 80);
+        if (currentQrId) {
+          localStorage.setItem('scanzy_status_' + currentQrId, 'pending');
+          localStorage.setItem('scanzy_prize_' + currentQrId, state.reward.title);
+          localStorage.setItem('scanzy_name_' + currentQrId, state.name || '');
+          localStorage.setItem('scanzy_phone_' + currentQrId, state.phone || '');
+          localStorage.setItem('scanzy_saved_at_' + currentQrId, String(Date.now()));
+          saveDataToMongoDB('spin', currentQrId, state.name, state.phone, state.reward.title, state.ratingFinalized ? state.rating : undefined);
+        }
+        callback && callback(winSeg);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ============== TIMER ==============
+  function startCountdown(durationMs) {
+    state.timerEnd = Date.now() + durationMs;
+    const el = $('#timer');
+    function tick() {
+      const left = Math.max(0, state.timerEnd - Date.now());
+      const m = Math.floor(left / 60000);
+      const s = Math.floor((left % 60000) / 1000);
+      el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+      if (left <= 0) {
+        clearInterval(state.timerInt);
+        el.textContent = 'EXPIRED';
+        el.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+        el.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+      }
+    }
+    tick();
+    clearInterval(state.timerInt);
+    state.timerInt = setInterval(tick, 1000);
+  }
+
+  // ============== TICKET PARALLAX ==============
+  const tilt = $('#tilt');
+  function applyTilt(x, y) {
+    if (!tilt) return;
+    const rx = (-y * 10).toFixed(2);
+    const ry = ( x * 14).toFixed(2);
+    const tz = '6px';
+    tilt.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${tz})`;
+  }
+  function resetTilt() {
+    if (!tilt) return;
+    tilt.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+  }
+  if (tilt) {
+    let tiltRAF = 0;
+    let tiltPoint = null;
+    let resetQueued = false;
+    function scheduleTiltUpdate() {
+      if (tiltRAF) return;
+      tiltRAF = requestAnimationFrame(() => {
+        tiltRAF = 0;
+        if (tiltPoint) {
+          applyTilt(tiltPoint.x, tiltPoint.y);
+          tiltPoint = null;
+        } else if (resetQueued) {
+          resetTilt();
+          resetQueued = false;
+        }
+      });
+    }
+    tilt.addEventListener('mousemove', (e) => {
+      const r = tilt.getBoundingClientRect();
+      tiltPoint = {
+        x: (e.clientX - r.left) / r.width - 0.5,
+        y: (e.clientY - r.top) / r.height - 0.5,
+      };
+      resetQueued = false;
+      scheduleTiltUpdate();
+    });
+    tilt.addEventListener('mouseleave', () => {
+      tiltPoint = null;
+      resetQueued = true;
+      scheduleTiltUpdate();
+    });
+    tilt.addEventListener('touchmove', (e) => {
+      const t = e.touches[0]; if (!t) return;
+      const r = tilt.getBoundingClientRect();
+      tiltPoint = {
+        x: (t.clientX - r.left) / r.width - 0.5,
+        y: (t.clientY - r.top) / r.height - 0.5,
+      };
+      resetQueued = false;
+      scheduleTiltUpdate();
+    }, { passive: true });
+    tilt.addEventListener('touchend', () => {
+      tiltPoint = null;
+      resetQueued = true;
+      scheduleTiltUpdate();
+    });
+  }
+
+  // ============== DYNAMIC SOCIALS ==============
+  const SOCIAL_LIBRARY = {
+    instagram: {
+      name: 'Instagram',
+      bg: 'linear-gradient(135deg, #f58529, #dd2a7b 50%, #8134af 100%)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
+    },
+    whatsapp: {
+      name: 'WhatsApp',
+      bg: 'linear-gradient(135deg, #25d366, #128c7e)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.5 0 .2 5.3.2 11.84c0 2.09.55 4.13 1.6 5.93L0 24l6.4-1.68a11.83 11.83 0 005.64 1.44h.01c6.54 0 11.84-5.3 11.84-11.84 0-3.16-1.23-6.13-3.37-8.44zM12.05 21.6a9.74 9.74 0 01-4.96-1.36l-.36-.21-3.79 1 .98-3.69-.23-.38a9.78 9.78 0 01-1.5-5.13c0-5.42 4.41-9.83 9.84-9.83a9.78 9.78 0 016.96 2.88 9.78 9.78 0 012.88 6.96c0 5.43-4.41 9.84-9.82 9.84zm5.39-7.36c-.3-.15-1.74-.86-2.01-.96-.27-.1-.46-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.63.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.74-1.64-2.04-.17-.3-.02-.46.13-.6.13-.13.3-.34.45-.51.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.51-.07-.15-.66-1.6-.91-2.18-.24-.57-.49-.5-.66-.5l-.56-.01c-.2 0-.51.07-.78.37-.27.3-1.03 1-1.03 2.45 0 1.45 1.05 2.85 1.2 3.05.15.2 2.07 3.16 5.02 4.43.7.3 1.25.48 1.68.62.7.22 1.34.19 1.85.12.56-.08 1.74-.71 1.99-1.4.24-.7.24-1.29.17-1.4-.07-.12-.27-.2-.57-.34z"/></svg>'
+    },
+    twitter: {
+      name: 'X / Twitter',
+      bg: 'linear-gradient(135deg, #0b1220, #1e293b)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M18.244 2H21.5l-7.46 8.523L23 22h-6.835l-5.36-6.99L4.5 22H1.244l7.97-9.108L1 2h6.97l4.84 6.39L18.244 2zm-1.2 18h1.86L7.04 4H5.06l11.984 16z"/></svg>'
+    },
+    telegram: {
+      name: 'Telegram',
+      bg: 'linear-gradient(135deg, #0088cc, #229ED9)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.831-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.642z"/></svg>'
+    },
+    facebook: {
+      name: 'Facebook',
+      bg: 'linear-gradient(135deg, #1877f2, #0c5ed1)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M22 12a10 10 0 10-11.56 9.88v-6.99h-2.5V12h2.5V9.79c0-2.47 1.47-3.84 3.72-3.84 1.08 0 2.21.2 2.21.2v2.43H15.2c-1.22 0-1.6.76-1.6 1.54V12h2.72l-.43 2.89h-2.29v6.99A10 10 0 0022 12z"/></svg>'
+    },
+    youtube: {
+      name: 'YouTube',
+      bg: 'linear-gradient(135deg, #ff0000, #c00000)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>'
+    },
+    google: {
+      name: 'Review',
+      bg: 'linear-gradient(135deg, #f59e0b, #ea580c)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" class="w-5 h-5" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>'
+    },
+    website: {
+      name: 'Website',
+      bg: 'linear-gradient(135deg, #0b1220, #4f46e5)',
+      fg: '#ffffff',
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="w-5 h-5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg>'
+    }
+  };
+
+  /**
+   * Renders breathtaking, brand-colored social buttons.
+   * @param {Array<{type: string, url?: string, label?: string}>} linksArray
+   */
+
+window.renderDynamicSocials = function renderDynamicSocials(linksArray) {
+    const grid = $('#socials-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    
+    // SMART GRID LOGIC: Sankhya ke hisab se columns badlo
+    grid.className = 'grid gap-2 w-full'; 
+    
+    if (linksArray.length === 1) {
+      grid.classList.add('grid-cols-1');
+    } else if (linksArray.length === 2) {
+      grid.classList.add('grid-cols-2');
+    } else {
+      // Jab 3 ya usse zyada honge, toh wo automatically 3 columns mein adjust honge
+      // Isse 3 links hone par wo poori width cover karenge
+      grid.classList.add('grid-cols-3');
+    }
+
+    linksArray.forEach(link => {
+      const conf = SOCIAL_LIBRARY[link.type] || SOCIAL_LIBRARY.website;
+      const a = document.createElement('a');
+      a.href = link.url || '#';
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      
+      // Button styling
+      if (linksArray.length === 1) {
+         a.className = 'social-btn group flex flex-row items-center justify-center gap-3 rounded-xl py-3.5 px-4 shadow-elev w-full';
+         a.innerHTML = `
+          <span class="opacity-95">${conf.icon}</span>
+          <span class="text-[14px] font-bold tracking-wide">${link.label || conf.name}</span>
+         `;
+      } else {
+         // Jab 2 ya 3 links honge, boxes thode bade aur balanced dikhenge
+         a.className = 'social-btn group flex flex-col items-center justify-center gap-1.5 rounded-xl py-3 px-2 shadow-elev w-full';
+         a.innerHTML = `
+          <span class="opacity-95">${conf.icon}</span>
+          <span class="text-[11px] font-bold tracking-tight">${link.label || conf.name}</span>
+         `;
+      }
+      
+      a.style.background = conf.bg;
+      a.style.color = conf.fg;
+      grid.appendChild(a);
+    });
+};
+
+
+  // ============== DYNAMIC TICKET CATEGORY ENGINE ==============
+  // Card gradient (bg/bg2) is RANDOM per ticket render — independent of prize category.
+  // CATEGORY_THEMES still supplies accent chips only; dataset.category stays tied to prize for semantics.
+  // Left art is ALWAYS the gift box (brand lock).
+ // Purana 🎁 markup hata kar ye naya <img> markup daalein
+// script.js mein line 1023 ke paas isey paste karein
+const TICKET_GIFT_BOX_MARKUP =
+  '<img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1777962468/White-gift-box-with-red-bow-premium-vector-PNG_2_irnzqc.png" class="ticket-gift-img" alt="Premium Gift Box">';
+  /** Premium dark gradient endpoints — each ticket render picks one pair at random */
+  // const PREMIUM_TICKET_GRADIENTS = [
+  //   { bg: '#6d28d9', bg2: '#1e1b4b' },  /* deep violet → midnight blue */
+  //   { bg: '#047857', bg2: '#064e3b' },   /* dark emerald → forest */
+  //   { bg: '#be123c', bg2: '#292524' },   /* ruby → charcoal slate */
+  //   { bg: '#ca8a04', bg2: '#451a03' },   /* rich gold → dark brown */
+  //   { bg: '#4338ca', bg2: '#1e293b' },   /* indigo → deep slate */
+  //   { bg: '#6b21a8', bg2: '#312e81' },   /* royal purple → ink indigo */
+  // ];
+
+  const PREMIUM_TICKET_GRADIENTS = [
+    // 1. Fiery Sunset (Orange to Dark Rust) - Ekdum vibrant aur alag
+    { bg: '#c2410c', bg2: '#431407' }, 
+    
+    // 2. Midnight Emerald (Rich Green to Forest) - Paisa aur luxury ka feel
+    { bg: '#047857', bg2: '#022c22' }, 
+    
+    // 3. Royal Magenta (Deep Pink/Ruby to Charcoal) - Modern aur flashy
+    { bg: '#be123c', bg2: '#4c0519' }, 
+    
+    // 4. Exclusive Gold (Amber Gold to Dark Chocolate) - VIP/Premium feel
+    { bg: '#b45309', bg2: '#291c0a' }, 
+    
+    // 5. Ocean Depth (Bright Cyan/Blue to Deep Navy) - Saaf aur cool
+    { bg: '#0369a1', bg2: '#082f49' }, 
+    
+    // 6. Ultra Violet (Pure Purple to Ink Black) - Mystical aur deep
+    { bg: '#69a51a', bg2: '#3883a1' }, 
+
+    { bg: '#100603', bg2: '#dbddde' },
+    
+];
+
+  // function pickRandomPremiumGradient() {
+  //   const pool = PREMIUM_TICKET_GRADIENTS;
+  //   return pool[Math.floor(Math.random() * pool.length)];
+  // }
+
+  function pickRandomPremiumGradient() {
+    const pool = PREMIUM_TICKET_GRADIENTS;
+    
+    // Pichla color index browser ki memory se nikalo
+    let lastIndex = parseInt(localStorage.getItem('scanzy_last_gradient') || '-1', 10);
+    
+    // Naya random color chuno
+    let newIndex = Math.floor(Math.random() * pool.length);
+    
+    // SMART LOGIC: Agar naya color pichle wale jaisa hi nikal aaya, toh usko badlo
+    while (newIndex === lastIndex) {
+      newIndex = Math.floor(Math.random() * pool.length);
+    }
+    
+    // Naye color ko yaad rakhne ke liye save kar lo
+    localStorage.setItem('scanzy_last_gradient', String(newIndex));
+    
+    return pool[newIndex];
+  }
+
+  const CATEGORY_THEMES = {
+    'ice-cream': { accent: '#fef3c7' },
+    'coffee': { accent: '#fde68a' },
+    'discount': { accent: '#a7f3d0' },
+    'gift': { accent: '#fce7f3' },
+  };
+
+  /**
+   * Apply ticket visuals: random premium gradient (each call), category accent, gift art.
+   * @param {string} category — e.g. "ice-cream", "coffee", "discount", "gift"
+   */
+  function applyTicketTheme(category) {
+    const theme = CATEGORY_THEMES[category] || CATEGORY_THEMES['discount'];
+    const grad = pickRandomPremiumGradient();
+    const ticket = $('#ticket-front');
+    ticket.dataset.category = category;
+    ticket.style.setProperty('--ticket-bg', grad.bg);
+    ticket.style.setProperty('--ticket-bg-2', grad.bg2);
+    ticket.style.setProperty('--ticket-accent', theme.accent);
+    ticket.style.setProperty('--ticket-text-color', '#ffffff');
+    const ticketBack = $('#ticket-back');
+    if (ticketBack) {
+      ticketBack.dataset.category = category;
+      ticketBack.style.setProperty('--ticket-bg', grad.bg);
+      ticketBack.style.setProperty('--ticket-bg-2', grad.bg2);
+      ticketBack.style.setProperty('--ticket-accent', theme.accent);
+      ticketBack.style.setProperty('--ticket-text-color', '#ffffff');
+    }
+    const imgSlot = $('#ticket-image-container');
+    if (imgSlot) imgSlot.innerHTML = TICKET_GIFT_BOX_MARKUP;
+  }
+  window.applyTicketTheme = applyTicketTheme;
+
+  function genCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let s = '';
+    for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random()*chars.length)];
+    return s.slice(0,4) + '-' + s.slice(4);
+  }
+
+  function applyManagerPayloadToStorage(data) {
+    if (!currentQrId) return;
+    localStorage.setItem('scanzy_sponsors_' + currentQrId, JSON.stringify(data.sponsors || []));
+    localStorage.setItem('scanzy_socials_' + currentQrId, JSON.stringify(data.social_links || []));
+    localStorage.setItem('scanzy_review_url_' + currentQrId, data.review_url || '');
+  }
+
+  function rewardFromPrizeTitle(prizeTitle) {
+    const found = SEGMENTS.find((s) => s.reward.title === prizeTitle);
+    if (found) return found.reward;
+    return {
+      title: prizeTitle || 'Reward',
+      sub: 'Valid only at this store · One-time use',
+      category: guessCategoryFromLabel(prizeTitle),
+    };
+  }
+
+  function fillTicketFromReward(reward, codeStr) {
+    applyTicketTheme(reward.category || 'discount');
+    $('#reward-title').textContent = reward.title;
+    $('#reward-sub').textContent = reward.sub;
+    const issuedNameEl = $('#issued-name');
+    const issuedCodeEl = $('#issued-code');
+    const voucherIdEl = $('#voucher-id');
+    if (issuedNameEl) issuedNameEl.textContent = state.name || '—';
+    if (issuedCodeEl) issuedCodeEl.textContent = codeStr;
+    if (voucherIdEl) voucherIdEl.textContent = 'SZY · ' + String(codeStr).slice(-4);
+  }
+
+  function tryResumePendingLocal(shopId) {
+    currentQrId = shopId;
+    const prizeTitle = localStorage.getItem('scanzy_prize_' + shopId) || '';
+    state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
+    state.phone = localStorage.getItem('scanzy_phone_' + shopId) || '';
+    state.shopReviewUrl = localStorage.getItem('scanzy_review_url_' + shopId) || '';
+    try {
+      state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]');
+    } catch (err) { state.socialLinks = []; }
+    let sponsors = [];
+    try {
+      sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]');
+    } catch (err2) { sponsors = []; }
+    showSponsorBanner(sponsors);
+
+    const reward = rewardFromPrizeTitle(prizeTitle);
+    state.reward = reward;
+    const code = genCode();
+    fillTicketFromReward(reward, code);
+
+    const timerStart = localStorage.getItem('scanzy_timer_start_' + shopId);
+    const lockEl = $('#lock-overlay');
+    if (timerStart) {
+      const elapsed = Math.floor((Date.now() - parseInt(timerStart, 10)) / 1000);
+      const remaining = 300 - elapsed;
+      if (remaining > 0) {
+        if (lockEl) lockEl.remove();
+        $('#timer-row').classList.remove('hidden');
+        $('#timer-row').classList.add('flex', 'fade-in');
+        const footerRow = $('#footer-row');
+        if (footerRow) footerRow.classList.add('hidden');
+        $('#unlocked-info').classList.remove('hidden');
+        $('#open-pin-cta').classList.add('hidden');
+        showPhase(4);
+        renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+        startCountdown(remaining * 1000);
+        state.phase = 6;
+        return;
+      }
+      localStorage.setItem('scanzy_status_' + shopId, 'used');
+      showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
+      return;
+    }
+
+    showPhase(4);
+    renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+    const cta = $('#open-pin-cta');
+    if (cta) cta.classList.remove('hidden');
+  }
+
+  function handleCheckUrlData(data) {
+    if (data.status === 'invalid_url') {
+      hideLoader();
+      showFatal('Link not valid', 'Security validation failed. Please scan a valid QR.');
+      return;
+    }
+    applyManagerPayloadToStorage(data);
+    state.shopReviewUrl = data.review_url || '';
+    state.socialLinks = Array.isArray(data.social_links) ? data.social_links : [];
+    if (data.offers && data.offers.length) applyLiveOffersToSegments(data.offers);
+
+    if (data.status === 'used') {
+      hideLoader();
+      showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
+      return;
+    }
+
+    if (data.status === 'pending') {
+      localStorage.setItem('scanzy_status_' + currentQrId, 'pending');
+      const p = data.prize || localStorage.getItem('scanzy_prize_' + currentQrId) || '';
+      localStorage.setItem('scanzy_prize_' + currentQrId, p);
+      localStorage.setItem('scanzy_name_' + currentQrId, data.name || localStorage.getItem('scanzy_name_' + currentQrId) || '');
+      localStorage.setItem('scanzy_saved_at_' + currentQrId, String(Date.now()));
+      hideLoader();
+      showSponsorBanner(data.sponsors || []);
+      tryResumePendingLocal(currentQrId);
+      drawWheel(0);
+      resizeWheel();
+      return;
+    }
+
+    showSponsorBanner(data.sponsors || []);
+    hideLoader();
+    drawWheel(0);
+    showPhase(1);
+    resizeWheel();
+  }
+
+  // ============== EVENTS ==============
+  // Phase 1: Form
+  $('#entry-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('#f-name').value.trim();
+    const phone = $('#f-phone').value.trim();
+    if (!name || phone.length < 10) {
+      haptic([10, 40, 10]);
+      $('#f-name').classList.toggle('border-rose-400', !name);
+      $('#f-phone').classList.toggle('border-rose-400', phone.length < 10);
+      return;
+    }
+    ensureAudio();
+    playClickSound();
+    state.name = name;
+    state.phone = phone;
+    // Fade out form
+    const p1 = $('#phase-1');
+    p1.classList.add('fade-out');
+    setTimeout(() => {
+      p1.classList.remove('fade-out');
+      showPhase(2);
+      haptic(20);
+      // Auto spin shortly after wheel snaps into focus
+      setTimeout(() => {
+        spin((winSeg) => {
+          haptic([30, 50, 30]);
+          // Auto popup rating
+          setTimeout(() => showPhase(3), 600);
+        });
+      }, 700);
+    }, 420);
+  });
+
+  // Phase 1: phone digits only
+  $('#f-phone').addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  });
+
+  // Phase 3: Stars
+  let chosenRating = 0;
+  const ratingLabels = ['Tap to rate','Could be better','It was okay','Pretty good!','Great experience','Loved it!'];
+  $$('#stars .star').forEach(btn => {
+    btn.addEventListener('mouseenter', () => {
+      if (state.ratingFinalized) return;
+      const v = +btn.dataset.v;
+      $$('#stars .star').forEach((s, i) => s.classList.toggle('active', i < v));
+      $('#rating-label').textContent = ratingLabels[v];
+    });
+    btn.addEventListener('mouseleave', () => {
+      if (state.ratingFinalized) return;
+      $$('#stars .star').forEach((s, i) => s.classList.toggle('active', i < chosenRating));
+      $('#rating-label').textContent = ratingLabels[chosenRating];
+    });
+    btn.addEventListener('click', () => {
+      if (state.ratingFinalized) return;
+      chosenRating = +btn.dataset.v;
+      state.rating = chosenRating;
+      $$('#stars .star').forEach((s, i) => s.classList.toggle('active', i < chosenRating));
+      $('#rating-label').textContent = ratingLabels[chosenRating];
+      $('#submit-rating').disabled = false;
+      haptic(15);
+    });
+  });
+
+  $('#submit-rating').addEventListener('click', () => {
+    if (state.ratingFinalized || !state.rating) return;
+    state.ratingFinalized = true;
+    haptic([20, 30, 60]);
+    // Apply category-specific theme + art to the ticket
+    applyTicketTheme(state.reward.category || 'discount');
+    // Populate ticket
+    $('#reward-title').textContent = state.reward.title;
+    $('#reward-sub').textContent = state.reward.sub;
+    const issuedNameEl = $('#issued-name');
+    if (issuedNameEl) issuedNameEl.textContent = state.name || '—';
+    const code = genCode();
+    const issuedCodeEl = $('#issued-code');
+    const voucherIdEl = $('#voucher-id');
+    if (issuedCodeEl) issuedCodeEl.textContent = code;
+    if (voucherIdEl) voucherIdEl.textContent = 'SZY · ' + code.slice(-4);
+    // Transition to Phase 4
+    showPhase(4);
+    // CELEBRATION #1
+    setTimeout(() => {
+      confettiBurst();
+      playSuccessChord();
+      haptic([40, 60, 40, 60, 100]);
+    }, 220);
+
+    if (currentQrId) {
+      fetch('/api/manager', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'save_rating',
+          qrId: currentQrId,
+          rating: state.rating,
+        }),
+      }).catch(() => {});
+    }
+    const submitBtn = $('#submit-rating');
+    if (submitBtn) submitBtn.disabled = true;
+    const starsWrap = $('#stars');
+    if (starsWrap) starsWrap.classList.add('pointer-events-none');
+
+    renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+
+    if (state.shopReviewUrl && state.rating >= 1) {
+      window.open(state.shopReviewUrl, '_blank', 'noopener,noreferrer');
+    }
+  });
+
+  function openPinFace() {
+    ensureAudio();
+    haptic(20);
+    const flipper = $('#flipper');
+    const cta = $('#open-pin-cta');
+    if (!flipper) return;
+    if (cta) cta.classList.add('hidden');
+    flipper.classList.remove('flip-complete');
+    flipper.classList.add('flipped');
+    state.phase = 5;
+    let done = false;
+    const onComplete = () => {
+      if (done) return;
+      done = true;
+      flipper.classList.add('flip-complete');
+      const pinInput = $('#pin-input');
+      if (pinInput) pinInput.focus();
+    };
+    const onEnd = (e) => {
+      if (e.target !== flipper || e.propertyName !== 'transform') return;
+      flipper.removeEventListener('transitionend', onEnd);
+      onComplete();
+    };
+    flipper.addEventListener('transitionend', onEnd);
+    setTimeout(() => {
+      flipper.removeEventListener('transitionend', onEnd);
+      onComplete();
+    }, FLIP_DURATION_MS + 80);
+  }
+
+  // Phase 4 -> 5: Open PIN (flip)
+  $('#open-pin-cta').addEventListener('click', () => {
+    openPinFace();
+  });
+
+  // Phase 5: Back to offer
+  $('#back-to-offer').addEventListener('click', () => {
+    haptic(15);
+    const flipper = $('#flipper');
+    flipper.classList.remove('flip-complete');
+    flipper.classList.remove('flipped');
+    $('#open-pin-cta').classList.remove('hidden');
+    state.phase = 4;
+  });
+
+  // Swipe to flip (horizontal): left → PIN face, right → offer face (same as CTAs; works with taps)
+  const flipStageEl = tilt ? tilt.querySelector('.flip-stage') : null;
+  const flipperEl = $('#flipper');
+  if (flipStageEl && flipperEl) {
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeArmed = false;
+    const SWIPE_MIN_PX = 56;
+    flipStageEl.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      swipeStartX = t.clientX;
+      swipeStartY = t.clientY;
+      swipeArmed = true;
+    }, { passive: true });
+    flipStageEl.addEventListener('touchend', (e) => {
+      if (!swipeArmed) return;
+      swipeArmed = false;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - swipeStartX;
+      const dy = t.clientY - swipeStartY;
+      if (Math.abs(dy) > Math.abs(dx) * 1.15) return;
+      if (Math.abs(dx) < SWIPE_MIN_PX) return;
+      const flipped = flipperEl.classList.contains('flipped');
+      if (!flipped && dx < 0) {
+        openPinFace();
+      } else if (flipped && dx > 0) {
+        haptic(15);
+        flipperEl.classList.remove('flip-complete');
+        flipperEl.classList.remove('flipped');
+        const cta = $('#open-pin-cta');
+        if (cta) cta.classList.remove('hidden');
+        state.phase = 4;
+      }
+    }, { passive: true });
+  }
+
+  // Phase 5 -> 6: Verify PIN (live: /api/manager verifyShopPin)
+  function completeUnlockFlow() {
+    const openCta = $('#open-pin-cta');
+    if (openCta) openCta.classList.add('hidden');
+    $('#flipper').classList.remove('flip-complete');
+    $('#flipper').classList.remove('flipped');
+    setTimeout(() => {
+      const lock = $('#lock-overlay');
+      if (lock) lock.remove();
+      $('#timer-row').classList.remove('hidden');
+      $('#timer-row').classList.add('flex', 'fade-in');
+      const footerRow = $('#footer-row');
+      if (footerRow) footerRow.classList.add('hidden');
+      $('#unlocked-info').classList.remove('hidden');
+      $('#unlocked-info').classList.add('fade-in');
+      startCountdown(5 * 60 * 1000);
+      confettiVIP();
+      playVIPChord();
+      haptic([60, 40, 60, 40, 80, 60, 120]);
+      state.phase = 6;
+    }, 950);
+  }
+
+  $('#verify-pin').addEventListener('click', () => {
+    const verifyBtn = $('#verify-pin');
+    const pinStatus = $('#pin-status');
+    const setVerifying = (isLoading) => {
+      if (verifyBtn) verifyBtn.disabled = isLoading;
+      if (pinStatus) pinStatus.classList.toggle('active', isLoading);
+    };
+    const v = $('#pin-input').value.trim();
+    if (!v || v.length < 2) {
+      $('#pin-error').textContent = 'PIN required to unlock your reward.';
+      $('#pin-error').classList.remove('hidden');
+      $('#pin-input').classList.add('border-rose-400');
+      haptic([10, 40, 10]);
+      setVerifying(false);
+      return;
+    }
+
+    if (!currentQrId) {
+      $('#pin-error').classList.add('hidden');
+      $('#pin-input').classList.remove('border-rose-400');
+      state.pin = v;
+      setVerifying(false);
+      completeUnlockFlow();
+      return;
+    }
+
+    setVerifying(true);
+    fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
+      .then((res) => res.json())
+      .then((result) => {
+        setVerifying(false);
+        if (result.success === true) {
+          $('#pin-error').classList.add('hidden');
+          $('#pin-input').classList.remove('border-rose-400');
+          state.pin = v;
+          localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
+          saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.ratingFinalized ? state.rating : undefined);
+          completeUnlockFlow();
+        } else {
+          $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
+          $('#pin-error').classList.remove('hidden');
+          $('#pin-input').classList.add('border-rose-400');
+          haptic([100, 50, 100]);
+        }
+      })
+      .catch(() => {
+        setVerifying(false);
+        $('#pin-error').textContent = 'Network error. Try again.';
+        $('#pin-error').classList.remove('hidden');
+      });
+  });
+
+  // Resize-aware wheel size for retina sharpness
+  function resizeWheel() {
+    const target = 320;
+    wheelEl.style.width = target + 'px';
+    wheelEl.style.height = target + 'px';
+  }
+
+  // ============== URL gate + manager bootstrap (live.js brain) ==============
+  (function validateUrlAndBootstrap() {
+    const shopId = urlParams.get('id');
+    const pin = urlParams.get('pin');
+
+    if (urlParams.get('rohan_godmode') === 'active') {
+      localStorage.clear();
+      alert('CTO Mode: storage cleared.');
+      window.history.replaceState({}, document.title, window.location.pathname + '?id=' + shopId + '&pin=' + pin);
+    }
+
+    if (!shopId || !pin || String(shopId).trim() === '') {
+      hideLoader();
+      showFatal('Invalid link', 'Please scan a valid QR code at the billing counter.');
+      return;
     }
 
     currentQrId = shopId;
+    securityPin = pin;
 
-    // 👇👇 4. SMART MEMORY (15-MIN AUTO-DELETE) 👇👇
-    let localStatus = localStorage.getItem("scanzy_status_" + shopId);
-    const savedAt = localStorage.getItem("scanzy_saved_at_" + shopId);
+    purgeStaleScanzyCache(shopId);
+    let localStatus = localStorage.getItem('scanzy_status_' + shopId);
 
-    if (savedAt) {
-        const minutesPassed = (Date.now() - parseInt(savedAt)) / 60000; 
-        if (minutesPassed > 15) { 
-            localStorage.removeItem("scanzy_status_" + shopId);
-            localStorage.removeItem("scanzy_prize_" + shopId);
-            localStorage.removeItem("scanzy_name_" + shopId);
-            localStorage.removeItem("scanzy_pin_" + shopId);
-            localStorage.removeItem("scanzy_timer_start_" + shopId);
-            localStorage.removeItem("scanzy_saved_at_" + shopId);
-            localStorage.removeItem("scanzy_sponsors_" + shopId);
-            localStorage.removeItem("scanzy_socials_" + shopId);
-            localStatus = null; 
-        }
+    if (localStatus === 'used') {
+      setTimeout(() => {
+        hideLoader();
+        showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
+      }, 80);
+      return;
     }
 
-    // 👇👇 5. 0-SECOND LOAD: ALREADY CLAIMED (CRASH PROOF) 👇👇
-    if (localStatus === "used") {
-        setTimeout(function() {
-            try {
-                const loader = document.getElementById('loader-wrapper');
-                if (loader) loader.style.display = 'none';
-                if(typeof buildAlreadyClaimedHTML === 'function') {
-                    document.body.innerHTML = buildAlreadyClaimedHTML();
-                }
-            } catch(e) { console.error("Already Claimed Crash Prevented"); }
-        }, 100);
-        return; 
+    if (localStatus === 'pending') {
+      setTimeout(() => {
+        hideLoader();
+        tryResumePendingLocal(shopId);
+        drawWheel(0);
+        resizeWheel();
+      }, 80);
+      return;
     }
 
-    // 👇👇 6. LIGHTNING FAST: PENDING OR TIMER RESUME (10 LAKH USERS SAFE) 👇👇
-    if (localStatus === "pending") {
-        setTimeout(function() {
-            try {
-                const loader = document.getElementById('loader-wrapper');
-                if (loader) loader.style.display = 'none';
-
-                // 🛑 GLOBAL VARIABLES KO THEEK KIYA (NO "LET") 🛑
-                userName = localStorage.getItem("scanzy_name_" + shopId) || "User";
-                wonPrize = localStorage.getItem("scanzy_prize_" + shopId) || "Mystery Gift";
-                currentShopPin = localStorage.getItem("scanzy_pin_" + shopId);
-                shopReviewUrl = localStorage.getItem("scanzy_review_url_" + shopId) || "";
-
-                // 🎯 CRASH-PROOF BANNER & SOCIAL BLOCK 🎯
-                try {
-                    const savedSponsors = JSON.parse(localStorage.getItem("scanzy_sponsors_" + shopId) || "[]");
-                    if (typeof showSponsorBanner === 'function' && savedSponsors.length > 0) {
-                        showSponsorBanner(savedSponsors);
-                    }
-                    const savedSocials = JSON.parse(localStorage.getItem("scanzy_socials_" + shopId) || "[]");
-                    dynamicLinksFromSheet = savedSocials; 
-                } catch(e) { console.log("Memory Banner bypassed"); }
-
-                // 🛡️ APP CONTAINER CRASH FIX (Yahan net slow hua toh bhi crash nahi hoga)
-                const appCont = document.getElementById('app-container');
-                if(appCont) {
-                    appCont.classList.remove("hidden");
-                } else if (typeof appContainer !== 'undefined') {
-                    appContainer.classList.remove("hidden");
-                }
-
-                  const timerStartTime = localStorage.getItem("scanzy_timer_start_" + shopId);
-                
-                if (timerStartTime) {
-                    const timePassedSeconds = Math.floor((Date.now() - parseInt(timerStartTime)) / 1000);
-                    const remainingSeconds = 300 - timePassedSeconds; 
-                    
-                    if (remainingSeconds > 0) {
-                        if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
-                        if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
-                        if(typeof screenResult !== 'undefined') screenResult.classList.add("hidden");
-                        if(typeof screenTimer !== 'undefined') screenTimer.classList.remove("hidden");
-                        
-                        // ✅ STAGE 1: TERA SUCCESSFUL INSTANT CODE (Sahi HTML ID ke sath)
-                        let tpt = document.getElementById('timer-prize-reminder'); 
-
-                        // Instant Update
-                        if (tpt) tpt.textContent = "🎁 " + wonPrize;
-
-                        // ✅ STAGE 2: THE SILENT BACKUP (Sirf 2G/Slow network ke liye)
-                        if (!tpt) {
-                            let retryAttempts = 0;
-                            let backupTracker = setInterval(function() {
-                                retryAttempts++;
-                                let bTpt = document.getElementById('timer-prize-reminder');
-                                
-                                if (bTpt) {
-                                    bTpt.textContent = "🎁 " + wonPrize;
-                                    clearInterval(backupTracker); // Dabba milte hi backup band!
-                                }
-                                
-                                // Failsafe: 2.5 second baad chup chap band ho jayega
-                                if (retryAttempts > 50) clearInterval(backupTracker);
-                            }, 50);
-                        }
-
-                        // ✅ SOCIAL LINKS WAPAS LAAO
-                        if (typeof renderSocialButtons === 'function') renderSocialButtons();
-
-                        // 🚀 MAIN CHANGE YAHAN HAI: Naya function khud time nikalega, isliye 300 bhejna hai!
-                        localStorage.setItem("scanzy_saved_rating_" + currentQrId, typeof currentRating !== 'undefined' ? currentRating : 5);
-                        if (typeof startCountdownTimer === 'function') startCountdownTimer(300);
-
-                    } else {
-                          // 🛑 TIME ALREADY UP ON REFRESH! 🛑
-                          localStorage.setItem("scanzy_status_" + shopId, "used");
-                          if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
-                          
-                          // 🚀 CTO MASTER STROKE: Yahan jo bada sa 'fetch' tha, usko DELETE maar diya!
-                          // Refresh karne par database safe rahega, overwrite nahi hoga.
-                    }
-                } else {
-                    if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
-                    if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
-                    if(typeof screenTimer !== 'undefined') screenTimer.classList.add("hidden");
-                    if(typeof screenResult !== 'undefined') screenResult.classList.remove("hidden");
-                    
-                    const rpt = document.getElementById('result-prize-text');
-                    if (rpt) rpt.textContent = wonPrize;
-                    const rnl = document.getElementById('result-name-line');
-                    if (rnl) rnl.textContent  = "Welcome back, " + getFirstName(userName) + "!";
-                    
-                    // ✅ NORMAL PAGE PAR SOCIAL LINKS WAPAS LAAO
-                    if (typeof renderSocialButtons === 'function') renderSocialButtons();
-                    if(typeof setupStarRatingUI === 'function') setupStarRatingUI();
-                    if(typeof createFloatingParticles === 'function') createFloatingParticles();
-                }
-            } catch(error) {
-                console.error("Instant Load Safety Bypass (Network very slow):", error);
-            }
-        }, 100); 
-        return; 
-    }
-
-// ================================================================
-//  GOOGLE SHEET FETCH (NEW USER SLOW LOAD) - 🔥 VERCEL MANAGER CONNECTED
-// ================================================================
-// CTO HACK: Ab seedha Manager API ko call jayegi URL aur PIN verify karne ke liye
-fetch("/api/manager?action=checkUrl&id=" + shopId + "&pin=" + securityPin)
-  .then(function(response) { return response.json(); })
-  .then(function(data) {
-
-      // 🚨 NAYA LOGIC: Agar formula galat nikla toh yahi rok do
-      if (data.status === "invalid_url") {
-          const loader = document.getElementById('loader-wrapper');
-          if (loader) loader.style.display = 'none';
-          if(typeof buildInvalidPageHTML === 'function') {
-              document.body.innerHTML = buildInvalidPageHTML("Security validation failed. Please scan a valid QR.");
-          }
-          return;
-      }
-
-      // 🛡️ SECURITY UPGRADE: currentShopPin ab frontend pe aayega hi nahi! Line removed!
-      // 🛡️ SECURITY UPGRADE: localStorage se scanzy_pin_ hat gaya!
-      
-      localStorage.setItem("scanzy_sponsors_" + shopId, JSON.stringify(data.sponsors || []));
-      localStorage.setItem("scanzy_socials_" + shopId, JSON.stringify(data.social_links || []));
-      localStorage.setItem("scanzy_review_url_" + shopId, data.review_url || "");
-      
-      if (data.status === "used") {
-          if(typeof buildAlreadyClaimedHTML === 'function') document.body.innerHTML = buildAlreadyClaimedHTML();
-
-      } else if (data.status === "pending") {
-          if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
-          
-          userName = data.name || "User";
-          wonPrize = data.prize || "Mystery Gift";
-          shopReviewUrl = data.review_url || "";
-          dynamicLinksFromSheet = data.social_links || [];
-
-          localStorage.setItem("scanzy_status_" + shopId, "pending");
-          localStorage.setItem("scanzy_prize_" + shopId, wonPrize);
-          localStorage.setItem("scanzy_name_" + shopId, userName);
-          localStorage.setItem("scanzy_saved_at_" + shopId, Date.now());
-
-          if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
-          if (typeof renderSocialButtons === 'function') renderSocialButtons();
-
-          const appCont = document.getElementById('app-container');
-          if(appCont) appCont.classList.remove("hidden");
-          else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
-
-          if(typeof screenInvalid !== 'undefined') screenInvalid.classList.add("hidden");
-          if(typeof screenForm !== 'undefined') screenForm.classList.add("hidden");
-          if(typeof screenResult !== 'undefined') screenResult.classList.remove("hidden");
-          
-          const rpt = document.getElementById('result-prize-text');
-          if(rpt) rpt.textContent = wonPrize;
-          const rnl = document.getElementById('result-name-line');
-          if(rnl) rnl.textContent = "Welcome back, " + getFirstName(userName) + "!";
-
-          if(typeof setupStarRatingUI === 'function') setupStarRatingUI();
-          if(typeof createFloatingParticles === 'function') createFloatingParticles();
-
-      } else {
-          if (data.offers && data.offers.length > 0 && typeof updateWheelWithLiveOffers === 'function') updateWheelWithLiveOffers(data.offers);
-          shopReviewUrl = data.review_url || "";
-          dynamicLinksFromSheet = data.social_links || [];
-
-          if(typeof showSponsorBanner === 'function') showSponsorBanner(data.sponsors);
-          if (typeof renderSocialButtons === 'function') renderSocialButtons();
-
-          const appCont = document.getElementById('app-container');
-          if(appCont) appCont.classList.remove("hidden");
-          else if(typeof appContainer !== 'undefined') appContainer.classList.remove("hidden");
-
-          if(typeof createFloatingParticles === 'function') createFloatingParticles();
-      }
-
-      const loader = document.getElementById('loader-wrapper');
-      if (loader) {
-          loader.classList.add("fade-out");
-          setTimeout(() => { loader.style.display = 'none'; }, 800); 
-      }
-  })
-  .catch(function(error) {
-      console.error("Fetch Error:", error);
-      const loader = document.getElementById('loader-wrapper');
-      if (loader) loader.style.display = 'none';
-      if(typeof buildInvalidPageHTML === 'function') document.body.innerHTML = buildInvalidPageHTML("Network Error. Please try again.");
-  });
-})();
-
-// Helper: "Rahul Sharma" se "Rahul" nikalna
-function getFirstName(fullName) {
-  return fullName.split(" ")[0];
-}
-
-// Invalid link page ka HTML
-function buildInvalidPageHTML(message) {
-  return `
-    <div style="
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      height:100vh; background:#f0f2f8; font-family:'Plus Jakarta Sans',sans-serif;
-      text-align:center; padding:24px;
-    ">
-      <div style="font-size:60px; margin-bottom:18px;">🔒</div>
-      <h2 style="font-size:1.7rem; font-weight:800; color:#ef4444; margin-bottom:10px;">Link Not Valid</h2>
-      <p style="color:#6b7280; max-width:300px; line-height:1.7; margin-bottom:20px;">
-        Please scan the official SmartSpin sticker at the store counter to access your reward.
-      </p>
-      <div style="padding:12px 20px; background:#fff; border:1.5px dashed #d1d5db; border-radius:14px; font-size:14px; color:#4f46e5; font-weight:700;">
-        📍 Find the sticker near the billing counter
-      </div>
-    </div>
-  `;
-}
-
-// Already claimed page ka HTML
-function buildAlreadyClaimedHTML() {
-  return `
-    <div style="
-      display:flex; flex-direction:column; align-items:center; justify-content:center;
-      height:100vh; background:#f0f2f8; font-family:'Plus Jakarta Sans',sans-serif;
-      text-align:center; padding:24px;
-    ">
-      <div style="font-size:60px; margin-bottom:14px;">✅</div>
-      <h2 style="font-weight:800; font-size:1.6rem; color:#111827; margin-bottom:8px;">Already Claimed!</h2>
-      <p style="color:#6b7280; max-width:80%;">This coupon has already been redeemed at the counter.</p>
-    </div>
-  `;
-}
-
-
-// ================================================================
-//  SECTION 7: PARTICLES (Floating tiny colored dots)
-//  JS se dots create karta hai aur CSS unhe upar float karta hai
-// ================================================================
-
-function createFloatingParticles() {
-  const container = document.getElementById("particles");
-  if (!container) return;
-
-  const colors = ["#4f46e5", "#6366f1", "#10b981", "#f59e0b", "#ef4444", "#0891b2"];
-
-  colors.forEach(function(color) {
-    for (let i = 0; i < 4; i++) {
-      const dot = document.createElement("div");
-      dot.className = "particle";
-
-      const size = Math.random() * 5 + 2; // 2px se 7px random size
-
-      dot.style.cssText = `
-        width: ${size}px;
-        height: ${size}px;
-        left: ${Math.random() * 100}%;
-        bottom: -16px;
-        background: ${color};
-        border-radius: 50%;
-        animation-duration: ${12 + Math.random() * 12}s;
-        animation-delay: -${Math.random() * 14}s;
-        position: absolute;
-      `;
-
-      container.appendChild(dot);
-    }
-  });
-}
-
-
-// ================================================================
-//  SECTION 8: FORM SUBMIT (Spin button dabane pe)
-// ================================================================
-
-btnSpinNow.addEventListener("click", function() {
-
-  const name    = inputName.value.trim();
-  const phone   = inputWhatsapp.value.trim();
-  const phonePattern = /^[6-9]\d{9}$/; // Indian mobile number pattern
-
-  // Validation
-  if (name.length < 2) {
-    alert("Please enter a valid name.");
-    return;
-  }
-
-  if (!phonePattern.test(phone)) {
-    alert("Please enter a valid 10-digit mobile number.");
-    return;
-  }
-
-  // Sound + vibration
-  playClickSound();
-  if (navigator.vibrate) navigator.vibrate([20]);
-
-  // Naam save karo, wheel screen pe jao
-  userName = name;
-  switchToScreen(screenForm, screenWheel);
-  wheelGreeting.textContent = "Hey " + getFirstName(userName) + ", tap to spin! 🤞";
-  drawWheelAtAngle(0); // Wheel draw karo
-});
-
-
-// ================================================================
-// 🚀 NAYA JADOO: Backend ke offers ko wheel par paint karne wala function
-// ================================================================
-
-function updateWheelWithLiveOffers(liveOffers) {
-    // 6 Slices ke liye Premium Colors
-    const fixedColors = ["#FF3366", "#33CCFF", "#FF9900", "#9933CC", "#33CC66", "#111118"];
-
-    // Purane WHEEL_SEGMENTS ko API wale data se replace karo
-    WHEEL_SEGMENTS = liveOffers.map((offer, index) => {
-        return {
-            label: offer.text,     // API ka 'text' yahan 'label' ban jayega
-            weight: offer.weight,
-            color: fixedColors[index] // Naya premium color
-        };
-    });
-
-    // Wheel ke angles ko wapas calculate karo (Ab yeh 6 hisson mein katega)
-    SEGMENT_COUNT = WHEEL_SEGMENTS.length;
-    SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT;
-
-    // Wheel ko screen par fresh draw karo (Angle 0 se shuru)
-    if (typeof drawWheelAtAngle === "function") {
-        drawWheelAtAngle(0);
-    }
-}
-// ================================================================
-//  SECTION 9: WHEEL DRAWING 
-// ================================================================
-
-const canvasCtx = wheelCanvas.getContext("2d"); // Drawing context
-// const SEGMENT_COUNT = WHEEL_SEGMENTS.length;    // Kitne segments hain
-// const SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT; // Har segment ka angle (radians)
-let SEGMENT_COUNT = WHEEL_SEGMENTS.length;
-let SEGMENT_ARC   = (2 * Math.PI) / SEGMENT_COUNT;
-const CENTER_X      = wheelCanvas.width / 2;   // Center X coordinate
-const CENTER_Y      = wheelCanvas.height / 2;  // Center Y coordinate
-const WHEEL_RADIUS  = CENTER_X - 5;            // Wheel radius (5px margin)
-
-// Hex color (#4f46e5) ko RGB mein convert karna
-function hexToRgb(hex) {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result ? {
-    r: parseInt(result[1], 16),
-    g: parseInt(result[2], 16),
-    b: parseInt(result[3], 16)
-  } : null;
-}
-
-// Color ko lighter banana (amount = 0 to 1)
-function lightenColor(hex, amount) {
-  const rgb = hexToRgb(hex);
-  if (!rgb) return hex;
-  return `rgb(
-    ${Math.min(255, rgb.r + 255 * amount | 0)},
-    ${Math.min(255, rgb.g + 255 * amount | 0)},
-    ${Math.min(255, rgb.b + 255 * amount | 0)}
-  )`;
-}
-
-// Wheel draw karo given rotation angle pe
-function drawWheelAtAngle(rotation) {
-  canvasCtx.clearRect(0, 0, wheelCanvas.width, wheelCanvas.height);
-
-  // Outer gray ring
-  canvasCtx.beginPath();
-  canvasCtx.arc(CENTER_X, CENTER_Y, WHEEL_RADIUS + 4, 0, 2 * Math.PI);
-  canvasCtx.fillStyle = "#e2e8f0";
-  canvasCtx.fill();
-
-  // Har segment draw karo
-  WHEEL_SEGMENTS.forEach(function(segment, index) {
-    const startAngle = rotation + index * SEGMENT_ARC;
-    const endAngle   = startAngle + SEGMENT_ARC;
-    const midAngle   = startAngle + SEGMENT_ARC / 2;
-
-    // Gradient (center se edge ki taraf lighter)
-    const gradient = canvasCtx.createRadialGradient(CENTER_X, CENTER_Y, WHEEL_RADIUS * 0.06, CENTER_X, CENTER_Y, WHEEL_RADIUS);
-    gradient.addColorStop(0,   lightenColor(segment.color, 0.62));
-    gradient.addColorStop(0.5, lightenColor(segment.color, 0.2));
-    gradient.addColorStop(1,   segment.color);
-
-    // Segment fill
-    canvasCtx.beginPath();
-    canvasCtx.moveTo(CENTER_X, CENTER_Y);
-    canvasCtx.arc(CENTER_X, CENTER_Y, WHEEL_RADIUS, startAngle, endAngle);
-    canvasCtx.closePath();
-    canvasCtx.fillStyle = gradient;
-    canvasCtx.fill();
-
-    // Segment border (white line)
-    canvasCtx.save();
-    canvasCtx.beginPath();
-    canvasCtx.moveTo(CENTER_X, CENTER_Y);
-    canvasCtx.lineTo(CENTER_X + WHEEL_RADIUS * Math.cos(startAngle), CENTER_Y + WHEEL_RADIUS * Math.sin(startAngle));
-    canvasCtx.strokeStyle = "rgba(255,255,255,0.9)";
-    canvasCtx.lineWidth = 2.5;
-    canvasCtx.stroke();
-    canvasCtx.restore();
-
-    // Segment text (prize label)
-    canvasCtx.save();
-    canvasCtx.translate(CENTER_X, CENTER_Y);
-    canvasCtx.rotate(midAngle);
-    canvasCtx.textAlign = "right";
-    canvasCtx.font = "bold 12px 'Plus Jakarta Sans', sans-serif";
-    canvasCtx.fillStyle = "rgba(255,255,255,0.92)";
-    canvasCtx.shadowColor = "rgba(0,0,0,0.3)";
-    canvasCtx.shadowBlur = 3;
-    canvasCtx.fillText(segment.label, WHEEL_RADIUS - 10, 5);
-    canvasCtx.restore();
-  });
-
-  // Outer border
-  canvasCtx.beginPath();
-  canvasCtx.arc(CENTER_X, CENTER_Y, WHEEL_RADIUS, 0, 2 * Math.PI);
-  canvasCtx.strokeStyle = "rgba(255,255,255,0.9)";
-  canvasCtx.lineWidth = 3;
-  canvasCtx.stroke();
-
-  // Center hub (white circle with gradient)
-  const hubGradient = canvasCtx.createRadialGradient(CENTER_X - 5, CENTER_Y - 5, 2, CENTER_X, CENTER_Y, 22);
-  hubGradient.addColorStop(0, "#ffffff");
-  hubGradient.addColorStop(1, "#e0e7ff");
-
-  canvasCtx.beginPath();
-  canvasCtx.arc(CENTER_X, CENTER_Y, 22, 0, 2 * Math.PI);
-  canvasCtx.fillStyle = hubGradient;
-  canvasCtx.fill();
-  canvasCtx.strokeStyle = "#4f46e5";
-  canvasCtx.lineWidth = 2.5;
-  canvasCtx.stroke();
-
-  // Center emoji
-  canvasCtx.font = "14px serif";
-  canvasCtx.textAlign = "center";
-  canvasCtx.shadowBlur = 0;
-  canvasCtx.fillStyle = "#4f46e5";
-  canvasCtx.fillText("🎰", CENTER_X, CENTER_Y + 5);
-}
-
-
-// ================================================================
-//  SECTION 10: SPIN LOGIC (Wheel spin karna)
-// ================================================================
-
-let isCurrentlySpinning = false;
-let hasSpun = false; // NAYA LOCK: Ek baar spin hua toh dobara nahi hoga
-let lastTickedSegment   = -1;
-
-// "TAP TO SPIN" button ya canvas click pe spin shuru
-btnTapSpin.addEventListener("click", startSpinning);
-wheelCanvas.addEventListener("click", startSpinning);
-
-function startSpinning() {
-  // NAYA LOGIC: Agar ghum raha hai, YA pehle ghum chuka hai, toh click ignore karo!
-  if (isCurrentlySpinning || hasSpun) return; 
-
-  isCurrentlySpinning = true;
-  hasSpun = true; // Permanent lock lag gaya
-  btnTapSpin.disabled = true;
-  wheelCanvas.classList.add("spinning");
-
-  if (navigator.vibrate) navigator.vibrate([40]);
-
-  // Weight ke hisab se prize pool banao
-  // e.g. weight:3 wale segment 3 baar pool mein hoga
-  const prizePool = [];
-  WHEEL_SEGMENTS.forEach(function(segment, index) {
-    for (let w = 0; w < segment.weight; w++) {
-      prizePool.push(index);
-    }
-  });
-
-  // Random se jeeta hua segment choose karo
-  const winningIndex = prizePool[Math.floor(Math.random() * prizePool.length)];
-
-  // // Total rotation calculate karo taaki winning segment top pe aaye
-  // const totalRotation = (MIN_FULL_SPINS + Math.random() * 3) * 2 * Math.PI
-  //                     + (-Math.PI / 2 - (winningIndex * SEGMENT_ARC + SEGMENT_ARC / 2));
-  
-
-  // 1. Exact pure chakkar calculate karo (No decimals)
-        const extraSpins = Math.floor(Math.random() * 4); // 0, 1, 2, ya 3 pure extra spins
-        const baseRotation = (MIN_FULL_SPINS + extraSpins) * 2 * Math.PI;
-
-        // 2. Thoda sa natural random feel (taaki border par touch na ho)
-        const safeOffset = (Math.random() * 0.5 - 0.25) * SEGMENT_ARC; 
-
-        // 3. Final total rotation (Base spins + exact target slice + natural offset)
-        const totalRotation = baseRotation - (Math.PI / 2) - (winningIndex * SEGMENT_ARC + (SEGMENT_ARC / 2)) + safeOffset;
-  
-
-  const animationStartTime = performance.now();
-
-  // Animation frame by frame
-  function animateFrame(currentTime) {
-    const progress = Math.min((currentTime - animationStartTime) / SPIN_DURATION_MS, 1);
-
-    // Ease-out: shuru mein fast, end mein slow
-    const easedProgress = 1 - Math.pow(1 - progress, 3);
-
-    drawWheelAtAngle(totalRotation * easedProgress);
-
-    // Tick sound — har naye segment pe
-    const currentAngle   = ((totalRotation * easedProgress % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-    const currentSegment = Math.floor(currentAngle / SEGMENT_ARC) % SEGMENT_COUNT;
-
-    if (currentSegment !== lastTickedSegment) {
-      lastTickedSegment = currentSegment;
-      const speed = 1 - progress;
-      playTickSound(380 + speed * 780, 0.05 + speed * 0.16);
-      if (navigator.vibrate && speed > 0.3) navigator.vibrate([4]);
-    }
-
-    if (progress < 1) {
-      requestAnimationFrame(animateFrame); // Agla frame
-    } else {
-      onSpinComplete(winningIndex); // Spin khatam
-    }
-  }
-
-  requestAnimationFrame(animateFrame);
-}
-
-// Spin complete hone pe
-function onSpinComplete(winningSegmentIndex) {
-  isCurrentlySpinning = false;
-  lastTickedSegment   = -1;
-  wheelCanvas.classList.remove("spinning");
-
-  wonPrize = WHEEL_SEGMENTS[winningSegmentIndex].label;
-
-  // Win sound + vibration
-  setTimeout(function() {
-    playWinSound();
-    if (navigator.vibrate) navigator.vibrate([50, 70, 50, 70, 110]);
-  }, 150);
-
-  // Data sheet mein save karo
-  saveDataToMongoDB("spin", currentQrId, userName, inputWhatsapp.value.trim(), wonPrize, 0);
-
-  // 👇👇 CTO HACK 1: PHONE MEMORY (LOCAL STORAGE) MEIN SAVE KARO 👇👇
-  localStorage.setItem("scanzy_status_" + currentQrId, "pending");
-  localStorage.setItem("scanzy_prize_" + currentQrId, wonPrize);
-  localStorage.setItem("scanzy_name_" + currentQrId, userName);
-  localStorage.setItem("scanzy_phone_" + currentQrId, document.getElementById("input-whatsapp").value.trim());
-  localStorage.setItem("scanzy_saved_at_" + currentQrId, Date.now());
-  // 👆👆 ========================================================= 👆👆
-
-  // Thodi der baad result screen pe jao
-  setTimeout(function() {
-    resultPrizeText.textContent = wonPrize;
-    resultNameLine.textContent  = "🎊 Congratulations, " + getFirstName(userName) + "!";
-    setupStarRatingUI();
-    switchToScreen(screenWheel, screenResult);
-    launchConfettiAnimation();
-  }, 420);
-}
-
-// ================================================================
-//  SECTION 11: CONFETTI ANIMATION (Prize jeetne pe colorful confetti)
-// ================================================================
-
-function launchConfettiAnimation() {
-  const COLORS = ["#4f46e5", "#6366f1", "#10b981", "#f59e0b", "#ef4444", "#0891b2", "#fff"];
-
-  // Canvas create karo full screen pe
-  const canvas = document.createElement("canvas");
-  canvas.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:99999;";
-  document.body.appendChild(canvas);
-
-  const ctx   = canvas.getContext("2d");
-  canvas.width  = window.innerWidth;
-  canvas.height = window.innerHeight;
-
-  // 110 confetti pieces banao
-  const pieces = Array.from({ length: 110 }, function() {
-    return {
-      x:     Math.random() * canvas.width,
-      y:     -20 - Math.random() * 200,
-      size:  Math.random() * 7 + 3,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      shape: ["circle", "rect", "line"][Math.random() * 3 | 0],
-      speedX: (Math.random() - .5) * 5,
-      speedY: Math.random() * 3 + 1.5,
-      rotation:  Math.random() * 360,
-      rotationSpeed: (Math.random() - .5) * 8,
-      opacity: 1,
-    };
-  });
-
-  let frameCount = 0;
-
-  function drawConfettiFrame() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    pieces.forEach(function(piece) {
-      piece.x += piece.speedX;
-      piece.y += piece.speedY;
-      piece.rotation += piece.rotationSpeed;
-
-      // 75 frames ke baad fade out shuru
-      if (frameCount > 75) piece.opacity -= 0.023;
-
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, piece.opacity);
-      ctx.translate(piece.x, piece.y);
-      ctx.rotate(piece.rotation * Math.PI / 180);
-      ctx.fillStyle   = piece.color;
-      ctx.strokeStyle = piece.color;
-
-      if (piece.shape === "circle") {
-        ctx.beginPath();
-        ctx.arc(0, 0, piece.size, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (piece.shape === "rect") {
-        ctx.fillRect(-piece.size, -piece.size * .5, piece.size * 2, piece.size);
-      } else {
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, -piece.size);
-        ctx.lineTo(0, piece.size);
-        ctx.stroke();
-      }
-
-      ctx.restore();
-    });
-
-    frameCount++;
-
-    if (frameCount < 128) {
-      requestAnimationFrame(drawConfettiFrame);
-    } else {
-      canvas.remove(); // Animation khatam — canvas hata do
-    }
-  }
-
-  requestAnimationFrame(drawConfettiFrame);
-}
-
-
-// ================================================================
-//  SECTION 12: STAR RATING (Result screen pe 5 star rating)
-//  Claim button tab enable hota hai jab user rating deta hai
-// ================================================================
-
-function setupStarRatingUI() {
-  // Agar already bana hua hai to dobara mat banao
-  if (document.getElementById("star-rating-container")) return;
-
-  const container = document.createElement("div");
-  container.id = "star-rating-container";
-  container.style.cssText = "text-align:center; margin:20px 0;";
-
-  // Label
-  const label = document.createElement("p");
-  label.textContent = "Rate your experience to unlock Claim:";
-  label.style.cssText = "color:#6b7280; font-size:13px; margin-bottom:10px; font-weight:600; font-family:'Plus Jakarta Sans',sans-serif;";
-
-  // Stars container
-  const starsContainer = document.createElement("div");
-  starsContainer.style.cssText = "font-size:36px; cursor:pointer;";
-
-  // 5 stars banao
-  for (let i = 1; i <= 5; i++) {
-    const star = document.createElement("span");
-    star.innerHTML = "☆";
-    star.dataset.val = i;
-    star.style.cssText = "color:#f59e0b; margin:0 4px; transition:transform .15s; display:inline-block;";
-
-    // Star click pe rating set karo
-    star.addEventListener("click", function() {
-      currentRating = i;
-
-      // Filled/unfilled stars update karo
-      Array.from(starsContainer.children).forEach(function(s) {
-        s.innerHTML = s.dataset.val <= i ? "★" : "☆";
+    fetch('/api/manager?action=checkUrl&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin))
+      .then((response) => response.json())
+      .then((data) => {
+        handleCheckUrlData(data);
+      })
+      .catch(() => {
+        hideLoader();
+        showFatal('Network error', 'Please check your connection and try again.');
       });
-
-      playClickSound();
-      if (navigator.vibrate) navigator.vibrate([20]);
-
-      // Claim button enable karo
-      btnClaim.disabled = false;
-      btnClaim.style.opacity = "1";
-      btnClaim.innerHTML = "<span>🏷️ Claim at Counter</span>";
-       // Ye code Blur hatayega aur Lock icon gayab karega
-      document.getElementById('result-prize-text').style.filter = 'none';
-      document.getElementById('lock-overlay-display').style.display = 'none';
-
-      console.log("Saving Rating " + currentRating + " for ID " + currentQrId);
-      
-      fetch("/api/manager", { // 🚀 Naya MongoDB Manager Link
-          method: 'POST',
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-              action: "save_rating", 
-              qrId: currentQrId,     
-              rating: currentRating
-          })
-      }).catch(function(e) { console.log("Rating error:", e); });
-    
-    });
-
-    // Hover effects
-    star.addEventListener("mouseenter", function() { this.style.transform = "scale(1.25)"; });
-    star.addEventListener("mouseleave", function() { this.style.transform = "scale(1)"; });
-
-    starsContainer.appendChild(star);
-  }
-
-  container.appendChild(label);
-  container.appendChild(starsContainer);
-
-  // Rating UI ko claim button se pehle insert karo
-  btnClaim.parentNode.insertBefore(container, btnClaim);
-
-  // Claim button initially disabled raho
-  btnClaim.disabled = true;
-  btnClaim.style.opacity = "0.4";
-  btnClaim.innerHTML = "<span>⭐ Give a Rating to Claim</span>";
-}
-
-// ================================================================
-//  SECTION 13: CLAIM BUTTON (Timer screen pe le jata hai)
-// ================================================================
-
-btnClaim.addEventListener("click", function() {
-
-  // Rating check karo
-  if (currentRating === 0) {
-    alert("Please give a rating first!");
-    return;
-  }
-
-  // 3+ rating pe Google review page open karo
-  if (currentRating >= 1 && shopReviewUrl) {
-    console.log("Opening Review Link:", shopReviewUrl); // X-Ray ke liye
-    window.open(shopReviewUrl, "_blank"); // 👈 Yeh official tareeqa hai, browser block nahi karega!
-  }
-
-  // 🛑 API CALL HATA DIYA: Taki ghar baithe Claim na ho jaye!
-
-  // Timer screen (Voucher Screen) pe jao
-  timerPrizeText.textContent = "🎁 " + wonPrize;
-  switchToScreen(screenResult, screenTimer);
-  
-  // Naya Warning wala Voucher UI lagao
-  setupVoucherScreen(); 
-  
-  // Social media buttons turant dikhao (Ghar pe hi)
-  renderSocialButtons();
-
-  playClickSound();
-});
-
-// ================================================================
-//  SECTION 14: SOCIAL BUTTONS (Timer screen pe community links)
-// ================================================================
-
-// Platform ke hisab se color aur icon decide karta hai
-const PLATFORM_CONFIG = [
-  { keywords: ["whatsapp"],              bg: "linear-gradient(135deg,#25D366,#128C7E)", shadow: "rgba(37,211,102,.4)",  icon: "whatsapp"  },
-  { keywords: ["instagram", "insta"],    bg: "linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)", shadow: "rgba(220,39,67,.4)",   icon: "instagram" },
-  { keywords: ["telegram", "tele"],      bg: "linear-gradient(135deg,#2AABEE,#229ED9)", shadow: "rgba(42,171,238,.4)",  icon: "telegram"  },
-  { keywords: ["facebook", "fb"],        bg: "linear-gradient(135deg,#1877F2,#0d5fbd)", shadow: "rgba(24,119,242,.4)",  icon: "facebook"  },
-  { keywords: ["youtube"],              bg: "linear-gradient(135deg,#FF0000,#cc0000)", shadow: "rgba(255,0,0,.4)",     icon: "youtube"   },
-  { keywords: ["twitter", "x "],        bg: "linear-gradient(135deg,#1DA1F2,#0d8fd9)", shadow: "rgba(29,161,242,.4)",  icon: "twitter"   },
-  { keywords: ["discord"],              bg: "linear-gradient(135deg,#5865F2,#4752c4)", shadow: "rgba(88,101,242,.4)",  icon: "discord"   },
-  { keywords: ["linkedin"],             bg: "linear-gradient(135deg,#0A66C2,#004182)", shadow: "rgba(10,102,194,.4)",  icon: "linkedin"  },
-  { keywords: ["snapchat", "snap"],     bg: "linear-gradient(135deg,#FFFC00,#f0e900)", shadow: "rgba(255,215,0,.4)",   icon: "snapchat"  },
-];
-
-function getPlatformConfig(name) {
-  const nameLower = name.toLowerCase();
-  for (const platform of PLATFORM_CONFIG) {
-    if (platform.keywords.some(function(keyword) { return nameLower.includes(keyword); })) {
-      return platform;
-    }
-  }
-  // Default (koi match nahi)
-  return { bg: "linear-gradient(135deg,#4f46e5,#3730a3)", shadow: "rgba(79,70,229,.4)", icon: "link" };
-}
-
-// SVG icons for each platform
-const PLATFORM_ICONS = {
-  whatsapp:  `<svg viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 0C5.373 0 0 5.373 0 12c0 2.025.507 3.933 1.395 5.605L0 24l6.584-1.369A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.028-1.382l-.36-.214-3.733.977.998-3.646-.235-.374A9.818 9.818 0 012.182 12C2.182 6.575 6.575 2.182 12 2.182S21.818 6.575 21.818 12 17.425 21.818 12 21.818z"/></svg>`,
-  instagram: `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`,
-  telegram:  `<svg viewBox="0 0 24 24" fill="#fff"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>`,
-  facebook:  `<svg viewBox="0 0 24 24" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
-  youtube:   `<svg viewBox="0 0 24 24" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
-  twitter:   `<svg viewBox="0 0 24 24" fill="#fff"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>`,
-  discord:   `<svg viewBox="0 0 24 24" fill="#fff"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>`,
-  linkedin:  `<svg viewBox="0 0 24 24" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`,
-  snapchat:  `<svg viewBox="0 0 24 24" fill="#fff"><path d="M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.266.127.8.261 1.61.261.762-.001 1.49-.128 1.975-.221l.033-.006c.032-.007.066-.012.1-.016.06-.006.12-.01.18-.01.75 0 1.5.338 1.5.984 0 .456-.306.863-1.105 1.172-.065.024-.146.049-.244.077-.143.04-.315.085-.52.133-.598.147-1.494.377-2.025.974-.089.099-.167.206-.235.317-.034.056-.067.115-.1.176l-.018.032c-.125.22-.344.602-1.069.602-.315 0-.746-.082-1.354-.198-.47-.088-1.065-.2-1.82-.2-.7 0-1.227.087-1.735.172l-.114.019c-.55.09-1.23.2-1.892.2-.587 0-.9-.302-1.007-.507l-.053-.1c-.065-.12-.142-.26-.23-.395-.07-.11-.148-.214-.235-.311-.526-.588-1.419-.817-2.013-.963-.203-.049-.378-.094-.523-.134-.098-.028-.18-.053-.247-.077l-.065-.026C.82 11.62.5 11.215.5 10.757c0-.646.75-.984 1.5-.984.059 0 .12.004.18.01l.1.016.032.006c.487.093 1.213.22 1.976.22.81 0 1.34-.133 1.606-.26l-.03-.51-.003-.06c-.105-1.628-.23-3.654.3-4.847C7.854 1.069 11.21.793 12.206.793z"/></svg>`,
-  link:      `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`,
-};
-
-// Social buttons render karo timer screen pe
-function renderSocialButtons() {
-  if (!dynamicLinksFromSheet.length) return; // Koi links nahi hain to kuch mat karo
-
-  // Container dhundo ya banao
-  let container = document.getElementById("dynamic-social-container");
-  if (!container) {
-    container = document.createElement("div");
-    container.id = "dynamic-social-container";
-    container.style.cssText = "margin-top:24px; display:flex; flex-direction:column; gap:10px; width:100%; padding:0 16px;";
-    screenTimer.appendChild(container);
-  }
-
-  container.innerHTML = `<p class="soc-lbl">🌟 Join Our Community</p>`;
-
-  // Har link ke liye button banao
-  dynamicLinksFromSheet.forEach(function(linkData) {
-    const platform = getPlatformConfig(linkData.name);
-    const button   = document.createElement("a");
-
-    button.href      = linkData.url;
-    button.target    = "_blank";
-    button.className = "soc-btn";
-    button.style.background  = platform.bg;
-    button.style.boxShadow   = "0 4px 18px " + platform.shadow;
-
-    button.innerHTML = `
-      <div class="soc-icon-box">${PLATFORM_ICONS[platform.icon] || PLATFORM_ICONS.link}</div>
-      <span class="soc-btn-lbl">${linkData.name}</span>
-      <span class="soc-btn-arr">→</span>
-    `;
-
-    // Hover effects
-    button.addEventListener("mouseenter", function() { button.style.transform = "translateY(-2px)"; });
-    button.addEventListener("mouseleave", function() { button.style.transform = "translateY(0)"; });
-
-    container.appendChild(button);
-  });
-}
-
-// ============================================================================
-//   SECTION 15: SAVE DATA (Vercel ke zariye MongoDB mein data bhejta hai)
-// ============================================================================
-
-function saveDataToMongoDB(actionType, qrId, name, phone, prize, rating) {
-    // Ab hum data POST request se Vercel (/api/manager) ko bhej rahe hain
-    fetch("/api/manager", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            action: actionType, 
-            qrId: qrId,
-            name: name,
-            phone: phone,
-            prize: prize,
-            rating: rating
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log("Data MongoDB mein Save Ho Gaya Bhai! 🚀", data);
-    })
-    .catch(error => {
-        console.error("MongoDB Save Error:", error);
-    });
-}
-
-// ================================================================
-//  SECTION 16: DIGITAL VOUCHER & LIVE TIMER LOGIC (CENTER FIX)
-// ================================================================
-
-function setupVoucherScreen() {
-  if (!timerDisplay) return;
-
-  const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
-
-  // 🚀 TERA FIX: Container ko Flex banaya taaki sab kuch CENTER mein rahe
-  if (timerCardFrame) {
-    timerCardFrame.style.height = "auto";
-    timerCardFrame.style.minHeight = "fit-content";
-    timerCardFrame.style.padding = "20px 15px";
-    timerCardFrame.style.display = "flex";
-    timerCardFrame.style.flexDirection = "column";
-    timerCardFrame.style.alignItems = "center";
-    timerCardFrame.style.justifyContent = "center";
-  }
-  
-  timerDisplay.style.width = "100%";
-  timerDisplay.style.display = "flex";
-  timerDisplay.style.flexDirection = "column";
-  timerDisplay.style.alignItems = "center";
-
-  timerDisplay.innerHTML = `
-    <div style="background:#fff1f2; border:2px solid #fecaca; border-radius:12px; padding:16px; margin-bottom:20px; text-align:center; width:100%; box-sizing:border-box;">
-      <h3 style="color:#b91c1c; margin:0 0 8px 0; font-size:16px; font-weight:bold; ${normalText}">
-        ⚠️ STOP! DO NOT CLICK AT HOME
-      </h3>
-      <p style="color:#ef4444; font-size:14px; margin:0; font-weight:bold; ${normalText}">
-        This is your saved reward. Click the button below ONLY when you are standing with the Cashier.
-      </p>
-    </div>
-    
-    <button id="btn-real-claim" style="background:#10b981; color:white; padding:16px; border:none; border-radius:10px; font-weight:bold; font-size:16px; cursor:pointer; width:100%; box-sizing:border-box; ${normalText} text-transform:uppercase !important;">
-      🛒 REDEEM AT COUNTER
-    </button>
-    
-    <div style="color: #6b7280; font-size: 13px; margin-top: 15px; margin-bottom: 10px; text-align:center; font-weight:bold; ${normalText}">
-      Valid for your next visit. Show this screen to claim.
-    </div>
-  `;
-
-// ==========================================
-    // 🚀 NAYA PREMIUM VIP PIN LOGIC & SOUNDS
-    // ==========================================
-
-    function playSuccess() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const t = ctx.currentTime;
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(f, t + i*0.1);
-          g.gain.setValueAtTime(0, t + i*0.1);
-          g.gain.linearRampToValueAtTime(0.18, t + i*0.1 + 0.03);
-          g.gain.exponentialRampToValueAtTime(0.001, t + i*0.1 + 0.28);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(t + i*0.1); o.stop(t + i*0.1 + 0.32);
-        });
-      } catch(e) {}
-    }
-
-    function playError() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const t = ctx.currentTime;
-        [220, 185, 160].forEach((f, i) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t + i*0.09);
-          g.gain.setValueAtTime(0.13, t + i*0.09);
-          g.gain.exponentialRampToValueAtTime(0.001, t + i*0.09 + 0.2);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(t + i*0.09); o.stop(t + i*0.09 + 0.22);
-        });
-      } catch(e) {}
-    }
-
-    function vibrate(p) { try { navigator.vibrate && navigator.vibrate(p); } catch(e) {} }
-
-    function setFeedback(type, msg) {
-      const fb = document.getElementById('feedback');
-      if (fb) {
-          fb.className = 'feedback ' + (type === 'err' ? 'fb-err' : 'fb-ok');
-          fb.innerHTML = '<div class="fb-dot"></div><span>' + msg + '</span>';
-      }
-    }
-
-    function resetIcon() {
-      const ring = document.getElementById('icon-ring');
-      const icon = document.getElementById('lock-icon');
-      if (ring && icon) {
-          ring.className = 'icon-ring';
-          icon.setAttribute('stroke', '#c6a064');
-          icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
-      }
-    }
-
-    // 🎯 MAIN BUTTON CLICK (Modal Kholne Ke Liye)
-    document.getElementById("btn-real-claim").addEventListener("click", function() {
-        const modal = document.getElementById("new-pin-modal");
-        
-        // Purana kachra saaf karo
-        const inp = document.getElementById('pin-input');
-        if (inp) { inp.value = ''; inp.classList.remove('shake','win'); }
-        const fb = document.getElementById('feedback');
-        if (fb) fb.innerHTML = '';
-        resetIcon();
-        
-        // Modal dikhao
-        if (modal) modal.classList.remove("hidden");
-    });
-
-    // ❌ CANCEL BUTTON
-    document.getElementById("btn-cancel-pin").addEventListener("click", function() {
-        const modal = document.getElementById("new-pin-modal");
-        if (modal) modal.classList.add("hidden");
-    });
-
-    // ✅ VERIFY BUTTON LOGIC
-    document.getElementById("btn-verify-pin").addEventListener("click", function() {
-        verifyPinLogic();
-    });
-
-    // ENTER KEY SE BHI VERIFY HOGA
-    document.getElementById('pin-input').addEventListener('keydown', e => {
-        if (e.key === 'Enter') verifyPinLogic();
-    });
- 
-function verifyPinLogic() {
-      const inp = document.getElementById('pin-input');
-      const entered = inp.value.trim().toUpperCase().replace(/\s+/g,' ');
-      
-      // 🚨 CTO FIX: Yahan se 'real' PIN wali line hata di gayi hai!
-      const ring = document.getElementById('icon-ring');
-      const icon = document.getElementById('lock-icon');
-
-      inp.classList.remove('shake','win');
-      void inp.offsetWidth; // Animation reset hack
-
-      if (!entered) {
-        inp.classList.add('shake');
-        setFeedback('err', 'Please enter the PIN first.');
-        playError(); vibrate([80,40,80]);
-        return;
-      }
-
-      // 🚀 NAYA FETCH: Ab Manager (Backend) se pucho kya PIN sahi hai?
-      fetch("/api/manager?action=verifyShopPin&id=" + currentQrId + "&enteredPin=" + entered)
-        .then(res => res.json())
-        .then(result => {
-            if (result.success === true) {
-                // 💥 MATCH HO GAYA! (Manager ne bola Yes)
-                inp.classList.add('win');
-                ring.className = 'icon-ring success';
-                icon.setAttribute('stroke','#5dba7e');
-                icon.innerHTML = '<polyline points="20 6 9 17 4 12" stroke-linecap="round" stroke-linejoin="round"/>';
-                setFeedback('ok','PIN verified — reward unlocked!');
-                playSuccess(); vibrate([50,30,100]);
-
-                // 1.5 Second ka wait karo taaki customer ko success sound aur animation dikhe, fir popup close!
-                setTimeout(() => {
-                    const modal = document.getElementById("new-pin-modal");
-                    if (modal) modal.classList.add("hidden");
-                    // Tera timer aur Google Sheet backend start!
-                    // saveDataToMongoDB("claim", currentQrId, userName, document.getElementById("input-whatsapp").value.trim(), wonPrize, currentRating);
-                    const savedPhone = localStorage.getItem("scanzy_phone_" + currentQrId) || document.getElementById("input-whatsapp").value.trim();
-                    saveDataToMongoDB("claim", currentQrId, userName, savedPhone, wonPrize, currentRating);
-                    localStorage.setItem("scanzy_timer_start_" + currentQrId, Date.now());
-                    localStorage.setItem("scanzy_locked_rating_" + currentQrId, currentRating);
-                    startCountdownTimer(300);
-                }, 1500);
-
-            } else {
-                // ❌ GALAT PIN (Manager ne bola No)
-                inp.classList.add('shake');
-                ring.className = 'icon-ring fail';
-                icon.setAttribute('stroke','#dc5050');
-                setFeedback('err','Incorrect PIN. Please check the standee.');
-                playError(); vibrate([100,50,100,50,150]);
-                setTimeout(() => resetIcon(), 800);
-            }
-        })
-        .catch(err => {
-            console.error("PIN check failed", err);
-            setFeedback('err','Network error. Try again.');
-        });
-    }
-
-}
-
-// ==========================================================
-// ⏱️ 1. SMART COUNTDOWN TIMER (Refresh & Offline Proof)
-// ==========================================================
-
-function startCountdownTimer(totalSeconds) {
-    // 🚀 BUG FIX: Refresh ke waqt ID gayab na ho isliye URL se nikaalo!
-    const urlParams = new URLSearchParams(window.location.search);
-    const activeId = (typeof currentQrId !== 'undefined' && currentQrId) ? currentQrId : urlParams.get("id");
-    
-    let startTime = localStorage.getItem("scanzy_timer_start_" + activeId);
-
-    // Agar naya start hai
-    if (!startTime) {
-        startTime = Date.now();
-        localStorage.setItem("scanzy_timer_start_" + activeId, startTime);
-    } else {
-        startTime = parseInt(startTime); 
-    }
-
-    // 🚀 UI FIX: Refresh hone par 1 second ke liye 5:00 na dikhe!
-    let initialElapsed = Math.floor((Date.now() - startTime) / 1000);
-    let initialRemaining = totalSeconds - initialElapsed;
-    if (initialRemaining < 0) initialRemaining = 0;
-    updateTimerDisplay(initialRemaining); // Direct actual time dikhega
-
-    // Har 1 second wala loop
-    timerInterval = setInterval(function() {
-        let elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
-        let remainingSeconds = totalSeconds - elapsedSeconds;
-
-        if (remainingSeconds <= 0) {
-            clearInterval(timerInterval);
-            updateTimerDisplay(0); 
-            onTimerExpired(); 
-        } else {
-            updateTimerDisplay(remainingSeconds); 
-        }
-    }, 1000);
-}
-
-// ==========================================================
-// 🎨 2. TERA 2-DIN KI MEHNAT WALA UI (updateTimerDisplay)
-// ==========================================================
-function updateTimerDisplay(totalSeconds) {
-    if (!timerDisplay) return;
-    
-    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-    const seconds = String(totalSeconds % 60).padStart(2, "0");
-    const normalText = "font-family: Arial, sans-serif !important; white-space: normal !important; letter-spacing: 0px !important; line-height: 1.5 !important; word-wrap: break-word !important; text-transform: none !important;";
-    
-    timerDisplay.innerHTML = `
-      <div style="width:100%; box-sizing:border-box; text-align:center; display:flex; flex-direction:column; align-items:center;">
-          <div style="color:#10b981; font-size:14px; font-weight:bold; margin-bottom:12px; display:flex; align-items:center; justify-content:center; ${normalText}">
-             <span style="display:inline-block; width:10px; height:10px; background:#10b981; border-radius:50%; animation: pulse 1s infinite; margin-right:5px;"></span>
-             LIVE VERIFICATION
-          </div>
-          <div style="font-size:52px; font-weight:bold; color:#111827; margin-bottom:12px; line-height:1; letter-spacing: -1px !important; font-family: Arial, sans-serif !important;">
-            ${minutes}:${seconds}
-          </div>
-          <div style="font-size:14px; color:#6b7280; font-weight:bold; padding:0 10px; margin-bottom: 12px; text-align:center; ${normalText}">
-            Show this ticking timer to the cashier.<br>
-            They don't need to wait for it to end.
-          </div>
-      </div>
-      <style>@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }</style>
-    `;
-
-    if (timerCardFrame) {
-      timerCardFrame.style.height = "auto";
-      timerCardFrame.style.minHeight = "fit-content";
-      timerCardFrame.style.borderColor = "#10b981";
-      timerCardFrame.style.boxShadow   = "0 0 16px rgba(16, 185, 129, 0.15)";
-      timerCardFrame.style.borderRadius = "16px";
-      timerCardFrame.style.padding = "25px 15px 15px 15px";
-      timerCardFrame.style.display = "flex";
-      timerCardFrame.style.flexDirection = "column";
-      timerCardFrame.style.alignItems = "center";
-      timerCardFrame.style.justifyContent = "center";
-    }
-}
-
-// ==========================================================
-// 🚀 3. TIMER EXPIRED (SIRF UI UPDATE, NO DATABASE TOUCH!)
-// ==========================================================
-function onTimerExpired() {
-    if (timerCardFrame) timerCardFrame.classList.add("hidden");    
-    if (timerExpiredDiv) timerExpiredDiv.classList.remove("hidden"); 
-
-    console.log("⏳ 5 Min Time Up! UI Updated.");
-    // 🚀 CTO MASTER STROKE: Yahan se API Fetch hata diya! 
-    // Database PIN dalte hi update ho chuka tha, ab usme nahi ghusna hai.
-}
-
-
-// ================================================================
-//  SECTION 17: SPONSOR BANNER (Ad banner show karna)
-// ================================================================
-
-let hasAdBeenViewed   = false;
-let hasAdBeenClicked  = false;
-
-function trackSponsorEvent(qrId, sponsorName, trackType) {
-    // 👇 NAYA FETCH LINK 👇
-    fetch("/api/manager", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            action: "sponsor_track", // Yeh action hum backend mein pakdenge
-            qrId: qrId,
-            sponsorName: sponsorName,
-            trackType: trackType
-        })
-    })
-    .then(res => res.json())
-    .then(data => console.log("Sponsor tracked in MongoDB:", data))
-    .catch(err => console.error("Sponsor track error:", err));
-}
-
-// Sponsor banner dikhao (sheet se aaya data)
-function showSponsorBanner(sponsorsList) {
-  const bannerContainer = document.getElementById("sponsor-banner-container");
-  if (!bannerContainer) return;
-  
-  if (!sponsorsList || sponsorsList.length === 0) {
-    // Empty sponsors list — clear placeholder
-    bannerContainer.innerHTML = "";
-    return;
-  }
-
-  // Round-robin se ad choose karo
-  let lastIndex = localStorage.getItem("smartSpinAdIndex");
-  let adIndex;
-
-  if (lastIndex !== null) {
-    adIndex = (parseInt(lastIndex) + 1) % sponsorsList.length;
-  } else {
-    adIndex = (parseInt(currentQrId) || 1) % sponsorsList.length;
-  }
-
-  localStorage.setItem("smartSpinAdIndex", adIndex);
-
-  const selectedAd = sponsorsList[adIndex];
-
-  if (bannerContainer) {
-
-    // View track karo (ek baar)
-    if (!hasAdBeenViewed) {
-      // trackSponsorEvent("Viewed", selectedAd.name);
-      trackSponsorEvent(currentQrId, selectedAd.name, "Viewed");
-      hasAdBeenViewed = true;
-    }
-
-    // Banner HTML inject karo
-    bannerContainer.innerHTML = `
-      <span class="banner-label" style="position:absolute; top:5px; right:5px; background:rgba(0,0,0,0.5); color:white; padding:2px 6px; font-size:10px; border-radius:4px; z-index:10;">SPONSORED</span>
-      <a id="sponsor-link-btn" href="${selectedAd.redirectUrl}" target="_blank" style="display:block; text-decoration:none; width:100%; position:relative;">
-        <img src="${selectedAd.imageUrl}" alt="Sponsor" style="width:100%; height:auto; display:block; object-fit:cover;">
-      </a>
-    `;
-
-    // Click track karo
-    document.getElementById("sponsor-link-btn").addEventListener("click", function() {
-      if (!hasAdBeenClicked) {
-        // trackSponsorEvent("Clicked", selectedAd.name);
-        trackSponsorEvent(currentQrId, selectedAd.name, "Clicked");
-        hasAdBeenClicked = true;
-      }
-    });
-  }
-}
-
-
-// ================================================================
-//  SECTION 18: SCREEN SWITCHING (Ek screen se doosre pe jaana)
-//  from = current screen, to = next screen
-// ================================================================
-
-function switchToScreen(fromScreen, toScreen) {
-  fromScreen.classList.add("hidden"); // Current screen chhupao
-
-  setTimeout(function() {
-    toScreen.classList.remove("hidden"); // Naya screen dikhao
-    window.scrollTo({ top: 0, behavior: "smooth" }); // Top pe scroll
-  }, 50); // 50ms delay taaki smooth transition ho
-}
-
-// ================================================================
-// 🛡️ FRONTEND SECURITY SHIELD (Copycats ko rokne ke liye)
-// ================================================================
-
-// 1. Right Click Disable
-document.addEventListener('contextmenu', function(e) {
-    e.preventDefault();
-});
-
-// 2. F12, Ctrl+Shift+I, aur Ctrl+U Disable
-document.onkeydown = function(e) {
-    // Agar F12 dabaya
-    if (e.key === 'F12' || e.keyCode === 123) {
-        return false;
-    }
-    // Agar Ctrl + Shift + I (Inspect) dabaya
-    if (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.keyCode === 73)) {
-        return false;
-    }
-    // Agar Ctrl + Shift + J (Console) dabaya
-    if (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.keyCode === 74)) {
-        return false;
-    }
-    // Agar Ctrl + U (View Source) dabaya
-    if (e.ctrlKey && (e.key === 'U' || e.keyCode === 85)) {
-        return false;
-    }
-    // Agar Ctrl + Shift + C (Inspect Element) dabaya
-    if (e.ctrlKey && e.shiftKey && (e.key === 'C' || e.keyCode === 67)) {
-        return false;
-    }
-};
-
-// 3. Image aur text ko khinch kar copy karne se rokna
-document.addEventListener('dragstart', function(e) {
-    e.preventDefault();
-});
-
-
+  })();
+
+  // PIN verify micro-loader (kept inside existing card content structure)
+  (function attachPinStatusLoader() {
+    const pinErrorEl = $('#pin-error');
+    if (!pinErrorEl || $('#pin-status')) return;
+    const host = document.createElement('div');
+    host.id = 'pin-status';
+    host.className = 'pin-status-loader';
+    host.setAttribute('aria-live', 'polite');
+    host.innerHTML = '<span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-loader-label">Verifying PIN...</span>';
+    pinErrorEl.insertAdjacentElement('afterend', host);
+  })();
+})();
