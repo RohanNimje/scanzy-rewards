@@ -20,13 +20,23 @@
     shopReviewUrl: '',
     socialLinks: [],
   };
-  const FLIP_DURATION_MS = 950;
   const DEFAULT_SEGMENT_WEIGHTS = [25, 25, 24, 24, 2, 0];
 
   // ============== UTIL ==============
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const haptic = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
+  const SWIPE_THRESHOLD_PX = 40;
+  function cardLockKey() { return currentQrId ? ('card_locked_' + currentQrId) : ''; }
+  function isCardLocked() {
+    const k = cardLockKey();
+    return !!(k && localStorage.getItem(k) === 'true');
+  }
+  function lockCardNow() {
+    const k = cardLockKey();
+    if (!k) return;
+    localStorage.setItem(k, 'true');
+  }
 
   function hideLoader() {
     const loader = $('#loader-wrapper');
@@ -530,41 +540,6 @@
       wctx.stroke();
 
       // Premium crisp label
-      // wctx.save();
-      // wctx.translate(CX, CY);
-      // wctx.rotate(a0 + seg / 2);
-      // wctx.textAlign = 'right';
-      // wctx.textBaseline = 'middle';
-      // wctx.fillStyle = s.text;
-      // const safeLabel = String(s.label || '');
-      // const len = safeLabel.length || 1;
-      // const targetWidth = R * 0.56;
-      // const baseSize = Math.max(16, Math.min(30, 30 - Math.max(0, len - 8) * 1.1));
-      // wctx.font = `800 ${baseSize}px Inter`;
-      // const measured = wctx.measureText(safeLabel).width;
-      // const fitScale = measured > targetWidth ? targetWidth / measured : 1;
-      // if (fitScale < 1) {
-      //   wctx.scale(fitScale, 1);
-      // }
-      // wctx.shadowColor = 'rgba(0,0,0,0.45)';
-      // wctx.shadowBlur = 6;
-      // wctx.shadowOffsetY = 2;
-      // wctx.fillText(safeLabel, (R - 38) / fitScale, 0);
-      // wctx.restore();
-
-      //   wctx.save();
-      // wctx.translate(CX, CY);
-      // wctx.rotate(a0 + seg / 2);
-      // wctx.textAlign = 'right';
-      // wctx.textBaseline = 'middle';
-      // wctx.fillStyle = s.text;
-      // wctx.font = '800 30px Inter';
-      // wctx.shadowColor = 'rgba(0,0,0,0.45)';
-      // wctx.shadowBlur = 6;
-      // wctx.shadowOffsetY = 2;
-      // wctx.fillText(s.label, R - 38, 0);
-      // wctx.restore();
-
 
       wctx.save();
       
@@ -593,8 +568,8 @@
       wctx.fillText(s.label, R - 38, 0);
       
       wctx.restore();
-      
-
+     
+   
     });
 
     // ── Top vignette (subtle) ────────────────────────────────────
@@ -750,66 +725,8 @@
     state.timerInt = setInterval(tick, 1000);
   }
 
-  // ============== TICKET PARALLAX ==============
+  // ============== TICKET (swipe-only flip; no continuous move math) ==============
   const tilt = $('#tilt');
-  function applyTilt(x, y) {
-    if (!tilt) return;
-    const rx = (-y * 10).toFixed(2);
-    const ry = ( x * 14).toFixed(2);
-    const tz = '6px';
-    tilt.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${tz})`;
-  }
-  function resetTilt() {
-    if (!tilt) return;
-    tilt.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0)';
-  }
-  if (tilt) {
-    let tiltRAF = 0;
-    let tiltPoint = null;
-    let resetQueued = false;
-    function scheduleTiltUpdate() {
-      if (tiltRAF) return;
-      tiltRAF = requestAnimationFrame(() => {
-        tiltRAF = 0;
-        if (tiltPoint) {
-          applyTilt(tiltPoint.x, tiltPoint.y);
-          tiltPoint = null;
-        } else if (resetQueued) {
-          resetTilt();
-          resetQueued = false;
-        }
-      });
-    }
-    tilt.addEventListener('mousemove', (e) => {
-      const r = tilt.getBoundingClientRect();
-      tiltPoint = {
-        x: (e.clientX - r.left) / r.width - 0.5,
-        y: (e.clientY - r.top) / r.height - 0.5,
-      };
-      resetQueued = false;
-      scheduleTiltUpdate();
-    });
-    tilt.addEventListener('mouseleave', () => {
-      tiltPoint = null;
-      resetQueued = true;
-      scheduleTiltUpdate();
-    });
-    tilt.addEventListener('touchmove', (e) => {
-      const t = e.touches[0]; if (!t) return;
-      const r = tilt.getBoundingClientRect();
-      tiltPoint = {
-        x: (t.clientX - r.left) / r.width - 0.5,
-        y: (t.clientY - r.top) / r.height - 0.5,
-      };
-      resetQueued = false;
-      scheduleTiltUpdate();
-    }, { passive: true });
-    tilt.addEventListener('touchend', () => {
-      tiltPoint = null;
-      resetQueued = true;
-      scheduleTiltUpdate();
-    });
-  }
 
   // ============== DYNAMIC SOCIALS ==============
   const SOCIAL_LIBRARY = {
@@ -1053,6 +970,13 @@ const TICKET_GIFT_BOX_MARKUP =
 
   function tryResumePendingLocal(shopId) {
     currentQrId = shopId;
+    if (isCardLocked()) {
+      swipeFlipEnabled = false;
+      const flipper = $('#flipper');
+      if (flipper) flipper.classList.remove('flipped');
+      const cta = $('#open-pin-cta');
+      if (cta) cta.classList.add('hidden');
+    }
     const prizeTitle = localStorage.getItem('scanzy_prize_' + shopId) || '';
     state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
     state.phone = localStorage.getItem('scanzy_phone_' + shopId) || '';
@@ -1258,28 +1182,18 @@ const TICKET_GIFT_BOX_MARKUP =
     const flipper = $('#flipper');
     const cta = $('#open-pin-cta');
     if (!flipper) return;
+    if (isCardLocked()) {
+      flipper.classList.remove('flipped');
+      if (cta) cta.classList.add('hidden');
+      return;
+    }
     if (cta) cta.classList.add('hidden');
-    flipper.classList.remove('flip-complete');
     flipper.classList.add('flipped');
     state.phase = 5;
-    let done = false;
-    const onComplete = () => {
-      if (done) return;
-      done = true;
-      flipper.classList.add('flip-complete');
+    setTimeout(() => {
       const pinInput = $('#pin-input');
       if (pinInput) pinInput.focus();
-    };
-    const onEnd = (e) => {
-      if (e.target !== flipper || e.propertyName !== 'transform') return;
-      flipper.removeEventListener('transitionend', onEnd);
-      onComplete();
-    };
-    flipper.addEventListener('transitionend', onEnd);
-    setTimeout(() => {
-      flipper.removeEventListener('transitionend', onEnd);
-      onComplete();
-    }, FLIP_DURATION_MS + 80);
+    }, 260);
   }
 
   // Phase 4 -> 5: Open PIN (flip)
@@ -1289,9 +1203,9 @@ const TICKET_GIFT_BOX_MARKUP =
 
   // Phase 5: Back to offer
   $('#back-to-offer').addEventListener('click', () => {
+    if (isCardLocked()) return;
     haptic(15);
     const flipper = $('#flipper');
-    flipper.classList.remove('flip-complete');
     flipper.classList.remove('flipped');
     $('#open-pin-cta').classList.remove('hidden');
     state.phase = 4;
@@ -1300,46 +1214,73 @@ const TICKET_GIFT_BOX_MARKUP =
   // Swipe to flip (horizontal): left → PIN face, right → offer face (same as CTAs; works with taps)
   const flipStageEl = tilt ? tilt.querySelector('.flip-stage') : null;
   const flipperEl = $('#flipper');
+  let swipeFlipEnabled = true;
   if (flipStageEl && flipperEl) {
-    let swipeStartX = 0;
-    let swipeStartY = 0;
-    let swipeArmed = false;
-    const SWIPE_MIN_PX = 56;
-    flipStageEl.addEventListener('touchstart', (e) => {
-      const t = e.touches[0];
-      if (!t) return;
-      swipeStartX = t.clientX;
-      swipeStartY = t.clientY;
-      swipeArmed = true;
-    }, { passive: true });
-    flipStageEl.addEventListener('touchend', (e) => {
-      if (!swipeArmed) return;
-      swipeArmed = false;
-      const t = e.changedTouches[0];
-      if (!t) return;
-      const dx = t.clientX - swipeStartX;
-      const dy = t.clientY - swipeStartY;
+    let startX = 0;
+    let startY = 0;
+    let armed = false;
+    let stripTO = null;
+
+    function stripShadows() {
+      if (!tilt) return;
+      tilt.classList.add('shadow-strip');
+      if (stripTO) clearTimeout(stripTO);
+      stripTO = setTimeout(() => tilt.classList.remove('shadow-strip'), 600);
+    }
+
+    function startSwipe(x, y) {
+      if (!swipeFlipEnabled || isCardLocked()) return;
+      armed = true;
+      startX = x;
+      startY = y;
+      stripShadows();
+    }
+
+    function endSwipe(x, y) {
+      if (!armed) return;
+      armed = false;
+      if (!swipeFlipEnabled || isCardLocked()) return;
+
+      const dx = x - startX;
+      const dy = y - startY;
       if (Math.abs(dy) > Math.abs(dx) * 1.15) return;
-      if (Math.abs(dx) < SWIPE_MIN_PX) return;
-      const flipped = flipperEl.classList.contains('flipped');
-      if (!flipped && dx < 0) {
+      if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
+
+      const cta = $('#open-pin-cta');
+      if (dx < 0) {
         openPinFace();
-      } else if (flipped && dx > 0) {
+      } else {
         haptic(15);
-        flipperEl.classList.remove('flip-complete');
         flipperEl.classList.remove('flipped');
-        const cta = $('#open-pin-cta');
         if (cta) cta.classList.remove('hidden');
         state.phase = 4;
       }
+    }
+
+    flipStageEl.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      startSwipe(t.clientX, t.clientY);
+    }, { passive: true });
+    flipStageEl.addEventListener('touchend', (e) => {
+      const t = e.changedTouches[0];
+      if (!t) return;
+      endSwipe(t.clientX, t.clientY);
+    }, { passive: true });
+    flipStageEl.addEventListener('mousedown', (e) => {
+      startSwipe(e.clientX, e.clientY);
+    }, { passive: true });
+    flipStageEl.addEventListener('mouseup', (e) => {
+      endSwipe(e.clientX, e.clientY);
     }, { passive: true });
   }
 
   // Phase 5 -> 6: Verify PIN (live: /api/manager verifyShopPin)
   function completeUnlockFlow() {
+    lockCardNow();
+    swipeFlipEnabled = false;
     const openCta = $('#open-pin-cta');
     if (openCta) openCta.classList.add('hidden');
-    $('#flipper').classList.remove('flip-complete');
     $('#flipper').classList.remove('flipped');
     setTimeout(() => {
       const lock = $('#lock-overlay');
@@ -1360,10 +1301,22 @@ const TICKET_GIFT_BOX_MARKUP =
 
   $('#verify-pin').addEventListener('click', () => {
     const verifyBtn = $('#verify-pin');
-    const pinStatus = $('#pin-status');
+    const pinInput = $('#pin-input');
+    let inlineLoader = $('.inline-verify-loader');
     const setVerifying = (isLoading) => {
       if (verifyBtn) verifyBtn.disabled = isLoading;
-      if (pinStatus) pinStatus.classList.toggle('active', isLoading);
+      if (!pinInput) return;
+      if (isLoading) {
+        if (!inlineLoader) {
+          inlineLoader = document.createElement('div');
+          inlineLoader.className = 'inline-verify-loader';
+          inlineLoader.textContent = 'Verifying PIN...';
+          pinInput.insertAdjacentElement('afterend', inlineLoader);
+        }
+      } else if (inlineLoader) {
+        inlineLoader.remove();
+        inlineLoader = null;
+      }
     };
     const v = $('#pin-input').value.trim();
     if (!v || v.length < 2) {
@@ -1390,6 +1343,8 @@ const TICKET_GIFT_BOX_MARKUP =
       .then((result) => {
         setVerifying(false);
         if (result.success === true) {
+          lockCardNow();
+          swipeFlipEnabled = false;
           $('#pin-error').classList.add('hidden');
           $('#pin-input').classList.remove('border-rose-400');
           state.pin = v;
@@ -1436,6 +1391,15 @@ const TICKET_GIFT_BOX_MARKUP =
 
     currentQrId = shopId;
     securityPin = pin;
+    if (isCardLocked()) {
+      swipeFlipEnabled = false;
+      const flipper = $('#flipper');
+      const cta = $('#open-pin-cta');
+      if (flipper) flipper.classList.remove('flipped');
+      if (cta) cta.classList.add('hidden');
+    } else {
+      swipeFlipEnabled = true;
+    }
 
     purgeStaleScanzyCache(shopId);
     let localStatus = localStorage.getItem('scanzy_status_' + shopId);
@@ -1467,17 +1431,5 @@ const TICKET_GIFT_BOX_MARKUP =
         hideLoader();
         showFatal('Network error', 'Please check your connection and try again.');
       });
-  })();
-
-  // PIN verify micro-loader (kept inside existing card content structure)
-  (function attachPinStatusLoader() {
-    const pinErrorEl = $('#pin-error');
-    if (!pinErrorEl || $('#pin-status')) return;
-    const host = document.createElement('div');
-    host.id = 'pin-status';
-    host.className = 'pin-status-loader';
-    host.setAttribute('aria-live', 'polite');
-    host.innerHTML = '<span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-loader-label">Verifying PIN...</span>';
-    pinErrorEl.insertAdjacentElement('afterend', host);
   })();
 })();

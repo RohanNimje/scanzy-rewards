@@ -351,9 +351,6 @@ body {
 #ticket-section:has(#flipper.flipped) .ticket-verify-wrap {
   display: block;
 }
-#ticket-section:has(#flipper.flipped:not(.flip-complete)) .ticket-verify-wrap {
-  display: none;
-}
 
 /* ---------- Back face: PIN entry (matches front ticket chrome) ---------- */
 .ticket--pin-back {
@@ -419,14 +416,6 @@ body {
   display: block;
   margin-top: 0;
 }
-/* .ticket-pin-label-text {
-  display: block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.55);
-} */
 
 .ticket-pin-label-text {
     display: block;
@@ -654,25 +643,10 @@ body {
   align-content: start;
   transform-style: preserve-3d;
   will-change: transform;
-  transition: transform 0.95s cubic-bezier(0.65, 0.0, 0.25, 1);
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
   transform: translateZ(0);
 }
 .flipper.flipped { transform: rotateY(180deg); }
-.flipper .face-back .ticket-pin-mid,
-.flipper .face-back .ticket-pin-error,
-.flipper .face-back #pin-status {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.flipper.flip-complete .face-back .ticket-pin-mid,
-.flipper.flip-complete .face-back .ticket-pin-error,
-.flipper.flip-complete .face-back #pin-status {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateY(0);
-}
 .flipper > .face,
 .flipper > .face-back {
   grid-area: 1 / 1 / 2 / 2;
@@ -682,6 +656,7 @@ body {
 }
 .face {
   position: relative;
+  overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: translateZ(0);
@@ -691,6 +666,7 @@ body {
 }
 .face-back {
   position: relative;
+  overflow: hidden;
   transform: rotateY(180deg) translateZ(0);
   transform-style: preserve-3d;
   display: flex;
@@ -825,6 +801,44 @@ body {
 }
 
 /* No mirror text on flip — face-back already counter-rotated */
+
+.shadow-strip .shadow-elev,
+.shadow-strip .shadow-deep,
+.shadow-strip .ticket,
+.shadow-strip #open-pin-cta {
+  box-shadow: none !important;
+}
+
+.inline-verify-loader {
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(255,255,255,0.86);
+  opacity: 0.6;
+  animation: inlineVerifyPulse 1.05s ease-in-out infinite;
+}
+@keyframes inlineVerifyPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.face::after,
+.face-back::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0) 65%);
+  transform: translateX(-150%);
+  animation: cardShimmer 3s linear infinite;
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+@keyframes cardShimmer {
+  from { transform: translateX(-150%); }
+  to   { transform: translateX(150%); }
+}
 #wheel {
   filter: drop-shadow(0 20px 45px rgba(0,0,0,0.45));
   transform: translateZ(0);
@@ -855,7 +869,7 @@ body {
 /* Hide number input arrows */
 input[type=number]::-webkit-inner-spin-button,
 input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-input[type=number] { -moz-appearance: textfield; }
+input[type=number] { appearance: textfield; -moz-appearance: textfield; }
 
 /* Tap target */
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -913,35 +927,4 @@ button, a { -webkit-tap-highlight-color: transparent; }
 #loader-wrapper.loader-dismissed {
   opacity: 0 !important;
   visibility: hidden !important;
-}
-
-.pin-status-loader {
-  margin-top: 8px;
-  min-height: 18px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: rgba(255,255,255,0.86);
-  opacity: 0;
-  transition: opacity 0.18s ease;
-}
-.pin-status-loader.active { opacity: 1; }
-.pin-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.9);
-  animation: pinDotPulse 0.95s ease-in-out infinite;
-}
-.pin-dot:nth-child(2) { animation-delay: 0.14s; }
-.pin-dot:nth-child(3) { animation-delay: 0.28s; }
-.pin-loader-label {
-  margin-left: 2px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-@keyframes pinDotPulse {
-  0%, 100% { transform: scale(0.8); opacity: 0.35; }
-  50% { transform: scale(1); opacity: 1; }
 }
