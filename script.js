@@ -390,7 +390,7 @@
     return {
       micro: lowTierDevice ? 3 : 6,
       burst: lowTierDevice ? 52 : 130,
-      vipBurst: lowTierDevice ? 88 : 220,
+      vipBurst: lowTierDevice ? 120 : 140,
       stream: lowTierDevice ? 4 : 9,
       spark: lowTierDevice ? 2 : 4,
     };
@@ -1187,6 +1187,10 @@ const TICKET_GIFT_BOX_MARKUP =
       if (cta) cta.classList.add('hidden');
       return;
     }
+    flipper.classList.add('is-animating');
+    const clearAnimating = () => flipper.classList.remove('is-animating');
+    flipper.addEventListener('transitionend', clearAnimating, { once: true });
+    setTimeout(clearAnimating, 700);
     if (cta) cta.classList.add('hidden');
     flipper.classList.add('flipped');
     state.phase = 5;
@@ -1206,6 +1210,10 @@ const TICKET_GIFT_BOX_MARKUP =
     if (isCardLocked()) return;
     haptic(15);
     const flipper = $('#flipper');
+    flipper.classList.add('is-animating');
+    const clearAnimating = () => flipper.classList.remove('is-animating');
+    flipper.addEventListener('transitionend', clearAnimating, { once: true });
+    setTimeout(clearAnimating, 700);
     flipper.classList.remove('flipped');
     $('#open-pin-cta').classList.remove('hidden');
     state.phase = 4;
@@ -1281,8 +1289,10 @@ const TICKET_GIFT_BOX_MARKUP =
     swipeFlipEnabled = false;
     const openCta = $('#open-pin-cta');
     if (openCta) openCta.classList.add('hidden');
-    $('#flipper').classList.remove('flipped');
-    setTimeout(() => {
+    const flipper = $('#flipper');
+    if (flipper) flipper.classList.add('is-animating');
+    const finalizeUnlockUI = () => {
+      if (flipper) flipper.classList.remove('is-animating');
       const lock = $('#lock-overlay');
       if (lock) lock.remove();
       $('#timer-row').classList.remove('hidden');
@@ -1296,7 +1306,23 @@ const TICKET_GIFT_BOX_MARKUP =
       playVIPChord();
       haptic([60, 40, 60, 40, 80, 60, 120]);
       state.phase = 6;
-    }, 950);
+    };
+    if (flipper && flipper.classList.contains('flipped')) {
+      const onFlipDone = (e) => {
+        if (e.target !== flipper || e.propertyName !== 'transform') return;
+        flipper.removeEventListener('transitionend', onFlipDone);
+        finalizeUnlockUI();
+      };
+      flipper.addEventListener('transitionend', onFlipDone);
+      flipper.classList.remove('flipped');
+      setTimeout(() => {
+        flipper.removeEventListener('transitionend', onFlipDone);
+        finalizeUnlockUI();
+      }, 650);
+    } else {
+      if (flipper) flipper.classList.remove('flipped');
+      setTimeout(finalizeUnlockUI, 650);
+    }
   }
 
   $('#verify-pin').addEventListener('click', () => {
