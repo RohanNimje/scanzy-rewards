@@ -151,7 +151,11 @@
 
       <!-- ===== PHASE 4-6: TICKET ===== -->
       <section id="ticket-section" class="phase ticket-section-root">
-        <div class="float-y ticket-float-y">
+        <div id="congrats-text-outer" class="hidden text-center mb-6 px-2 w-full">
+          <h2 class="font-serif-display text-[42px] leading-none text-[#0b1220] drop-shadow-sm animate-bounce-slow">Congratulations!</h2>
+          <p class="text-[12px] font-bold text-slate-500 uppercase tracking-[0.16em] mt-2">You unlocked a premium reward</p>
+        </div>
+        <div class="ticket-float-y">
           <div class="tilt-wrap" id="tilt">
             <div class="flip-stage">
               <div class="flipper" id="flipper">
@@ -174,6 +178,7 @@
 
                       <!-- Reward text side -->
                       <div class="ticket-reward">
+                       
                         <span class="you-won">You won</span>
                         <h3 class="reward-title" id="reward-title">—</h3>
                         <p class="reward-sub" id="reward-sub">Valid only at this store · One-time use</p>

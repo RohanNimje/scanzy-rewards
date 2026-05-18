@@ -12,7 +12,6 @@
     name: '',
     phone: '',
     rating: 0,
-    ratingFinalized: false,
     reward: null,
     pin: '',
     timerEnd: 0,
@@ -20,23 +19,11 @@
     shopReviewUrl: '',
     socialLinks: [],
   };
-  const DEFAULT_SEGMENT_WEIGHTS = [25, 25, 24, 24, 2, 0];
 
   // ============== UTIL ==============
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const haptic = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
-  const SWIPE_THRESHOLD_PX = 40;
-  function cardLockKey() { return currentQrId ? ('card_locked_' + currentQrId) : ''; }
-  function isCardLocked() {
-    const k = cardLockKey();
-    return !!(k && localStorage.getItem(k) === 'true');
-  }
-  function lockCardNow() {
-    const k = cardLockKey();
-    if (!k) return;
-    localStorage.setItem(k, 'true');
-  }
 
   function hideLoader() {
     const loader = $('#loader-wrapper');
@@ -72,18 +59,17 @@
   }
 
   function saveDataToMongoDB(actionType, qrId, name, phone, prize, rating) {
-    const payload = {
-      action: actionType,
-      qrId,
-      name,
-      phone,
-      prize,
-    };
-    if (Number.isFinite(rating)) payload.rating = rating;
     fetch('/api/manager', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        action: actionType,
+        qrId,
+        name,
+        phone,
+        prize,
+        rating: rating || 0,
+      }),
     }).then(r => r.json()).catch(() => {});
   }
 
@@ -384,39 +370,26 @@
   }
 
   // ============== CONFETTI ==============
-  function confettiPreset() {
-    const cores = navigator.hardwareConcurrency || 4;
-    const lowTierDevice = cores <= 4 || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return {
-      micro: lowTierDevice ? 3 : 6,
-      burst: lowTierDevice ? 52 : 130,
-      vipBurst: lowTierDevice ? 120 : 140,
-      stream: lowTierDevice ? 4 : 9,
-      spark: lowTierDevice ? 2 : 4,
-    };
-  }
   function confettiBurst() {
-    const preset = confettiPreset();
     const end = Date.now() + 1400;
     const colors = ['#4f46e5', '#0b1220', '#059669', '#f59e0b', '#e11d48', '#ffffff'];
     (function frame() {
-      confetti({ particleCount: preset.micro, angle: 60, spread: 70, startVelocity: 55, origin: { x: 0, y: 0.7 }, colors });
-      confetti({ particleCount: preset.micro, angle: 120, spread: 70, startVelocity: 55, origin: { x: 1, y: 0.7 }, colors });
+      confetti({ particleCount: 6, angle: 60, spread: 70, startVelocity: 55, origin: { x: 0, y: 0.7 }, colors });
+      confetti({ particleCount: 6, angle: 120, spread: 70, startVelocity: 55, origin: { x: 1, y: 0.7 }, colors });
       if (Date.now() < end) requestAnimationFrame(frame);
     })();
-    confetti({ particleCount: preset.burst, spread: 100, origin: { y: 0.6 }, colors });
+    confetti({ particleCount: 130, spread: 100, origin: { y: 0.6 }, colors });
   }
   function confettiVIP() {
-    const preset = confettiPreset();
     const colors = ['#4f46e5', '#0b1220', '#059669', '#f59e0b', '#e11d48', '#ffffff', '#a78bfa'];
     const duration = 2400;
     const end = Date.now() + duration;
     // Big initial blast
-    confetti({ particleCount: preset.vipBurst, spread: 160, startVelocity: 65, origin: { y: 0.55 }, colors });
+    confetti({ particleCount: 220, spread: 160, startVelocity: 65, origin: { y: 0.55 }, colors });
     (function frame() {
-      confetti({ particleCount: preset.stream, angle: 60, spread: 80, startVelocity: 60, origin: { x: 0, y: 0.65 }, colors });
-      confetti({ particleCount: preset.stream, angle: 120, spread: 80, startVelocity: 60, origin: { x: 1, y: 0.65 }, colors });
-      confetti({ particleCount: preset.spark, spread: 360, startVelocity: 30, origin: { x: 0.5, y: 0.4 }, colors, scalar: 1.2 });
+      confetti({ particleCount: 9, angle: 60, spread: 80, startVelocity: 60, origin: { x: 0, y: 0.65 }, colors });
+      confetti({ particleCount: 9, angle: 120, spread: 80, startVelocity: 60, origin: { x: 1, y: 0.65 }, colors });
+      confetti({ particleCount: 4, spread: 360, startVelocity: 30, origin: { x: 0.5, y: 0.4 }, colors, scalar: 1.2 });
       if (Date.now() < end) requestAnimationFrame(frame);
     })();
   }
@@ -424,12 +397,12 @@
   // ============== WHEEL (default 6 segments; API can replace via applyLiveOffersToSegments) ==============
   const OFFER_WHEEL_COLORS = ['#0f172a', '#5b21b6', '#065f46', '#3730a3', '#9f1239', '#b45309'];
   let SEGMENTS = [
-    { label: '₹50 OFF',     color: '#0f172a', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[0], reward: { title: '₹50 OFF',      sub: 'On purchases above ₹299',     category: 'discount'  } },
-    { label: 'FREE GIFT',   color: '#5b21b6', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[1], reward: { title: 'Free Gift',    sub: 'Surprise gift at the counter', category: 'gift'      } },
-    { label: '10% OFF',     color: '#065f46', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[2], reward: { title: '10% OFF',      sub: 'On your entire bill today',    category: 'discount'  } },
-    { label: 'ICE CREAM',   color: '#3730a3', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[3], reward: { title: 'Free Ice Cream', sub: 'Any single scoop · on us',   category: 'ice-cream' } },
-    { label: '₹100 OFF',    color: '#9f1239', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[4], reward: { title: '₹100 OFF',     sub: 'On purchases above ₹499',     category: 'discount'  } },
-    { label: 'FREE COFFEE', color: '#b45309', text: '#ffffff', weight: DEFAULT_SEGMENT_WEIGHTS[5], reward: { title: 'Free Coffee',  sub: 'Any small beverage, on us',   category: 'coffee'    } },
+    { label: '₹50 OFF',     color: '#0f172a', text: '#ffffff', reward: { title: '₹50 OFF',      sub: 'On purchases above ₹299',     category: 'discount'  } },
+    { label: 'FREE GIFT',   color: '#5b21b6', text: '#ffffff', reward: { title: 'Free Gift',    sub: 'Surprise gift at the counter', category: 'gift'      } },
+    { label: '10% OFF',     color: '#065f46', text: '#ffffff', reward: { title: '10% OFF',      sub: 'On your entire bill today',    category: 'discount'  } },
+    { label: 'ICE CREAM',   color: '#3730a3', text: '#ffffff', reward: { title: 'Free Ice Cream', sub: 'Any single scoop · on us',   category: 'ice-cream' } },
+    { label: '₹100 OFF',    color: '#9f1239', text: '#ffffff', reward: { title: '₹100 OFF',     sub: 'On purchases above ₹499',     category: 'discount'  } },
+    { label: 'FREE COFFEE', color: '#b45309', text: '#ffffff', reward: { title: 'Free Coffee',  sub: 'Any small beverage, on us',   category: 'coffee'    } },
   ];
 
   function guessCategoryFromLabel(text) {
@@ -456,15 +429,10 @@
         },
       };
     });
-    if (SEGMENTS.length === DEFAULT_SEGMENT_WEIGHTS.length) {
-      SEGMENTS.forEach((segment, i) => {
-        segment.weight = DEFAULT_SEGMENT_WEIGHTS[i];
-      });
-    }
   }
 
   function segmentUsesWeights() {
-    return SEGMENTS.some((s) => s.weight != null && Number(s.weight) >= 0);
+    return SEGMENTS.some((s) => s.weight != null && Number(s.weight) > 0);
   }
 
   function pickSpinIndex() {
@@ -473,7 +441,7 @@
     }
     const pool = [];
     SEGMENTS.forEach((s, i) => {
-      const w = Math.max(0, Math.floor(Number(s.weight)) || 0);
+      const w = Math.max(1, Math.floor(Number(s.weight)) || 1);
       for (let k = 0; k < w; k++) pool.push(i);
     });
     if (!pool.length) return Math.floor(Math.random() * SEGMENTS.length);
@@ -540,36 +508,18 @@
       wctx.stroke();
 
       // Premium crisp label
-
       wctx.save();
-      
-      // 1. Boundary Clipping: Text ko sirf apne segment ke andar restrict karne ke liye path banaya
-      wctx.beginPath();
-      wctx.moveTo(CX, CY);
-      wctx.arc(CX, CY, R, a0, a0 + seg);
-      wctx.closePath();
-      wctx.clip(); // Ab is path ke bahar text kabhi ja hi nahi sakta!
-
-      // 2. Aapka exact favorite old rendering logic
       wctx.translate(CX, CY);
       wctx.rotate(a0 + seg / 2);
       wctx.textAlign = 'right';
       wctx.textBaseline = 'middle';
       wctx.fillStyle = s.text;
-      
-      // STRICTLY 30px BOLD (No size scaling, no horizontal squeezing!)
       wctx.font = '800 30px Inter';
-      
       wctx.shadowColor = 'rgba(0,0,0,0.45)';
       wctx.shadowBlur = 6;
       wctx.shadowOffsetY = 2;
-      
-      // Exact same text placement and alignment
       wctx.fillText(s.label, R - 38, 0);
-      
       wctx.restore();
-     
-   
     });
 
     // ── Top vignette (subtle) ────────────────────────────────────
@@ -664,9 +614,9 @@
     const finalRot = startRot - (startRot % (Math.PI * 2)) + Math.PI * 2 * turns + targetMod;
     const totalDelta = finalRot - startRot;
 
-    const duration = 7000;
+    const duration = 5200;
     const t0 = performance.now();
-    function ease(t) { return 1 - Math.pow(1 - t, 5); } // easeOutQuint
+    function ease(t) { return 1 - Math.pow(1 - t, 4); }
     let lastSegIndex = -1;
 
     function frame(now) {
@@ -696,7 +646,7 @@
           localStorage.setItem('scanzy_name_' + currentQrId, state.name || '');
           localStorage.setItem('scanzy_phone_' + currentQrId, state.phone || '');
           localStorage.setItem('scanzy_saved_at_' + currentQrId, String(Date.now()));
-          saveDataToMongoDB('spin', currentQrId, state.name, state.phone, state.reward.title, state.ratingFinalized ? state.rating : undefined);
+          saveDataToMongoDB('spin', currentQrId, state.name, state.phone, state.reward.title, 0);
         }
         callback && callback(winSeg);
       }
@@ -725,8 +675,36 @@
     state.timerInt = setInterval(tick, 1000);
   }
 
-  // ============== TICKET (swipe-only flip; no continuous move math) ==============
+  // ============== TICKET PARALLAX ==============
   const tilt = $('#tilt');
+  function applyTilt(x, y) {
+    if (!tilt) return;
+    const rx = (-y * 10).toFixed(2);
+    const ry = ( x * 14).toFixed(2);
+    const tz = '6px';
+    tilt.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${tz})`;
+  }
+  function resetTilt() {
+    if (!tilt) return;
+    tilt.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0)';
+  }
+  if (tilt) {
+    tilt.addEventListener('mousemove', (e) => {
+      const r = tilt.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      applyTilt(x, y);
+    });
+    tilt.addEventListener('mouseleave', resetTilt);
+    tilt.addEventListener('touchmove', (e) => {
+      const t = e.touches[0]; if (!t) return;
+      const r = tilt.getBoundingClientRect();
+      const x = (t.clientX - r.left) / r.width - 0.5;
+      const y = (t.clientY - r.top) / r.height - 0.5;
+      applyTilt(x, y);
+    }, { passive: true });
+    tilt.addEventListener('touchend', resetTilt);
+  }
 
   // ============== DYNAMIC SOCIALS ==============
   const SOCIAL_LIBRARY = {
@@ -842,61 +820,18 @@ window.renderDynamicSocials = function renderDynamicSocials(linksArray) {
 const TICKET_GIFT_BOX_MARKUP =
   '<img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1777962468/White-gift-box-with-red-bow-premium-vector-PNG_2_irnzqc.png" class="ticket-gift-img" alt="Premium Gift Box">';
   /** Premium dark gradient endpoints — each ticket render picks one pair at random */
-  // const PREMIUM_TICKET_GRADIENTS = [
-  //   { bg: '#6d28d9', bg2: '#1e1b4b' },  /* deep violet → midnight blue */
-  //   { bg: '#047857', bg2: '#064e3b' },   /* dark emerald → forest */
-  //   { bg: '#be123c', bg2: '#292524' },   /* ruby → charcoal slate */
-  //   { bg: '#ca8a04', bg2: '#451a03' },   /* rich gold → dark brown */
-  //   { bg: '#4338ca', bg2: '#1e293b' },   /* indigo → deep slate */
-  //   { bg: '#6b21a8', bg2: '#312e81' },   /* royal purple → ink indigo */
-  // ];
-
   const PREMIUM_TICKET_GRADIENTS = [
-    // 1. Fiery Sunset (Orange to Dark Rust) - Ekdum vibrant aur alag
-    { bg: '#c2410c', bg2: '#431407' }, 
-    
-    // 2. Midnight Emerald (Rich Green to Forest) - Paisa aur luxury ka feel
-    { bg: '#047857', bg2: '#022c22' }, 
-    
-    // 3. Royal Magenta (Deep Pink/Ruby to Charcoal) - Modern aur flashy
-    { bg: '#be123c', bg2: '#4c0519' }, 
-    
-    // 4. Exclusive Gold (Amber Gold to Dark Chocolate) - VIP/Premium feel
-    { bg: '#b45309', bg2: '#291c0a' }, 
-    
-    // 5. Ocean Depth (Bright Cyan/Blue to Deep Navy) - Saaf aur cool
-    { bg: '#0369a1', bg2: '#082f49' }, 
-    
-    // 6. Ultra Violet (Pure Purple to Ink Black) - Mystical aur deep
-    { bg: '#69a51a', bg2: '#3883a1' }, 
-
-    { bg: '#100603', bg2: '#dbddde' },
-    
-];
-
-  // function pickRandomPremiumGradient() {
-  //   const pool = PREMIUM_TICKET_GRADIENTS;
-  //   return pool[Math.floor(Math.random() * pool.length)];
-  // }
+    { bg: '#6d28d9', bg2: '#1e1b4b' },  /* deep violet → midnight blue */
+    { bg: '#047857', bg2: '#064e3b' },   /* dark emerald → forest */
+    { bg: '#be123c', bg2: '#292524' },   /* ruby → charcoal slate */
+    { bg: '#ca8a04', bg2: '#451a03' },   /* rich gold → dark brown */
+    { bg: '#4338ca', bg2: '#1e293b' },   /* indigo → deep slate */
+    { bg: '#6b21a8', bg2: '#312e81' },   /* royal purple → ink indigo */
+  ];
 
   function pickRandomPremiumGradient() {
     const pool = PREMIUM_TICKET_GRADIENTS;
-    
-    // Pichla color index browser ki memory se nikalo
-    let lastIndex = parseInt(localStorage.getItem('scanzy_last_gradient') || '-1', 10);
-    
-    // Naya random color chuno
-    let newIndex = Math.floor(Math.random() * pool.length);
-    
-    // SMART LOGIC: Agar naya color pichle wale jaisa hi nikal aaya, toh usko badlo
-    while (newIndex === lastIndex) {
-      newIndex = Math.floor(Math.random() * pool.length);
-    }
-    
-    // Naye color ko yaad rakhne ke liye save kar lo
-    localStorage.setItem('scanzy_last_gradient', String(newIndex));
-    
-    return pool[newIndex];
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   const CATEGORY_THEMES = {
@@ -970,13 +905,6 @@ const TICKET_GIFT_BOX_MARKUP =
 
   function tryResumePendingLocal(shopId) {
     currentQrId = shopId;
-    if (isCardLocked()) {
-      swipeFlipEnabled = false;
-      const flipper = $('#flipper');
-      if (flipper) flipper.classList.remove('flipped');
-      const cta = $('#open-pin-cta');
-      if (cta) cta.classList.add('hidden');
-    }
     const prizeTitle = localStorage.getItem('scanzy_prize_' + shopId) || '';
     state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
     state.phone = localStorage.getItem('scanzy_phone_' + shopId) || '';
@@ -1107,18 +1035,15 @@ const TICKET_GIFT_BOX_MARKUP =
   const ratingLabels = ['Tap to rate','Could be better','It was okay','Pretty good!','Great experience','Loved it!'];
   $$('#stars .star').forEach(btn => {
     btn.addEventListener('mouseenter', () => {
-      if (state.ratingFinalized) return;
       const v = +btn.dataset.v;
       $$('#stars .star').forEach((s, i) => s.classList.toggle('active', i < v));
       $('#rating-label').textContent = ratingLabels[v];
     });
     btn.addEventListener('mouseleave', () => {
-      if (state.ratingFinalized) return;
       $$('#stars .star').forEach((s, i) => s.classList.toggle('active', i < chosenRating));
       $('#rating-label').textContent = ratingLabels[chosenRating];
     });
     btn.addEventListener('click', () => {
-      if (state.ratingFinalized) return;
       chosenRating = +btn.dataset.v;
       state.rating = chosenRating;
       $$('#stars .star').forEach((s, i) => s.classList.toggle('active', i < chosenRating));
@@ -1129,8 +1054,7 @@ const TICKET_GIFT_BOX_MARKUP =
   });
 
   $('#submit-rating').addEventListener('click', () => {
-    if (state.ratingFinalized || !state.rating) return;
-    state.ratingFinalized = true;
+    if (!state.rating) return;
     haptic([20, 30, 60]);
     // Apply category-specific theme + art to the ticket
     applyTicketTheme(state.reward.category || 'discount');
@@ -1147,6 +1071,12 @@ const TICKET_GIFT_BOX_MARKUP =
     // Transition to Phase 4
     showPhase(4);
     // CELEBRATION #1
+    // Bada wala Congratulations Text Phase 4 mein ON karo
+    const cTextOuter = document.getElementById('congrats-text-outer');
+    if(cTextOuter) {
+       cTextOuter.classList.remove('hidden');
+       cTextOuter.classList.add('fade-in');
+    }
     setTimeout(() => {
       confettiBurst();
       playSuccessChord();
@@ -1164,10 +1094,6 @@ const TICKET_GIFT_BOX_MARKUP =
         }),
       }).catch(() => {});
     }
-    const submitBtn = $('#submit-rating');
-    if (submitBtn) submitBtn.disabled = true;
-    const starsWrap = $('#stars');
-    if (starsWrap) starsWrap.classList.add('pointer-events-none');
 
     renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
 
@@ -1176,41 +1102,20 @@ const TICKET_GIFT_BOX_MARKUP =
     }
   });
 
-  function openPinFace() {
-    ensureAudio();
-    haptic(20);
-    const flipper = $('#flipper');
-    const cta = $('#open-pin-cta');
-    if (!flipper) return;
-    if (isCardLocked()) {
-      flipper.classList.remove('flipped');
-      if (cta) cta.classList.add('hidden');
-      return;
-    }
-    flipper.classList.add('is-animating');
-    const clearAnimating = () => flipper.classList.remove('is-animating');
-    flipper.addEventListener('transitionend', clearAnimating, { once: true });
-    setTimeout(clearAnimating, 700);
-    if (cta) cta.classList.add('hidden');
-    flipper.classList.add('flipped');
-    state.phase = 5;
-  }
-
   // Phase 4 -> 5: Open PIN (flip)
   $('#open-pin-cta').addEventListener('click', () => {
-    openPinFace();
+    ensureAudio();
+    haptic(20);
+    $('#flipper').classList.add('flipped');
+    $('#open-pin-cta').classList.add('hidden');
+    state.phase = 5;
+    setTimeout(() => $('#pin-input').focus(), 600);
   });
 
   // Phase 5: Back to offer
   $('#back-to-offer').addEventListener('click', () => {
-    if (isCardLocked()) return;
     haptic(15);
-    const flipper = $('#flipper');
-    flipper.classList.add('is-animating');
-    const clearAnimating = () => flipper.classList.remove('is-animating');
-    flipper.addEventListener('transitionend', clearAnimating, { once: true });
-    setTimeout(clearAnimating, 700);
-    flipper.classList.remove('flipped');
+    $('#flipper').classList.remove('flipped');
     $('#open-pin-cta').classList.remove('hidden');
     state.phase = 4;
   });
@@ -1218,81 +1123,121 @@ const TICKET_GIFT_BOX_MARKUP =
   // Swipe to flip (horizontal): left → PIN face, right → offer face (same as CTAs; works with taps)
   const flipStageEl = tilt ? tilt.querySelector('.flip-stage') : null;
   const flipperEl = $('#flipper');
-  let swipeFlipEnabled = true;
   if (flipStageEl && flipperEl) {
-    let startX = 0;
-    let startY = 0;
-    let armed = false;
-    let stripTO = null;
-
-    function stripShadows() {
-      if (!tilt) return;
-      tilt.classList.add('shadow-strip');
-      if (stripTO) clearTimeout(stripTO);
-      stripTO = setTimeout(() => tilt.classList.remove('shadow-strip'), 600);
-    }
-
-    function startSwipe(x, y) {
-      if (!swipeFlipEnabled || isCardLocked()) return;
-      armed = true;
-      startX = x;
-      startY = y;
-      stripShadows();
-    }
-
-    function endSwipe(x, y) {
-      if (!armed) return;
-      armed = false;
-      if (!swipeFlipEnabled || isCardLocked()) return;
-
-      const dx = x - startX;
-      const dy = y - startY;
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeArmed = false;
+    const SWIPE_MIN_PX = 56;
+    flipStageEl.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      if (!t) return;
+      swipeStartX = t.clientX;
+      swipeStartY = t.clientY;
+      swipeArmed = true;
+    }, { passive: true });
+    flipStageEl.addEventListener('touchend', (e) => {
+      if (!swipeArmed) return;
+      swipeArmed = false;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - swipeStartX;
+      const dy = t.clientY - swipeStartY;
       if (Math.abs(dy) > Math.abs(dx) * 1.15) return;
-      if (Math.abs(dx) < SWIPE_THRESHOLD_PX) return;
-
-      const cta = $('#open-pin-cta');
-      if (dx < 0) {
-        openPinFace();
-      } else {
+      if (Math.abs(dx) < SWIPE_MIN_PX) return;
+      const flipped = flipperEl.classList.contains('flipped');
+      if (!flipped && dx < 0) {
+        ensureAudio();
+        haptic(20);
+        flipperEl.classList.add('flipped');
+        const cta = $('#open-pin-cta');
+        if (cta) cta.classList.add('hidden');
+        state.phase = 5;
+        setTimeout(() => {
+          const pi = $('#pin-input');
+          if (pi) pi.focus();
+        }, 450);
+      } else if (flipped && dx > 0) {
         haptic(15);
         flipperEl.classList.remove('flipped');
+        const cta = $('#open-pin-cta');
         if (cta) cta.classList.remove('hidden');
         state.phase = 4;
       }
-    }
-
-    flipStageEl.addEventListener('touchstart', (e) => {
-      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
-      const t = e.touches[0];
-      if (!t) return;
-      startSwipe(t.clientX, t.clientY);
-    }, { passive: true });
-    flipStageEl.addEventListener('touchend', (e) => {
-      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
-      const t = e.changedTouches[0];
-      if (!t) return;
-      endSwipe(t.clientX, t.clientY);
-    }, { passive: true });
-    flipStageEl.addEventListener('mousedown', (e) => {
-      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
-      startSwipe(e.clientX, e.clientY);
-    }, { passive: true });
-    flipStageEl.addEventListener('mouseup', (e) => {
-      if (e.target.closest('input, button, a, textarea, [role="button"]')) return;
-      endSwipe(e.clientX, e.clientY);
     }, { passive: true });
   }
 
-  // Phase 5 -> 6: Verify PIN (live: /api/manager verifyShopPin)
+  // // Phase 5 -> 6: Verify PIN (live: /api/manager verifyShopPin)
+  // function completeUnlockFlow() {
+  //   const openCta = $('#open-pin-cta');
+  //   if (openCta) openCta.classList.add('hidden');
+  //   $('#flipper').classList.remove('flipped');
+  //   setTimeout(() => {
+  //     const lock = $('#lock-overlay');
+  //     if (lock) lock.remove();
+  //     $('#timer-row').classList.remove('hidden');
+  //     $('#timer-row').classList.add('flex', 'fade-in');
+  //     const footerRow = $('#footer-row');
+  //     if (footerRow) footerRow.classList.add('hidden');
+  //     $('#unlocked-info').classList.remove('hidden');
+  //     $('#unlocked-info').classList.add('fade-in');
+  //     startCountdown(5 * 60 * 1000);
+  //     confettiVIP();
+  //     playVIPChord();
+  //     haptic([60, 40, 60, 40, 80, 60, 120]);
+  //     state.phase = 6;
+  //   }, 950);
+  // }
+
+  // $('#verify-pin').addEventListener('click', () => {
+  //   const v = $('#pin-input').value.trim();
+  //   if (!v || v.length < 2) {
+  //     $('#pin-error').textContent = 'PIN required to unlock your reward.';
+  //     $('#pin-error').classList.remove('hidden');
+  //     $('#pin-input').classList.add('border-rose-400');
+  //     haptic([10, 40, 10]);
+  //     return;
+  //   }
+
+  //   if (!currentQrId) {
+  //     $('#pin-error').classList.add('hidden');
+  //     $('#pin-input').classList.remove('border-rose-400');
+  //     state.pin = v;
+  //     completeUnlockFlow();
+  //     return;
+  //   }
+
+  //   fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
+  //     .then((res) => res.json())
+  //     .then((result) => {
+  //       if (result.success === true) {
+  //         $('#pin-error').classList.add('hidden');
+  //         $('#pin-input').classList.remove('border-rose-400');
+  //         state.pin = v;
+  //         localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
+  //         saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.rating);
+  //         completeUnlockFlow();
+  //       } else {
+  //         $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
+  //         $('#pin-error').classList.remove('hidden');
+  //         $('#pin-input').classList.add('border-rose-400');
+  //         haptic([100, 50, 100]);
+  //       }
+  //     })
+  //     .catch(() => {
+  //       $('#pin-error').textContent = 'Network error. Try again.';
+  //       $('#pin-error').classList.remove('hidden');
+  //     });
+  // });
+
+
+  // Phase 5 -> 6: Verify PIN (Lag-Free Sequence)
   function completeUnlockFlow() {
-    lockCardNow();
-    swipeFlipEnabled = false;
     const openCta = $('#open-pin-cta');
     if (openCta) openCta.classList.add('hidden');
-    const flipper = $('#flipper');
-    if (flipper) flipper.classList.add('is-animating');
-    const finalizeUnlockUI = () => {
-      if (flipper) flipper.classList.remove('is-animating');
+    $('#flipper').classList.remove('flipped');
+    
+    // 950ms delay: Pehle card ghusega, phir naye animations aayenge
+    setTimeout(() => {
       const lock = $('#lock-overlay');
       if (lock) lock.remove();
       $('#timer-row').classList.remove('hidden');
@@ -1301,42 +1246,42 @@ const TICKET_GIFT_BOX_MARKUP =
       if (footerRow) footerRow.classList.add('hidden');
       $('#unlocked-info').classList.remove('hidden');
       $('#unlocked-info').classList.add('fade-in');
+      
+      // Bada wala Congratulations Text ON karo
+      // const cTextOuter = document.getElementById('congrats-text-outer');
+      // if(cTextOuter) {
+      //    cTextOuter.classList.remove('hidden');
+      //    cTextOuter.classList.add('fade-in');
+      // }
+
       startCountdown(5 * 60 * 1000);
       confettiVIP();
       playVIPChord();
       haptic([60, 40, 60, 40, 80, 60, 120]);
       state.phase = 6;
-    };
-    if (flipper && flipper.classList.contains('flipped')) {
-      const onFlipDone = (e) => {
-        if (e.target !== flipper || e.propertyName !== 'transform') return;
-        flipper.removeEventListener('transitionend', onFlipDone);
-        finalizeUnlockUI();
-      };
-      flipper.addEventListener('transitionend', onFlipDone);
-      flipper.classList.remove('flipped');
-      setTimeout(() => {
-        flipper.removeEventListener('transitionend', onFlipDone);
-        finalizeUnlockUI();
-      }, 300);
-    } else {
-      if (flipper) flipper.classList.remove('flipped');
-      setTimeout(finalizeUnlockUI, 300);
-    }
+    }, 950); 
   }
 
   $('#verify-pin').addEventListener('click', () => {
     const verifyBtn = $('#verify-pin');
     const pinInput = $('#pin-input');
     let inlineLoader = $('.inline-verify-loader');
+
+    // LOADING ANIMATION LOGIC
     const setVerifying = (isLoading) => {
-      if (verifyBtn) verifyBtn.disabled = isLoading;
+      if (verifyBtn) {
+          verifyBtn.disabled = isLoading;
+          // Button ke andar Spinner aur text change
+          verifyBtn.innerHTML = isLoading 
+            ? '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-[#1c1917]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Verifying...' 
+            : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify & Unlock';
+      }
       if (!pinInput) return;
       if (isLoading) {
         if (!inlineLoader) {
           inlineLoader = document.createElement('div');
           inlineLoader.className = 'inline-verify-loader';
-          inlineLoader.textContent = 'Verifying PIN...';
+          inlineLoader.textContent = 'Checking secure PIN...';
           pinInput.insertAdjacentElement('afterend', inlineLoader);
         }
       } else if (inlineLoader) {
@@ -1344,56 +1289,61 @@ const TICKET_GIFT_BOX_MARKUP =
         inlineLoader = null;
       }
     };
-    const v = $('#pin-input').value.trim();
+
+    const v = pinInput.value.trim();
+    
+    // 1. ZABARDASTI KEYBOARD BAND KARO (CPU BACHAO)
+    if(pinInput) pinInput.blur();
+
     if (!v || v.length < 2) {
       $('#pin-error').textContent = 'PIN required to unlock your reward.';
       $('#pin-error').classList.remove('hidden');
-      $('#pin-input').classList.add('border-rose-400');
+      pinInput.classList.add('border-rose-400');
       haptic([10, 40, 10]);
-      setVerifying(false);
-      return;
-    }
-    pinInput.blur();
-
-    if (!currentQrId) {
-      $('#pin-error').classList.add('hidden');
-      $('#pin-input').classList.remove('border-rose-400');
-      state.pin = v;
-      setVerifying(false);
-      completeUnlockFlow();
       return;
     }
 
-    setVerifying(true);
-    fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
-      .then((res) => res.json())
-      .then((result) => {
-        if (result.success === true) {
-          lockCardNow();
-          swipeFlipEnabled = false;
-          $('#pin-error').classList.add('hidden');
-          $('#pin-input').classList.remove('border-rose-400');
-          state.pin = v;
-          localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
-          saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.ratingFinalized ? state.rating : undefined);
-          setTimeout(() => {
-            setVerifying(false);
+    setVerifying(true); // LOADING CHALU KARDIA
+
+    // 2. 400ms WAIT KARO TAaKI KEYBOARD PURA NICHE CHALA JAYE
+    setTimeout(() => {
+      if (!currentQrId) {
+        $('#pin-error').classList.add('hidden');
+        pinInput.classList.remove('border-rose-400');
+        state.pin = v;
+        setVerifying(false); // LOADING BAND
+        completeUnlockFlow();
+        return;
+      }
+
+      fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
+        .then((res) => res.json())
+        .then((result) => {
+          if (result.success === true) {
+            $('#pin-error').classList.add('hidden');
+            pinInput.classList.remove('border-rose-400');
+            state.pin = v;
+            localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
+            saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.rating);
+            setVerifying(false); // LOADING BAND
             completeUnlockFlow();
-          }, 300);
-        } else {
-          setVerifying(false);
-          $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
+          } else {
+            setVerifying(false); // LOADING BAND
+            $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
+            $('#pin-error').classList.remove('hidden');
+            pinInput.classList.add('border-rose-400');
+            haptic([100, 50, 100]);
+          }
+        })
+        .catch(() => {
+          setVerifying(false); // LOADING BAND
+          $('#pin-error').textContent = 'Network error. Try again.';
           $('#pin-error').classList.remove('hidden');
-          $('#pin-input').classList.add('border-rose-400');
-          haptic([100, 50, 100]);
-        }
-      })
-      .catch(() => {
-        setVerifying(false);
-        $('#pin-error').textContent = 'Network error. Try again.';
-        $('#pin-error').classList.remove('hidden');
-      });
+        });
+    }, 400); 
   });
+
+
 
   // Resize-aware wheel size for retina sharpness
   function resizeWheel() {
@@ -1421,15 +1371,6 @@ const TICKET_GIFT_BOX_MARKUP =
 
     currentQrId = shopId;
     securityPin = pin;
-    if (isCardLocked()) {
-      swipeFlipEnabled = false;
-      const flipper = $('#flipper');
-      const cta = $('#open-pin-cta');
-      if (flipper) flipper.classList.remove('flipped');
-      if (cta) cta.classList.add('hidden');
-    } else {
-      swipeFlipEnabled = true;
-    }
 
     purgeStaleScanzyCache(shopId);
     let localStatus = localStorage.getItem('scanzy_status_' + shopId);
