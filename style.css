@@ -979,3 +979,28 @@ button, a { -webkit-tap-highlight-color: transparent; }
   pointer-events: auto !important;
   transform-style: preserve-3d !important;
 }
+
+/* --- PREMIUM SINGLE LINE RESPONSIVE TYPOGRAPHY --- */
+#congrats-text-outer p, 
+.ticket-status-sub, 
+#unlocked-text {
+    white-space: nowrap !important; /* Force to stay on a single line */
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    text-transform: uppercase !important; 
+    letter-spacing: 0.12em !important; /* Premium character space spacing */
+    font-size: clamp(10px, 2.8vw, 12px) !important; /* Dynamic scale fluid text: Ab kabhi nahi katega! */
+    width: 100% !important;
+    display: block !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    text-align: center !important;
+}
+
+/* Base text layout structure balance */
+#congrats-text-outer {
+    width: 100% !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+}

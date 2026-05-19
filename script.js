@@ -103,49 +103,6 @@
     }).catch(() => {});
   }
 
-  // function showSponsorBanner(sponsorsList) {
-  //   const titleEl = $('#sponsor-title-text');
-  //   const subEl = $('#sponsor-sub-text');
-  //   const visitEl = $('#sponsor-visit-btn');
-  //   const iconSlot = $('#sponsor-icon-slot');
-  //   if (!titleEl || !visitEl) return;
-  //   if (!sponsorsList || !sponsorsList.length) return;
-
-  //   let lastIndex = localStorage.getItem('smartSpinAdIndex');
-  //   let adIndex;
-  //   if (lastIndex !== null) {
-  //     adIndex = (parseInt(lastIndex, 10) + 1) % sponsorsList.length;
-  //   } else {
-  //     adIndex = (parseInt(currentQrId, 10) || 1) % sponsorsList.length;
-  //   }
-  //   localStorage.setItem('smartSpinAdIndex', String(adIndex));
-  //   const ad = sponsorsList[adIndex];
-
-  //   titleEl.textContent = ad.name || 'Partner';
-  //   if (subEl) subEl.textContent = 'Tap Visit to explore this partner.';
-  //   visitEl.setAttribute('href', ad.redirectUrl || '#');
-
-  //   if (iconSlot && ad.imageUrl) {
-  //     iconSlot.textContent = '';
-  //     const img = document.createElement('img');
-  //     img.src = ad.imageUrl;
-  //     img.alt = '';
-  //     img.className = 'w-full h-full object-cover rounded-xl';
-  //     iconSlot.appendChild(img);
-  //   }
-
-  //   if (!sponsorHasViewed) {
-  //     trackSponsorEvent(ad.name, 'Viewed');
-  //     sponsorHasViewed = true;
-  //   }
-  //   visitEl.onclick = () => {
-  //     if (!sponsorHasClicked) {
-  //       trackSponsorEvent(ad.name, 'Clicked');
-  //       sponsorHasClicked = true;
-  //     }
-  //   };
-  // }
-
  function showSponsorBanner(sponsorsList) {
     const titleEl = $('#sponsor-title-text');
     const subEl = $('#sponsor-sub-text');
@@ -236,54 +193,88 @@
     });
   }
 
-  // ============== PHASE CONTROL ==============
-  function showPhase(n) {
-    state.phase = n;
-    $$('.phase').forEach(p => p.classList.remove('active'));
+// ============== PHASE CONTROL (CLEAN & EXACT STATE LOCK) ==============
+function showPhase(n) {
+  state.phase = n;
+  $$('.phase').forEach(p => p.classList.remove('active'));
+  
+  // Toggling simple hidden classes, NO fixed CSS heights
+  const expView = $('#sponsor-expanded-view');
+  const cmpView = $('#sponsor-compact-view');
+  if(n >= 4) {
+    if(expView) expView.classList.remove('hidden');
+    if(cmpView) cmpView.classList.add('hidden');
+  } else {
+    if(expView) expView.classList.add('hidden');
+    if(cmpView) cmpView.classList.remove('hidden');
+  }
+
+  const wheelStage = $('#wheel-stage');
+  if (n === 1) {
+    wheelStage.classList.remove('hidden');
+    wheelStage.classList.add('wheel-blurred');
+    wheelStage.classList.remove('wheel-sharp');
+    $('#phase-1').classList.add('active');
+  } else if (n === 2) {
+    wheelStage.classList.remove('hidden');
+    wheelStage.classList.add('wheel-sharp');
+    wheelStage.classList.remove('wheel-blurred');
+    $('#phase-2').classList.add('active');
+  } else if (n === 3) {
+    wheelStage.classList.remove('hidden');
+    wheelStage.classList.add('wheel-blurred');
+    wheelStage.classList.remove('wheel-sharp');
+    $('#phase-3').classList.add('active');
+  } else if (n >= 4) {
+    wheelStage.classList.add('hidden');
+    $('#ticket-section').classList.add('active');
     
-    // NEW: Toggling simple hidden classes, NO fixed CSS heights
-    const expView = $('#sponsor-expanded-view');
-    const cmpView = $('#sponsor-compact-view');
-    if(n >= 4) {
-      if(expView) expView.classList.remove('hidden');
-      if(cmpView) cmpView.classList.add('hidden');
-    } else {
-      if(expView) expView.classList.add('hidden');
-      if(cmpView) cmpView.classList.remove('hidden');
+    // Enforce Congratulations Text Visibility
+    const congratsOuter = document.getElementById('congrats-text-outer');
+    if (congratsOuter) {
+      congratsOuter.classList.remove('hidden');
+      congratsOuter.style.display = 'block'; 
     }
 
-    const wheelStage = $('#wheel-stage');
-    if (n === 1) {
-      wheelStage.classList.remove('hidden');
-      wheelStage.classList.add('wheel-blurred');
-      wheelStage.classList.remove('wheel-sharp');
-      $('#phase-1').classList.add('active');
-    } else if (n === 2) {
-      wheelStage.classList.remove('hidden');
-      wheelStage.classList.add('wheel-sharp');
-      wheelStage.classList.remove('wheel-blurred');
-      $('#phase-2').classList.add('active');
-    } else if (n === 3) {
-      wheelStage.classList.remove('hidden');
-      wheelStage.classList.add('wheel-blurred');
-      wheelStage.classList.remove('wheel-sharp');
-      $('#phase-3').classList.add('active');
-    } else if (n >= 4) {
-      wheelStage.classList.add('hidden');
-      $('#ticket-section').classList.add('active');
-    }
-
-    const dock = $('#socials-dock');
-    if (n >= 4) {
-      if (dock.classList.contains('hidden')) {
-        dock.classList.remove('hidden');
-        dock.classList.add('slide-up');
+    // Exact matching according to line 156 (h2) and line 157 (p)
+    const cTitle = document.querySelector('#congrats-text-outer h2');
+    const cSub = document.querySelector('#congrats-text-outer p');
+    
+    // Strict Check: Green text sirf tabhi aayega jab sach mein localStorage mein timer active ho chuka ho
+    const hasTimerStarted = !!localStorage.getItem('scanzy_timer_start_' + currentQrId);
+    
+    if (isCardLocked() && hasTimerStarted) {
+      if (cTitle) cTitle.textContent = "Congratulations!"; // NO EMOJI AT ALL
+      if (cSub) {
+        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+        cSub.style.color = '#1e293b'; // Premium Dark Mint Green
+        cSub.style.fontWeight = '800';
+        cSub.style.whiteSpace = 'nowrap';
       }
     } else {
-      dock.classList.add('hidden');
-      dock.classList.remove('slide-up');
+      // Review ke baad normal Phase 4 text (Chahe jitni baar refresh karo yahi rahega jab tak pin na dale)
+      if (cTitle) cTitle.textContent = "Congratulations!"; 
+      if (cSub) {
+        cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
+        cSub.style.color = ''; // Resets back to original HTML style
+        cSub.style.fontWeight = '';
+        cSub.style.whiteSpace = '';
+      }
     }
   }
+
+  const dock = $('#socials-dock');
+  if (n >= 4) {
+    if (dock.classList.contains('hidden')) {
+      dock.classList.remove('hidden');
+      dock.classList.add('slide-up');
+    }
+  } else {
+    dock.classList.add('hidden');
+    dock.classList.remove('slide-up');
+  }
+}
+
 
   // ============== AUDIO (live.js Web Audio: tick / win / click + v0 chords) ==============
   let audioContext = null;
@@ -1028,47 +1019,6 @@ const TICKET_GIFT_BOX_MARKUP =
     resizeWheel();
   }
 
-  // ============== EVENTS ==============
-  // Phase 1: Form
-  // $('#entry-form').addEventListener('submit', (e) => {
-  //   e.preventDefault();
-  //   const name = $('#f-name').value.trim();$('#verify-pin').addEventListener('click', () => {
-  //   const phone = $('#f-phone').value.trim();
-  //   if (!name || phone.length < 10) {
-  //     haptic([10, 40, 10]);
-  //     $('#f-name').classList.toggle('border-rose-400', !name);
-  //     $('#f-phone').classList.toggle('border-rose-400', phone.length < 10);
-  //     return;
-  //   }
-  //   ensureAudio();
-  //   playClickSound();
-  //   state.name = name;
-  //   state.phone = phone;
-  //   // Fade out form
-  //   const p1 = $('#phase-1');
-  //   p1.classList.add('fade-out');
-  //   setTimeout(() => {
-  //     p1.classList.remove('fade-out');
-  //     showPhase(2);
-  //     haptic(20);
-  //     // Auto spin shortly after wheel snaps into focus
-  //     setTimeout(() => {
-  //       spin((winSeg) => {
-  //         haptic([30, 50, 30]);
-  //         // Auto popup rating
-  //         setTimeout(() => showPhase(3), 600);
-  //       });
-  //     }, 700);
-  //   }, 420);
-  // });
-
-  // // Phase 1: phone digits only
-  // $('#f-phone').addEventListener('input', (e) => {
-  //   e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
-  // });
-
-
-
   // Phase 1: Form (Fixed & Formatted)
   $('#entry-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1264,13 +1214,18 @@ const TICKET_GIFT_BOX_MARKUP =
       if (footerRow) footerRow.classList.add('hidden');
       $('#unlocked-info').classList.remove('hidden');
       $('#unlocked-info').classList.add('fade-in');
-      
-      // Bada wala Congratulations Text ON karo
-      // const cTextOuter = document.getElementById('congrats-text-outer');
-      // if(cTextOuter) {
-      //    cTextOuter.classList.remove('hidden');
-      //    cTextOuter.classList.add('fade-in');
-      // }
+
+      // --- INSTANT TEXT TRANSITION ON ANIMATION COMPLETE ---
+      const cTitle = document.querySelector('#congrats-text-outer h2');
+      const cSub = document.querySelector('#congrats-text-outer p');
+      if (cTitle) cTitle.textContent = "Congratulations!";
+      if (cSub) {
+        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+        cSub.style.color = '#1e293b'; // Premium Luxurious Mint
+        cSub.style.fontWeight = '800';
+        cSub.style.whiteSpace = 'nowrap';
+      }
+      // -----------------------------------------------------
 
       startCountdown(5 * 60 * 1000);
       confettiVIP();
@@ -1279,90 +1234,6 @@ const TICKET_GIFT_BOX_MARKUP =
       state.phase = 6;
     }, 950); 
   }
-
-  // $('#verify-pin').addEventListener('click', () => {
-  //   const verifyBtn = $('#verify-pin');
-  //   const pinInput = $('#pin-input');
-  //   let inlineLoader = $('.inline-verify-loader');
-
-  //   // LOADING ANIMATION LOGIC
-  //   const setVerifying = (isLoading) => {
-  //     if (verifyBtn) {
-  //         verifyBtn.disabled = isLoading;
-  //         // Button ke andar Spinner aur text change
-  //         verifyBtn.innerHTML = isLoading 
-  //           ? '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-[#1c1917]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Verifying...' 
-  //           : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify & Unlock';
-  //     }
-  //     if (!pinInput) return;
-  //     if (isLoading) {
-  //       if (!inlineLoader) {
-  //         inlineLoader = document.createElement('div');
-  //         inlineLoader.className = 'inline-verify-loader';
-  //         inlineLoader.textContent = 'Checking secure PIN...';
-  //         pinInput.insertAdjacentElement('afterend', inlineLoader);
-  //       }
-  //     } else if (inlineLoader) {
-  //       inlineLoader.remove();
-  //       inlineLoader = null;
-  //     }
-  //   };
-
-  //   const v = pinInput.value.trim();
-    
-  //   // 1. ZABARDASTI KEYBOARD BAND KARO (CPU BACHAO)
-  //   if(pinInput) pinInput.blur();
-
-  //   if (!v || v.length < 2) {
-  //     $('#pin-error').textContent = 'PIN required to unlock your reward.';
-  //     $('#pin-error').classList.remove('hidden');
-  //     pinInput.classList.add('border-rose-400');
-  //     haptic([10, 40, 10]);
-  //     return;
-  //   }
-
-  //   setVerifying(true); // LOADING CHALU KARDIA
-
-  //   // 2. 400ms WAIT KARO TAaKI KEYBOARD PURA NICHE CHALA JAYE
-  //   setTimeout(() => {
-  //     if (!currentQrId) {
-  //       $('#pin-error').classList.add('hidden');
-  //       pinInput.classList.remove('border-rose-400');
-  //       state.pin = v;
-  //       setVerifying(false); // LOADING BAND
-  //       completeUnlockFlow();
-  //       return;
-  //     }
-
-  //     fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
-  //       .then((res) => res.json())
-  //       .then((result) => {
-  //         if (result.success === true) {
-  //           lockCardNow();
-  //           swipeFlipEnabled = false;
-  //           $('#pin-error').classList.add('hidden');
-  //           pinInput.classList.remove('border-rose-400');
-  //           state.pin = v;
-  //           localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
-  //           saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.rating);
-  //           setVerifying(false); // LOADING BAND
-  //           completeUnlockFlow();
-  //         } else {
-  //           setVerifying(false); // LOADING BAND
-  //           $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
-  //           $('#pin-error').classList.remove('hidden');
-  //           pinInput.classList.add('border-rose-400');
-  //           haptic([100, 50, 100]);
-  //         }
-  //       })
-  //       .catch(() => {
-  //         setVerifying(false); // LOADING BAND
-  //         $('#pin-error').textContent = 'Network error. Try again.';
-  //         $('#pin-error').classList.remove('hidden');
-  //       });
-  //   }, 400); 
-  // });
-
 
   $('#verify-pin').addEventListener('click', () => {
     const verifyBtn = $('#verify-pin');
