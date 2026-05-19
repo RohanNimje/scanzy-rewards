@@ -967,3 +967,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
     display: none !important;
     animation: none !important;
 }
+
+/* --- CRORE USER SCALE: CLICK SYSTEM DEPTH FIX --- */
+#pin-input {
+  position: relative !important;
+  z-index: 99999 !important;
+  pointer-events: auto !important;
+  transform: translateZ(50px) !important;
+}
+.ticket--pin-back, .ticket-pin-inner, .ticket-pin-mid, .ticket-pin-label {
+  pointer-events: auto !important;
+  transform-style: preserve-3d !important;
+}

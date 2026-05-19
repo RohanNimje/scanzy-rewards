@@ -25,6 +25,8 @@
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const haptic = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
+  let swipeFlipEnabled = true;
+
   // ---> YAHAN SE ADD KARO (Locking Utilities) <---
   function cardLockKey() { return currentQrId ? ('card_locked_' + currentQrId) : ''; }
   function isCardLocked() {
@@ -1028,6 +1030,46 @@ const TICKET_GIFT_BOX_MARKUP =
 
   // ============== EVENTS ==============
   // Phase 1: Form
+  // $('#entry-form').addEventListener('submit', (e) => {
+  //   e.preventDefault();
+  //   const name = $('#f-name').value.trim();$('#verify-pin').addEventListener('click', () => {
+  //   const phone = $('#f-phone').value.trim();
+  //   if (!name || phone.length < 10) {
+  //     haptic([10, 40, 10]);
+  //     $('#f-name').classList.toggle('border-rose-400', !name);
+  //     $('#f-phone').classList.toggle('border-rose-400', phone.length < 10);
+  //     return;
+  //   }
+  //   ensureAudio();
+  //   playClickSound();
+  //   state.name = name;
+  //   state.phone = phone;
+  //   // Fade out form
+  //   const p1 = $('#phase-1');
+  //   p1.classList.add('fade-out');
+  //   setTimeout(() => {
+  //     p1.classList.remove('fade-out');
+  //     showPhase(2);
+  //     haptic(20);
+  //     // Auto spin shortly after wheel snaps into focus
+  //     setTimeout(() => {
+  //       spin((winSeg) => {
+  //         haptic([30, 50, 30]);
+  //         // Auto popup rating
+  //         setTimeout(() => showPhase(3), 600);
+  //       });
+  //     }, 700);
+  //   }, 420);
+  // });
+
+  // // Phase 1: phone digits only
+  // $('#f-phone').addEventListener('input', (e) => {
+  //   e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+  // });
+
+
+
+  // Phase 1: Form (Fixed & Formatted)
   $('#entry-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = $('#f-name').value.trim();
@@ -1042,6 +1084,7 @@ const TICKET_GIFT_BOX_MARKUP =
     playClickSound();
     state.name = name;
     state.phone = phone;
+    
     // Fade out form
     const p1 = $('#phase-1');
     p1.classList.add('fade-out');
@@ -1145,7 +1188,7 @@ const TICKET_GIFT_BOX_MARKUP =
     $('#flipper').classList.add('flipped');
     $('#open-pin-cta').classList.add('hidden');
     state.phase = 5;
-    setTimeout(() => $('#pin-input').focus(), 600);
+    // setTimeout(() => $('#pin-input').focus(), 600);
   });
 
   // Phase 5: Back to offer
@@ -1173,9 +1216,10 @@ const TICKET_GIFT_BOX_MARKUP =
       swipeArmed = true;
     }, { passive: true });
     flipStageEl.addEventListener('touchend', (e) => {
-      if (isCardLocked()) return;
+      // if (isCardLocked()) return;
       if (!swipeArmed) return;
       swipeArmed = false;
+      if (!swipeFlipEnabled || isCardLocked()) return;
       const t = e.changedTouches[0];
       if (!t) return;
       const dx = t.clientX - swipeStartX;
@@ -1190,10 +1234,10 @@ const TICKET_GIFT_BOX_MARKUP =
         const cta = $('#open-pin-cta');
         if (cta) cta.classList.add('hidden');
         state.phase = 5;
-        setTimeout(() => {
-          const pi = $('#pin-input');
-          if (pi) pi.focus();
-        }, 450);
+        // setTimeout(() => {
+        //   const pi = $('#pin-input');
+        //   if (pi) pi.focus();
+        // }, 450);
       } else if (flipped && dx > 0) {
         haptic(15);
         flipperEl.classList.remove('flipped');
@@ -1236,6 +1280,90 @@ const TICKET_GIFT_BOX_MARKUP =
     }, 950); 
   }
 
+  // $('#verify-pin').addEventListener('click', () => {
+  //   const verifyBtn = $('#verify-pin');
+  //   const pinInput = $('#pin-input');
+  //   let inlineLoader = $('.inline-verify-loader');
+
+  //   // LOADING ANIMATION LOGIC
+  //   const setVerifying = (isLoading) => {
+  //     if (verifyBtn) {
+  //         verifyBtn.disabled = isLoading;
+  //         // Button ke andar Spinner aur text change
+  //         verifyBtn.innerHTML = isLoading 
+  //           ? '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-[#1c1917]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Verifying...' 
+  //           : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify & Unlock';
+  //     }
+  //     if (!pinInput) return;
+  //     if (isLoading) {
+  //       if (!inlineLoader) {
+  //         inlineLoader = document.createElement('div');
+  //         inlineLoader.className = 'inline-verify-loader';
+  //         inlineLoader.textContent = 'Checking secure PIN...';
+  //         pinInput.insertAdjacentElement('afterend', inlineLoader);
+  //       }
+  //     } else if (inlineLoader) {
+  //       inlineLoader.remove();
+  //       inlineLoader = null;
+  //     }
+  //   };
+
+  //   const v = pinInput.value.trim();
+    
+  //   // 1. ZABARDASTI KEYBOARD BAND KARO (CPU BACHAO)
+  //   if(pinInput) pinInput.blur();
+
+  //   if (!v || v.length < 2) {
+  //     $('#pin-error').textContent = 'PIN required to unlock your reward.';
+  //     $('#pin-error').classList.remove('hidden');
+  //     pinInput.classList.add('border-rose-400');
+  //     haptic([10, 40, 10]);
+  //     return;
+  //   }
+
+  //   setVerifying(true); // LOADING CHALU KARDIA
+
+  //   // 2. 400ms WAIT KARO TAaKI KEYBOARD PURA NICHE CHALA JAYE
+  //   setTimeout(() => {
+  //     if (!currentQrId) {
+  //       $('#pin-error').classList.add('hidden');
+  //       pinInput.classList.remove('border-rose-400');
+  //       state.pin = v;
+  //       setVerifying(false); // LOADING BAND
+  //       completeUnlockFlow();
+  //       return;
+  //     }
+
+  //     fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
+  //       .then((res) => res.json())
+  //       .then((result) => {
+  //         if (result.success === true) {
+  //           lockCardNow();
+  //           swipeFlipEnabled = false;
+  //           $('#pin-error').classList.add('hidden');
+  //           pinInput.classList.remove('border-rose-400');
+  //           state.pin = v;
+  //           localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
+  //           saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.rating);
+  //           setVerifying(false); // LOADING BAND
+  //           completeUnlockFlow();
+  //         } else {
+  //           setVerifying(false); // LOADING BAND
+  //           $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
+  //           $('#pin-error').classList.remove('hidden');
+  //           pinInput.classList.add('border-rose-400');
+  //           haptic([100, 50, 100]);
+  //         }
+  //       })
+  //       .catch(() => {
+  //         setVerifying(false); // LOADING BAND
+  //         $('#pin-error').textContent = 'Network error. Try again.';
+  //         $('#pin-error').classList.remove('hidden');
+  //       });
+  //   }, 400); 
+  // });
+
+
   $('#verify-pin').addEventListener('click', () => {
     const verifyBtn = $('#verify-pin');
     const pinInput = $('#pin-input');
@@ -1245,7 +1373,6 @@ const TICKET_GIFT_BOX_MARKUP =
     const setVerifying = (isLoading) => {
       if (verifyBtn) {
           verifyBtn.disabled = isLoading;
-          // Button ke andar Spinner aur text change
           verifyBtn.innerHTML = isLoading 
             ? '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-[#1c1917]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Verifying...' 
             : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify & Unlock';
@@ -1266,7 +1393,7 @@ const TICKET_GIFT_BOX_MARKUP =
 
     const v = pinInput.value.trim();
     
-    // 1. ZABARDASTI KEYBOARD BAND KARO (CPU BACHAO)
+    // KEYBOARD BAND KARO
     if(pinInput) pinInput.blur();
 
     if (!v || v.length < 2) {
@@ -1277,47 +1404,45 @@ const TICKET_GIFT_BOX_MARKUP =
       return;
     }
 
-    setVerifying(true); // LOADING CHALU KARDIA
+    setVerifying(true); // LOADING CHALU
 
-    // 2. 400ms WAIT KARO TAaKI KEYBOARD PURA NICHE CHALA JAYE
-    setTimeout(() => {
-      if (!currentQrId) {
-        $('#pin-error').classList.add('hidden');
-        pinInput.classList.remove('border-rose-400');
-        state.pin = v;
-        setVerifying(false); // LOADING BAND
-        completeUnlockFlow();
-        return;
-      }
+    if (!currentQrId) {
+      $('#pin-error').classList.add('hidden');
+      pinInput.classList.remove('border-rose-400');
+      state.pin = v;
+      setVerifying(false);
+      completeUnlockFlow();
+      return;
+    }
 
-      fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
-        .then((res) => res.json())
-        .then((result) => {
-          if (result.success === true) {
-            lockCardNow();
-            $('#pin-error').classList.add('hidden');
-            pinInput.classList.remove('border-rose-400');
-            state.pin = v;
-            localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
-            saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.rating);
-            setVerifying(false); // LOADING BAND
-            completeUnlockFlow();
-          } else {
-            setVerifying(false); // LOADING BAND
-            $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
-            $('#pin-error').classList.remove('hidden');
-            pinInput.classList.add('border-rose-400');
-            haptic([100, 50, 100]);
-          }
-        })
-        .catch(() => {
-          setVerifying(false); // LOADING BAND
-          $('#pin-error').textContent = 'Network error. Try again.';
+    // DIRECT FETCH (NO TIMEOUT OBSTACLE)
+    fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
+      .then((res) => res.json())
+      .then((result) => {
+        if (result.success === true) {
+          lockCardNow(); // LOCK SECURE STAY
+          swipeFlipEnabled = false;
+          $('#pin-error').classList.add('hidden');
+          pinInput.classList.remove('border-rose-400');
+          state.pin = v;
+          localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
+          saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.ratingFinalized ? state.rating : undefined);
+          setVerifying(false);
+          completeUnlockFlow();
+        } else {
+          setVerifying(false);
+          $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
           $('#pin-error').classList.remove('hidden');
-        });
-    }, 400); 
+          pinInput.classList.add('border-rose-400');
+          haptic([100, 50, 100]);
+        }
+      })
+      .catch(() => {
+        setVerifying(false);
+        $('#pin-error').textContent = 'Network error. Try again.';
+        $('#pin-error').classList.remove('hidden');
+      });
   });
-
 
 
   // Resize-aware wheel size for retina sharpness
