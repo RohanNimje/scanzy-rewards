@@ -193,7 +193,7 @@
     });
   }
 
-// ============== PHASE CONTROL (CLEAN & EXACT STATE LOCK) ==============
+// ============== PHASE CONTROL (FIXED FOR BUTTON VISIBILITY) ==============
 function showPhase(n) {
   state.phase = n;
   $$('.phase').forEach(p => p.classList.remove('active'));
@@ -229,34 +229,32 @@ function showPhase(n) {
     wheelStage.classList.add('hidden');
     $('#ticket-section').classList.add('active');
     
-    // Enforce Congratulations Text Visibility
+    // Enforce Congratulations Text Visibility Always
     const congratsOuter = document.getElementById('congrats-text-outer');
     if (congratsOuter) {
       congratsOuter.classList.remove('hidden');
       congratsOuter.style.display = 'block'; 
     }
 
-    // Exact matching according to line 156 (h2) and line 157 (p)
+    // Exact matching tags according to line 156 (h2) and line 157 (p)
     const cTitle = document.querySelector('#congrats-text-outer h2');
     const cSub = document.querySelector('#congrats-text-outer p');
     
-    // Strict Check: Green text sirf tabhi aayega jab sach mein localStorage mein timer active ho chuka ho
-    const hasTimerStarted = !!localStorage.getItem('scanzy_timer_start_' + currentQrId);
-    
-    if (isCardLocked() && hasTimerStarted) {
-      if (cTitle) cTitle.textContent = "Congratulations!"; // NO EMOJI AT ALL
+    // Pure clean state verification check
+    if (isCardLocked()) {
+      if (cTitle) cTitle.textContent = "Congratulations!";
       if (cSub) {
         cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        cSub.style.color = '#1e293b'; // Premium Dark Mint Green
+        cSub.style.color = '#0f766e'; // Premium Corporate Slate Teal Palette
         cSub.style.fontWeight = '800';
         cSub.style.whiteSpace = 'nowrap';
       }
     } else {
-      // Review ke baad normal Phase 4 text (Chahe jitni baar refresh karo yahi rahega jab tak pin na dale)
+      // Review ke baad normal initial Phase 4 text
       if (cTitle) cTitle.textContent = "Congratulations!"; 
       if (cSub) {
         cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
-        cSub.style.color = ''; // Resets back to original HTML style
+        cSub.style.color = ''; 
         cSub.style.fontWeight = '';
         cSub.style.whiteSpace = '';
       }
