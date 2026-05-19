@@ -25,6 +25,19 @@
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
   const haptic = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
+  // ---> YAHAN SE ADD KARO (Locking Utilities) <---
+  function cardLockKey() { return currentQrId ? ('card_locked_' + currentQrId) : ''; }
+  function isCardLocked() {
+    const k = cardLockKey();
+    return !!(k && localStorage.getItem(k) === 'true');
+  }
+  function lockCardNow() {
+    const k = cardLockKey();
+    if (!k) return;
+    localStorage.setItem(k, 'true');
+  }
+  // ---> YAHAN TAK <---
+
   function hideLoader() {
     const loader = $('#loader-wrapper');
     if (!loader) return;
@@ -507,19 +520,35 @@
       wctx.lineWidth = 6;
       wctx.stroke();
 
-      // Premium crisp label
+
       wctx.save();
+      
+      // 1. Boundary Clipping: Text ko sirf apne segment ke andar restrict karne ke liye path banaya
+      wctx.beginPath();
+      wctx.moveTo(CX, CY);
+      wctx.arc(CX, CY, R, a0, a0 + seg);
+      wctx.closePath();
+      wctx.clip(); // Ab is path ke bahar text kabhi ja hi nahi sakta!
+
+      // 2. Aapka exact favorite old rendering logic
       wctx.translate(CX, CY);
       wctx.rotate(a0 + seg / 2);
       wctx.textAlign = 'right';
       wctx.textBaseline = 'middle';
       wctx.fillStyle = s.text;
+      
+      // STRICTLY 30px BOLD (No size scaling, no horizontal squeezing!)
       wctx.font = '800 30px Inter';
+      
       wctx.shadowColor = 'rgba(0,0,0,0.45)';
       wctx.shadowBlur = 6;
       wctx.shadowOffsetY = 2;
+      
+      // Exact same text placement and alignment
       wctx.fillText(s.label, R - 38, 0);
+      
       wctx.restore();
+      
     });
 
     // ── Top vignette (subtle) ────────────────────────────────────
@@ -950,7 +979,13 @@ const TICKET_GIFT_BOX_MARKUP =
     showPhase(4);
     renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
     const cta = $('#open-pin-cta');
-    if (cta) cta.classList.remove('hidden');
+    if (cta) {
+      if (isCardLocked()) {
+        cta.classList.add('hidden');
+      } else {
+        cta.classList.remove('hidden');
+      }
+    }
   }
 
   function handleCheckUrlData(data) {
@@ -1104,6 +1139,7 @@ const TICKET_GIFT_BOX_MARKUP =
 
   // Phase 4 -> 5: Open PIN (flip)
   $('#open-pin-cta').addEventListener('click', () => {
+    if (isCardLocked()) return;
     ensureAudio();
     haptic(20);
     $('#flipper').classList.add('flipped');
@@ -1114,6 +1150,7 @@ const TICKET_GIFT_BOX_MARKUP =
 
   // Phase 5: Back to offer
   $('#back-to-offer').addEventListener('click', () => {
+    if (isCardLocked()) return;
     haptic(15);
     $('#flipper').classList.remove('flipped');
     $('#open-pin-cta').classList.remove('hidden');
@@ -1136,6 +1173,7 @@ const TICKET_GIFT_BOX_MARKUP =
       swipeArmed = true;
     }, { passive: true });
     flipStageEl.addEventListener('touchend', (e) => {
+      if (isCardLocked()) return;
       if (!swipeArmed) return;
       swipeArmed = false;
       const t = e.changedTouches[0];
@@ -1165,70 +1203,6 @@ const TICKET_GIFT_BOX_MARKUP =
       }
     }, { passive: true });
   }
-
-  // // Phase 5 -> 6: Verify PIN (live: /api/manager verifyShopPin)
-  // function completeUnlockFlow() {
-  //   const openCta = $('#open-pin-cta');
-  //   if (openCta) openCta.classList.add('hidden');
-  //   $('#flipper').classList.remove('flipped');
-  //   setTimeout(() => {
-  //     const lock = $('#lock-overlay');
-  //     if (lock) lock.remove();
-  //     $('#timer-row').classList.remove('hidden');
-  //     $('#timer-row').classList.add('flex', 'fade-in');
-  //     const footerRow = $('#footer-row');
-  //     if (footerRow) footerRow.classList.add('hidden');
-  //     $('#unlocked-info').classList.remove('hidden');
-  //     $('#unlocked-info').classList.add('fade-in');
-  //     startCountdown(5 * 60 * 1000);
-  //     confettiVIP();
-  //     playVIPChord();
-  //     haptic([60, 40, 60, 40, 80, 60, 120]);
-  //     state.phase = 6;
-  //   }, 950);
-  // }
-
-  // $('#verify-pin').addEventListener('click', () => {
-  //   const v = $('#pin-input').value.trim();
-  //   if (!v || v.length < 2) {
-  //     $('#pin-error').textContent = 'PIN required to unlock your reward.';
-  //     $('#pin-error').classList.remove('hidden');
-  //     $('#pin-input').classList.add('border-rose-400');
-  //     haptic([10, 40, 10]);
-  //     return;
-  //   }
-
-  //   if (!currentQrId) {
-  //     $('#pin-error').classList.add('hidden');
-  //     $('#pin-input').classList.remove('border-rose-400');
-  //     state.pin = v;
-  //     completeUnlockFlow();
-  //     return;
-  //   }
-
-  //   fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
-  //     .then((res) => res.json())
-  //     .then((result) => {
-  //       if (result.success === true) {
-  //         $('#pin-error').classList.add('hidden');
-  //         $('#pin-input').classList.remove('border-rose-400');
-  //         state.pin = v;
-  //         localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
-  //         saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.rating);
-  //         completeUnlockFlow();
-  //       } else {
-  //         $('#pin-error').textContent = 'Incorrect PIN. Please check the standee.';
-  //         $('#pin-error').classList.remove('hidden');
-  //         $('#pin-input').classList.add('border-rose-400');
-  //         haptic([100, 50, 100]);
-  //       }
-  //     })
-  //     .catch(() => {
-  //       $('#pin-error').textContent = 'Network error. Try again.';
-  //       $('#pin-error').classList.remove('hidden');
-  //     });
-  // });
-
 
   // Phase 5 -> 6: Verify PIN (Lag-Free Sequence)
   function completeUnlockFlow() {
@@ -1320,6 +1294,7 @@ const TICKET_GIFT_BOX_MARKUP =
         .then((res) => res.json())
         .then((result) => {
           if (result.success === true) {
+            lockCardNow();
             $('#pin-error').classList.add('hidden');
             pinInput.classList.remove('border-rose-400');
             state.pin = v;
