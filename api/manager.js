@@ -476,7 +476,7 @@ module.exports = async function handler(req, res) {
                 {
                     $set: {
                         Status: "Claimed",
-                        Rating: Number(body.rating) || 5
+                        // Rating: Number(body.rating) || 5
                     }
                 }
             );

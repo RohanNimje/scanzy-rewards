@@ -204,6 +204,7 @@
         phone,
         prize,
         rating: rating || 0,
+        // rating: actionType === 'claim' ? undefined : (rating || 0),
       }),
     }).then(r => r.json()).catch(() => {});
   }
@@ -371,23 +372,34 @@ function showPhase(n) {
     const cSub = document.querySelector('#congrats-text-outer p');
     
     // Pure clean state verification check
-    if (isCardLocked()) {
-      if (cTitle) cTitle.textContent = "Congratulations!";
-      if (cSub) {
-        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        cSub.style.color = '#0f766e'; // Premium Corporate Slate Teal Palette
-        cSub.style.fontWeight = '800';
-        cSub.style.whiteSpace = 'nowrap';
-      }
-    } else {
-      // Review ke baad normal initial Phase 4 text
-      if (cTitle) cTitle.textContent = "Congratulations!"; 
-      if (cSub) {
-        cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
-        cSub.style.color = ''; 
-        cSub.style.fontWeight = '';
-        cSub.style.whiteSpace = '';
-      }
+  //   if (isCardLocked()) {
+  //     if (cTitle) cTitle.textContent = "Congratulations!";
+  //     if (cSub) {
+  //       cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+  //       cSub.style.color = '#0f766e'; // Premium Corporate Slate Teal Palette
+  //       cSub.style.fontWeight = '800';
+  //       cSub.style.whiteSpace = 'nowrap';
+  //     }
+  //   } else {
+  //     // Review ke baad normal initial Phase 4 text
+  //     if (cTitle) cTitle.textContent = "Congratulations!"; 
+  //     if (cSub) {
+  //       cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
+  //       cSub.style.color = ''; 
+  //       cSub.style.fontWeight = '';
+  //       cSub.style.whiteSpace = '';
+  //     }
+  //   }
+  // }
+
+  // Review ke baad normal initial Phase 4 text hamesha dikhao. 
+    // Final lock text PIN dalne ke baad 'completeUnlockFlow' se aayega.
+    if (cTitle) cTitle.textContent = "Congratulations!";
+    if (cSub) {
+      cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
+      cSub.style.color = '';
+      cSub.style.fontWeight = '';
+      cSub.style.whiteSpace = '';
     }
   }
 
@@ -1481,7 +1493,9 @@ const TICKET_GIFT_BOX_MARKUP =
           pinInput.classList.remove('border-rose-400');
           state.pin = v;
           localStorage.setItem('scanzy_timer_start_' + currentQrId, String(Date.now()));
-          saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.ratingFinalized ? state.rating : undefined);
+          // saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', state.ratingFinalized ? state.rating : undefined);
+          let realRating = state.rating || parseInt(localStorage.getItem('scanzy_rating_' + currentQrId) || '0', 10);
+          saveDataToMongoDB('claim', currentQrId, state.name, state.phone, state.reward ? state.reward.title : '', realRating);
           setVerifying(false);
           completeUnlockFlow();
         } else {
