@@ -96,6 +96,57 @@
 
   let swipeFlipEnabled = true;
 
+  // ==========================================
+  // 🟢 PHASE 1 SCROLL ARROW HINT (STATE CONTROL)
+  // ==========================================
+  const PHASE1_SCROLL_HIDE_Y = 20;
+  const phase1ScrollHintEl = () => document.getElementById('phase1-scroll-hint');
+  let phase1ScrollListenerAttached = false;
+
+  function hardHidePhase1ScrollHint() {
+    const el = phase1ScrollHintEl();
+    if (!el) return;
+    el.classList.remove('is-visible', 'is-hidden');
+    el.style.display = 'none';
+  }
+
+  function updatePhase1ScrollHintForScroll() {
+    const el = phase1ScrollHintEl();
+    if (!el) return;
+    if (state.phase !== 1) {
+      hardHidePhase1ScrollHint();
+      return;
+    }
+    const shouldHide = (window.scrollY || 0) > PHASE1_SCROLL_HIDE_Y;
+    el.style.display = 'flex';
+    el.classList.toggle('is-visible', !shouldHide);
+    el.classList.toggle('is-hidden', shouldHide);
+  }
+
+  function ensurePhase1ScrollHintListeners() {
+    if (phase1ScrollListenerAttached) return;
+    window.addEventListener('scroll', updatePhase1ScrollHintForScroll, { passive: true });
+    // 🚀 BSS YEH WALA RECTANGLE WAPAS ADD KARNA HAI CLICK KE LIYE
+  const el = document.getElementById('phase1-scroll-hint');
+  if (el) {
+    // 1. Pehle iska pointer event enable karo taaki click pakad sake
+    el.style.pointerEvents = 'auto'; 
+    el.style.cursor = 'pointer';
+
+    // 2. Click karne par smoothly niche scroll karo
+    el.addEventListener('click', function() {
+      window.scrollTo({
+        top: document.body.scrollHeight, // S8 aur M31 par stats ko perfect view mein laane ke liye
+        behavior: 'smooth'
+      });
+    });
+  }
+    phase1ScrollListenerAttached = true;
+  }
+  // ==========================================
+  // 🟢 PHASE 1 SCROLL ARROW HINT END
+  // ==========================================
+
   // ---> YAHAN SE ADD KARO (Locking Utilities) <---
   function cardLockKey() { return currentQrId ? ('card_locked_' + currentQrId) : ''; }
   function isCardLocked() {
@@ -265,7 +316,17 @@
 // ============== PHASE CONTROL (FIXED FOR BUTTON VISIBILITY) ==============
 function showPhase(n) {
   state.phase = n;
+  const appRoot = $('#app');
+  if (appRoot) appRoot.dataset.phase = String(n);
   $$('.phase').forEach(p => p.classList.remove('active'));
+
+  // Phase 1 scroll hint: visible only in Phase 1, never elsewhere.
+  if (n === 1) {
+    ensurePhase1ScrollHintListeners();
+    updatePhase1ScrollHintForScroll();
+  } else {
+    hardHidePhase1ScrollHint();
+  }
   
   // Toggling simple hidden classes, NO fixed CSS heights
   const expView = $('#sponsor-expanded-view');
@@ -918,37 +979,25 @@ const TICKET_GIFT_BOX_MARKUP =
   //   { bg: '#6b21a8', bg2: '#312e81' },   /* royal purple → ink indigo */
   // ];
 
-//   const PREMIUM_TICKET_GRADIENTS = [
-//     // 1. Fiery Sunset (Orange to Dark Rust) - Ekdum vibrant aur alag
-//     { bg: '#c2410c', bg2: '#431407' }, 
-    
-//     // 2. Midnight Emerald (Rich Green to Forest) - Paisa aur luxury ka feel
-//     { bg: '#047857', bg2: '#022c22' }, 
-    
-//     // 3. Royal Magenta (Deep Pink/Ruby to Charcoal) - Modern aur flashy
-//     { bg: '#be123c', bg2: '#4c0519' }, 
-    
-//     // 4. Exclusive Gold (Amber Gold to Dark Chocolate) - VIP/Premium feel
-//     { bg: '#b45309', bg2: '#291c0a' }, 
-    
-//     // 5. Ocean Depth (Bright Cyan/Blue to Deep Navy) - Saaf aur cool
-//     { bg: '#0369a1', bg2: '#082f49' }, 
-    
-//     // 6. Ultra Violet (Pure Purple to Ink Black) - Mystical aur deep
-//     { bg: '#69a51a', bg2: '#3883a1' }, 
+  const PREMIUM_TICKET_GRADIENTS = [
 
-//     { bg: '#100603', bg2: '#c0b8b4' },
+    // 1. Royal Magenta (Deep Pink/Ruby to Charcoal) - Modern aur flashy
+    { bg: '#be123c', bg2: '#4c0519' }, 
     
-// ];
+    // 3. Midnight Emerald (Rich Green to Forest) - Paisa aur luxury ka feel
+    { bg: '#047857', bg2: '#022c22' }, 
+    
+    // 4. Exclusive Gold (Amber Gold to Dark Chocolate) - VIP/Premium feel
+    { bg: '#b45309', bg2: '#291c0a' }, 
+    
+    // 5. Ocean Depth (Bright Cyan/Blue to Deep Navy) - Saaf aur cool
+    { bg: '#0369a1', bg2: '#082f49' }, 
+    
+    // 6. Ultra Violet (Pure Purple to Ink Black) - Mystical aur deep
+    { bg: '#69a51a', bg2: '#3883a1' }, 
 
-
-const PREMIUM_TICKET_GRADIENTS = [
-  { bg: '#FF416C', bg2: '#FF4B2B' }, /* Fiery Sunset (Vibrant Orange/Pink) */
-  { bg: '#0F2027', bg2: '#203A43' }, /* Midnight Obsidian (Deep Charcoal/Teal) */
-  { bg: '#4A00E0', bg2: '#8E2DE2' }, /* Royal Amethyst (Rich Purple/Violet) */
-  { bg: '#11998e', bg2: '#38ef7d' }, /* Emerald Mint (Fresh Green/Teal) */
-  { bg: '#b92b27', bg2: '#1565C0' }, /* Crimson Ocean (Deep Red to Navy Blue) */
-  { bg: '#FDFC47', bg2: '#24FE41' }  /* Cyber Neon (Bright Yellow/Green - Warning: Very Bright) */
+    { bg: '#100603', bg2: '#c0b8b4' },
+    
 ];
 
   function pickRandomPremiumGradient() {
@@ -1155,6 +1204,8 @@ const PREMIUM_TICKET_GRADIENTS = [
   // Phase 1: Form (Fixed & Formatted)
   $('#entry-form').addEventListener('submit', (e) => {
     e.preventDefault();
+    // Hard-hide Phase 1 arrow instantly on CTA (even if user never scrolled).
+    hardHidePhase1ScrollHint();
     const name = $('#f-name').value.trim();
     const phone = $('#f-phone').value.trim();
     if (!name || phone.length < 10) {

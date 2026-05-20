@@ -66,6 +66,135 @@ body {
 .wheel-blurred { filter: blur(18px) saturate(110%); transform: scale(0.94); opacity: 0.85; }
 .wheel-sharp   { filter: blur(0) saturate(100%); transform: scale(1); opacity: 1; }
 
+/* ================================================================== */
+/* PHASE 1: Premium "lock screen" above-the-fold layout               */
+/* ================================================================== */
+#app[data-phase="1"] main.app-main-stage {
+  /* Keep sponsor banner at top; reduce extra bottom padding. */
+  padding-bottom: 1.25rem;
+}
+
+#app[data-phase="1"] #wheel-stage {
+  /* Fluid wheel sizing based on viewport height (short screens shrink). */
+  --wheel-size: clamp(220px, 44dvh, 320px);
+  width: var(--wheel-size) !important;
+  height: var(--wheel-size) !important;
+  margin-top: clamp(0.75rem, 2.2dvh, 1.5rem) !important;
+  margin-bottom: clamp(0.25rem, 1.4dvh, 0.75rem) !important;
+}
+
+#app[data-phase="1"] #wheel {
+  /* Override Tailwind fixed w/h so the canvas scales with the stage. */
+  width: calc(var(--wheel-size) - 20px) !important;
+  height: calc(var(--wheel-size) - 20px) !important;
+}
+
+#app[data-phase="1"] #phase-1.phase.active {
+  /* Pull the card up over the wheel without hiding inputs/CTA. */
+  --card-overlap: clamp(1.5rem, 7.5dvh, 4rem);
+  margin-top: calc(var(--card-overlap) * -1) !important;
+}
+
+#app[data-phase="1"] #phase-1.phase.active > div {
+  /* Card must fit in viewport even on ~700px height devices. */
+  padding: clamp(0.95rem, 3.4vw, 1.5rem) !important;
+  max-height: calc(100dvh - 9.75rem); /* sponsor + wheel breathing room */
+  overflow: hidden;
+}
+
+#app[data-phase="1"] #phase-1 h1.font-serif-display {
+  font-size: clamp(1.65rem, 7.2vw, 2.15rem) !important;
+  line-height: 1.06 !important;
+}
+
+#app[data-phase="1"] #phase-1 p.text-slate-500 {
+  font-size: clamp(0.78rem, 3.15vw, 0.875rem) !important;
+}
+
+#app[data-phase="1"] #entry-form {
+  margin-top: 0.9rem !important;
+  gap: 0.6rem !important;
+}
+
+#app[data-phase="1"] #entry-form input {
+  font-size: 15px;
+  padding-top: 0.72rem !important;
+  padding-bottom: 0.72rem !important;
+}
+
+#app[data-phase="1"] #spin-now-btn {
+  padding-top: 0.85rem !important;
+  padding-bottom: 0.85rem !important;
+  font-size: 15px !important;
+}
+
+/* ================================================================== */
+/* PHASE 1: Apple/Swiggy style scroll arrow hint                       */
+/* ================================================================== */
+.phase1-scroll-hint {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  display: none; /* JS enables only for Phase 1 */
+  align-items: center;
+  justify-content: center;
+  
+  /* ⚡ Naya Indigo color sharp visibility ke liye */
+  color: #4f46e5; 
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  
+  /* ⚡ Premium Indigo Glow taaki white background par chamke */
+  box-shadow:
+    0 8px 24px -6px rgba(99, 102, 241, 0.45),
+    inset 0 1px 0 rgba(255,255,255,0.85);
+    
+  opacity: 1;
+  transition: opacity 220ms ease, transform 220ms ease;
+  pointer-events: auto !important; /* Click listener activate karne ke liye */
+  z-index: 70;
+}
+
+.phase1-scroll-hint svg {
+  display: block;
+}
+
+@keyframes phase1HintBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.96; }
+  50% { transform: translateX(-50%) translateY(6px); opacity: 1; }
+}
+
+#app[data-phase="1"] .phase1-scroll-hint.is-visible {
+  display: flex;
+  animation: phase1HintBounce 1.25s ease-in-out infinite;
+}
+
+#app[data-phase="1"] .phase1-scroll-hint.is-hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app[data-phase="1"] .phase1-scroll-hint.is-visible {
+    animation: none;
+  }
+}
+
+/* Extra-short screens: shrink wheel more, reduce overlap slightly. */
+@media (max-height: 720px) {
+  #app[data-phase="1"] #wheel-stage { --wheel-size: clamp(200px, 40dvh, 290px); }
+  #app[data-phase="1"] #phase-1.phase.active { --card-overlap: clamp(1.1rem, 6.5dvh, 3rem); }
+  #app[data-phase="1"] #phase-1 h1.font-serif-display { font-size: clamp(1.5rem, 7vw, 2rem) !important; }
+  #app[data-phase="1"] #spin-now-btn { padding-top: 0.78rem !important; padding-bottom: 0.78rem !important; }
+}
+
 /* Float */
 @keyframes floatY {
   0%, 100% { transform: translateY(0); }
