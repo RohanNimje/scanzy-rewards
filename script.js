@@ -909,14 +909,47 @@ window.renderDynamicSocials = function renderDynamicSocials(linksArray) {
 const TICKET_GIFT_BOX_MARKUP =
   '<img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1777962468/White-gift-box-with-red-bow-premium-vector-PNG_2_irnzqc.png" class="ticket-gift-img" alt="Premium Gift Box">';
   /** Premium dark gradient endpoints — each ticket render picks one pair at random */
-  const PREMIUM_TICKET_GRADIENTS = [
-    { bg: '#6d28d9', bg2: '#1e1b4b' },  /* deep violet → midnight blue */
-    { bg: '#047857', bg2: '#064e3b' },   /* dark emerald → forest */
-    { bg: '#be123c', bg2: '#292524' },   /* ruby → charcoal slate */
-    { bg: '#ca8a04', bg2: '#451a03' },   /* rich gold → dark brown */
-    { bg: '#4338ca', bg2: '#1e293b' },   /* indigo → deep slate */
-    { bg: '#6b21a8', bg2: '#312e81' },   /* royal purple → ink indigo */
-  ];
+  // const PREMIUM_TICKET_GRADIENTS = [
+  //   { bg: '#6d28d9', bg2: '#1e1b4b' },  /* deep violet → midnight blue */
+  //   { bg: '#047857', bg2: '#064e3b' },   /* dark emerald → forest */
+  //   { bg: '#be123c', bg2: '#292524' },   /* ruby → charcoal slate */
+  //   { bg: '#ca8a04', bg2: '#451a03' },   /* rich gold → dark brown */
+  //   { bg: '#4338ca', bg2: '#1e293b' },   /* indigo → deep slate */
+  //   { bg: '#6b21a8', bg2: '#312e81' },   /* royal purple → ink indigo */
+  // ];
+
+//   const PREMIUM_TICKET_GRADIENTS = [
+//     // 1. Fiery Sunset (Orange to Dark Rust) - Ekdum vibrant aur alag
+//     { bg: '#c2410c', bg2: '#431407' }, 
+    
+//     // 2. Midnight Emerald (Rich Green to Forest) - Paisa aur luxury ka feel
+//     { bg: '#047857', bg2: '#022c22' }, 
+    
+//     // 3. Royal Magenta (Deep Pink/Ruby to Charcoal) - Modern aur flashy
+//     { bg: '#be123c', bg2: '#4c0519' }, 
+    
+//     // 4. Exclusive Gold (Amber Gold to Dark Chocolate) - VIP/Premium feel
+//     { bg: '#b45309', bg2: '#291c0a' }, 
+    
+//     // 5. Ocean Depth (Bright Cyan/Blue to Deep Navy) - Saaf aur cool
+//     { bg: '#0369a1', bg2: '#082f49' }, 
+    
+//     // 6. Ultra Violet (Pure Purple to Ink Black) - Mystical aur deep
+//     { bg: '#69a51a', bg2: '#3883a1' }, 
+
+//     { bg: '#100603', bg2: '#c0b8b4' },
+    
+// ];
+
+
+const PREMIUM_TICKET_GRADIENTS = [
+  { bg: '#FF416C', bg2: '#FF4B2B' }, /* Fiery Sunset (Vibrant Orange/Pink) */
+  { bg: '#0F2027', bg2: '#203A43' }, /* Midnight Obsidian (Deep Charcoal/Teal) */
+  { bg: '#4A00E0', bg2: '#8E2DE2' }, /* Royal Amethyst (Rich Purple/Violet) */
+  { bg: '#11998e', bg2: '#38ef7d' }, /* Emerald Mint (Fresh Green/Teal) */
+  { bg: '#b92b27', bg2: '#1565C0' }, /* Crimson Ocean (Deep Red to Navy Blue) */
+  { bg: '#FDFC47', bg2: '#24FE41' }  /* Cyber Neon (Bright Yellow/Green - Warning: Very Bright) */
+];
 
   function pickRandomPremiumGradient() {
     const pool = PREMIUM_TICKET_GRADIENTS;
