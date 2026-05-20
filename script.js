@@ -371,27 +371,6 @@ function showPhase(n) {
     const cTitle = document.querySelector('#congrats-text-outer h2');
     const cSub = document.querySelector('#congrats-text-outer p');
     
-    // Pure clean state verification check
-  //   if (isCardLocked()) {
-  //     if (cTitle) cTitle.textContent = "Congratulations!";
-  //     if (cSub) {
-  //       cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-  //       cSub.style.color = '#0f766e'; // Premium Corporate Slate Teal Palette
-  //       cSub.style.fontWeight = '800';
-  //       cSub.style.whiteSpace = 'nowrap';
-  //     }
-  //   } else {
-  //     // Review ke baad normal initial Phase 4 text
-  //     if (cTitle) cTitle.textContent = "Congratulations!"; 
-  //     if (cSub) {
-  //       cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
-  //       cSub.style.color = ''; 
-  //       cSub.style.fontWeight = '';
-  //       cSub.style.whiteSpace = '';
-  //     }
-  //   }
-  // }
-
   // Review ke baad normal initial Phase 4 text hamesha dikhao. 
     // Final lock text PIN dalne ke baad 'completeUnlockFlow' se aayega.
     if (cTitle) cTitle.textContent = "Congratulations!";
@@ -1130,17 +1109,36 @@ const TICKET_GIFT_BOX_MARKUP =
       return;
     }
 
-    showPhase(4);
-    renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-    const cta = $('#open-pin-cta');
-    if (cta) {
-      if (isCardLocked()) {
-        cta.classList.add('hidden');
-      } else {
-        cta.classList.remove('hidden');
-      }
-    }
+  //   showPhase(4);
+  //   renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+  //   const cta = $('#open-pin-cta');
+  //   if (cta) {
+  //     if (isCardLocked()) {
+  //       cta.classList.add('hidden');
+  //     } else {
+  //       cta.classList.remove('hidden');
+  //     }
+  //   }
+  // }
+
+
+  // 🚀 OFFLINE RETAIL FIX: User dukan par wapas aaya hai! 
+  localStorage.removeItem('card_locked_' + shopId);
+  swipeFlipEnabled = true;
+  state.phase = 4;
+
+  showPhase(4);
+  renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+  
+  // Card ko zabardasti seedha (front) rakho
+  const flipper = $('#flipper');
+  if (flipper) flipper.classList.remove('flipped');
+
+  const cta = $('#open-pin-cta');
+  if (cta) {
+    cta.classList.remove('hidden'); // Button hamesha dikhega
   }
+} // <-- Function yahan khatam hota hai
 
   function handleCheckUrlData(data) {
     if (data.status === 'invalid_url') {
@@ -1208,6 +1206,9 @@ const TICKET_GIFT_BOX_MARKUP =
 
     showSponsorBanner(data.sponsors || []);
     hideLoader();
+    // 🚀 FRESH SCAN FIX: Naya form aate hi purana lock tod do
+    localStorage.removeItem('card_locked_' + currentQrId);
+    swipeFlipEnabled = true;
     drawWheel(0);
     showPhase(1);
     resizeWheel();
@@ -1277,11 +1278,62 @@ const TICKET_GIFT_BOX_MARKUP =
     });
   });
 
+  // $('#submit-rating').addEventListener('click', () => {
+  //   if (!state.rating) return;
+  //   haptic([20, 30, 60]);
+  //   // Apply category-specific theme + art to the ticket
+  //   applyTicketTheme(state.reward.category || 'discount');
+  //   // Populate ticket
+  //   $('#reward-title').textContent = state.reward.title;
+  //   $('#reward-sub').textContent = state.reward.sub;
+  //   const issuedNameEl = $('#issued-name');
+  //   if (issuedNameEl) issuedNameEl.textContent = state.name || '—';
+  //   const code = genCode();
+  //   const issuedCodeEl = $('#issued-code');
+  //   const voucherIdEl = $('#voucher-id');
+  //   if (issuedCodeEl) issuedCodeEl.textContent = code;
+  //   if (voucherIdEl) voucherIdEl.textContent = 'SZY · ' + code.slice(-4);
+  //   // Transition to Phase 4
+  //   showPhase(4);
+  //   // CELEBRATION #1
+  //   // Bada wala Congratulations Text Phase 4 mein ON karo
+  //   const cTextOuter = document.getElementById('congrats-text-outer');
+  //   if(cTextOuter) {
+  //      cTextOuter.classList.remove('hidden');
+  //      cTextOuter.classList.add('fade-in');
+  //   }
+  //   setTimeout(() => {
+  //     confettiBurst();
+  //     playSuccessChord();
+  //     haptic([40, 60, 40, 60, 100]);
+  //   }, 220);
+
+  //   if (currentQrId) {
+  //     fetch('/api/manager', {
+  //       method: 'POST',
+  //       headers: { 'Content-Type': 'application/json' },
+  //       body: JSON.stringify({
+  //         action: 'save_rating',
+  //         qrId: currentQrId,
+  //         rating: state.rating,
+  //       }),
+  //     }).catch(() => {});
+  //   }
+
+  //   renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+
+  //   if (state.shopReviewUrl && state.rating >= 1) {
+  //     window.open(state.shopReviewUrl, '_blank', 'noopener,noreferrer');
+  //   }
+  // });
+
   $('#submit-rating').addEventListener('click', () => {
     if (!state.rating) return;
     haptic([20, 30, 60]);
+    
     // Apply category-specific theme + art to the ticket
     applyTicketTheme(state.reward.category || 'discount');
+    
     // Populate ticket
     $('#reward-title').textContent = state.reward.title;
     $('#reward-sub').textContent = state.reward.sub;
@@ -1292,21 +1344,8 @@ const TICKET_GIFT_BOX_MARKUP =
     const voucherIdEl = $('#voucher-id');
     if (issuedCodeEl) issuedCodeEl.textContent = code;
     if (voucherIdEl) voucherIdEl.textContent = 'SZY · ' + code.slice(-4);
-    // Transition to Phase 4
-    showPhase(4);
-    // CELEBRATION #1
-    // Bada wala Congratulations Text Phase 4 mein ON karo
-    const cTextOuter = document.getElementById('congrats-text-outer');
-    if(cTextOuter) {
-       cTextOuter.classList.remove('hidden');
-       cTextOuter.classList.add('fade-in');
-    }
-    setTimeout(() => {
-      confettiBurst();
-      playSuccessChord();
-      haptic([40, 60, 40, 60, 100]);
-    }, 220);
 
+    // 1. Database mein rating turant save karne bhej do (Background mein)
     if (currentQrId) {
       fetch('/api/manager', {
         method: 'POST',
@@ -1319,12 +1358,46 @@ const TICKET_GIFT_BOX_MARKUP =
       }).catch(() => {});
     }
 
-    renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+    // 2. Ek function banaya jo sirf tab chalega jab tum wapas aaoge
+    const finishAndCelebrate = () => {
+      // Transition to Phase 4 (Yahan Pop-up band hoga aur Card aayega)
+      showPhase(4);
+      
+      // Bada wala Congratulations Text Phase 4 mein ON karo
+      const cTextOuter = document.getElementById('congrats-text-outer');
+      if(cTextOuter) {
+         cTextOuter.classList.remove('hidden');
+         cTextOuter.classList.add('fade-in');
+      }
+      
+      // Confetti aur haptic celebration
+      setTimeout(() => {
+        confettiBurst();
+        playSuccessChord();
+        haptic([40, 60, 40, 60, 100]);
+      }, 220);
 
+      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+    };
+
+    // 3. Asli Magic: Check karo naya tab kholna hai ya nahi
     if (state.shopReviewUrl && state.rating >= 1) {
       window.open(state.shopReviewUrl, '_blank', 'noopener,noreferrer');
+      
+      // 🚀 MAGIC: Jab user wapas ScanZy app wale tab par aayega, tabhi yeh function chalega!
+      const onReturn = () => {
+        finishAndCelebrate();
+        window.removeEventListener('focus', onReturn);
+      };
+      
+      // Browser ko bolo ki wapas aane ka wait kare
+      window.addEventListener('focus', onReturn);
+    } else {
+      // Agar review URL nahi hai, toh turant card dikha do
+      finishAndCelebrate();
     }
   });
+  
 
   // Phase 4 -> 5: Open PIN (flip)
   $('#open-pin-cta').addEventListener('click', () => {
