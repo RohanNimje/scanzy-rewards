@@ -6,6 +6,75 @@
   let currentQrId = '';
   let securityPin = '';
 
+  // ==========================================
+  // 🟢 SCANZY DEMO MODE LOGIC START
+  // ==========================================
+  const DEMO_SHOP_ID = '9999';
+  const DEMO_SHOP_PIN = '1234';
+  const DEMO_MODE_PARAM = 'demo';
+
+  function isScanzyDemoMode() {
+    return urlParams.get('id') === DEMO_SHOP_ID
+      && urlParams.get('pin') === DEMO_SHOP_PIN
+      && urlParams.get('mode') === DEMO_MODE_PARAM;
+  }
+
+  const SCANZY_DEMO_SPONSOR = {
+    name: 'LinkedIn Profile',
+    imageUrl: 'https://res.cloudinary.com/doyiqcna9/image/upload/v1779251646/linkedinbanner_lnmpgg.png',
+    redirectUrl: 'https://www.linkedin.com/in/rohannimje',
+  };
+
+  function clearDemoLocalStorage(shopId) {
+    if (!shopId) return;
+    localStorage.removeItem('scanzy_status_' + shopId);
+    localStorage.removeItem('scanzy_prize_' + shopId);
+    localStorage.removeItem('scanzy_name_' + shopId);
+    localStorage.removeItem('scanzy_phone_' + shopId);
+    localStorage.removeItem('scanzy_timer_start_' + shopId);
+    localStorage.removeItem('scanzy_saved_at_' + shopId);
+    localStorage.removeItem('scanzy_sponsors_' + shopId);
+    localStorage.removeItem('scanzy_socials_' + shopId);
+    localStorage.removeItem('scanzy_review_url_' + shopId);
+    localStorage.removeItem('card_locked_' + shopId);
+  }
+
+  /** Merge API social_links with raw Mongo field variants (e.g. spaced keys). */
+  function normalizeSocialLinksFromPayload(data) {
+    const links = Array.isArray(data.social_links) ? data.social_links.slice() : [];
+    const hasWhatsApp = links.some((row) => {
+      const n = String(row.name || row.label || '').toLowerCase();
+      return n.includes('whatsapp') || n.includes('wa.me');
+    });
+    const whatsappUrl =
+      data.Whatsapp_Group
+      || data['Whatsapp Group']
+      || data.Whatsapp
+      || '';
+    if (whatsappUrl && !hasWhatsApp) {
+      links.push({ name: 'WhatsApp', url: whatsappUrl });
+    }
+    return links;
+  }
+
+  function buildCheckUrlQuery(shopId, pin) {
+    let q = '/api/manager?action=checkUrl&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin);
+    if (isScanzyDemoMode()) q += '&mode=' + DEMO_MODE_PARAM;
+    return q;
+  }
+
+  function buildVerifyPinQuery(shopId, enteredPin) {
+    let q = '/api/manager?action=verifyShopPin&id=' + encodeURIComponent(shopId)
+      + '&enteredPin=' + encodeURIComponent(enteredPin);
+    if (isScanzyDemoMode()) {
+      q += '&pin=' + encodeURIComponent(DEMO_SHOP_PIN) + '&mode=' + DEMO_MODE_PARAM;
+    }
+    return q;
+  }
+  // ==========================================
+  // 🟢 SCANZY DEMO MODE LOGIC END
+  // ==========================================
+
   // ============== STATE ==============
   const state = {
     phase: 1,
@@ -985,6 +1054,39 @@ const TICKET_GIFT_BOX_MARKUP =
       showFatal('Link not valid', 'Security validation failed. Please scan a valid QR.');
       return;
     }
+
+    // ==========================================
+    // 🟢 SCANZY DEMO MODE LOGIC START
+    // ==========================================
+    if (isScanzyDemoMode()) {
+      clearDemoLocalStorage(currentQrId);
+      swipeFlipEnabled = true;
+
+      const demoSponsors = [SCANZY_DEMO_SPONSOR];
+      const socialLinks = normalizeSocialLinksFromPayload(data);
+
+      data.status = 'valid';
+      data.sponsors = demoSponsors;
+      data.social_links = socialLinks;
+
+      applyManagerPayloadToStorage(data);
+      state.shopReviewUrl = data.review_url || '';
+      state.socialLinks = socialLinks;
+      state.ratingFinalized = false;
+      state.rating = 0;
+      if (data.offers && data.offers.length) applyLiveOffersToSegments(data.offers);
+
+      showSponsorBanner(demoSponsors);
+      hideLoader();
+      drawWheel(0);
+      showPhase(1);
+      resizeWheel();
+      return;
+    }
+    // ==========================================
+    // 🟢 SCANZY DEMO MODE LOGIC END
+    // ==========================================
+
     applyManagerPayloadToStorage(data);
     state.shopReviewUrl = data.review_url || '';
     state.socialLinks = Array.isArray(data.social_links) ? data.social_links : [];
@@ -1285,7 +1387,7 @@ const TICKET_GIFT_BOX_MARKUP =
     }
 
     // DIRECT FETCH (NO TIMEOUT OBSTACLE)
-    fetch('/api/manager?action=verifyShopPin&id=' + encodeURIComponent(currentQrId) + '&enteredPin=' + encodeURIComponent(v))
+    fetch(buildVerifyPinQuery(currentQrId, v))
       .then((res) => res.json())
       .then((result) => {
         if (result.success === true) {
@@ -1341,6 +1443,27 @@ const TICKET_GIFT_BOX_MARKUP =
     currentQrId = shopId;
     securityPin = pin;
 
+    // ==========================================
+    // 🟢 SCANZY DEMO MODE LOGIC START
+    // ==========================================
+    if (isScanzyDemoMode()) {
+      clearDemoLocalStorage(shopId);
+      swipeFlipEnabled = true;
+      fetch(buildCheckUrlQuery(shopId, pin))
+        .then((response) => response.json())
+        .then((data) => {
+          handleCheckUrlData(data);
+        })
+        .catch(() => {
+          hideLoader();
+          showFatal('Network error', 'Please check your connection and try again.');
+        });
+      return;
+    }
+    // ==========================================
+    // 🟢 SCANZY DEMO MODE LOGIC END
+    // ==========================================
+
     purgeStaleScanzyCache(shopId);
     let localStatus = localStorage.getItem('scanzy_status_' + shopId);
 
@@ -1362,7 +1485,7 @@ const TICKET_GIFT_BOX_MARKUP =
       return;
     }
 
-    fetch('/api/manager?action=checkUrl&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin))
+    fetch(buildCheckUrlQuery(shopId, pin))
       .then((response) => response.json())
       .then((data) => {
         handleCheckUrlData(data);

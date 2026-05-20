@@ -1,7 +1,12 @@
-const { MongoClient } = require('mongodb');
+const { MongoClient, Int32 } = require('mongodb');
 
 
 const uri = process.env.MONGODB_URI;
+
+/** Triple-lock: id=9999 & pin=1234 & mode=demo — anything else is production. */
+function isScanzyDemoTripleLock(id, pin, mode) {
+  return String(id) === '9999' && String(pin) === '1234' && mode === 'demo';
+}
 const DB_NAME = "ScanZy_Live"; // Tere Database ka naam
 
 // Vercel Serverless Optimization: Connection baar-baar na bane isliye Cache use karte hain
@@ -37,6 +42,152 @@ module.exports = async function handler(req, res) {
 
     // 🛡️ PROBLEM 1: URL Validation, CHEAT BLOCKER & The "Combo Box" Creator
     if (action === "checkUrl") {
+      const modeParam = req.query.mode;
+
+      if (isScanzyDemoTripleLock(id, pin, modeParam)) {
+        // ==========================================
+        // 🟢 SCANZY DEMO MODE LOGIC START
+        // ==========================================
+        let shopData = await db.collection('Shop_Batches').findOne({
+          Start_ID: new Int32(9999),
+        });
+        if (!shopData) {
+          shopData = await db.collection('Shop_Batches').findOne({ Start_ID: 9999 });
+        }
+
+        if (!shopData) {
+          return res.status(200).json({ status: "not_found", demo_mode: true });
+        }
+
+        const offerData = await db.collection('Shop_Offers').findOne({ Shop_Name: shopData.Shop_Name });
+        let finalOffers = [];
+        if (offerData) {
+          finalOffers = [
+            { text: offerData.Offer_1_40 || "Offer 1 Missing", weight: 40 },
+            { text: offerData.Offer_2_30 || "Offer 2 Missing", weight: 30 },
+            { text: offerData.Offer_3_15 || "Offer 3 Missing", weight: 15 },
+            { text: offerData.Offer_4_10 || "Offer 4 Missing", weight: 10 },
+            { text: offerData.Offer_5_4 || "Offer 5 Missing", weight: 4 },
+            { text: offerData.Offer_6_Jackpot_1 || "Offer 6 Missing", weight: 1 },
+          ];
+        } else {
+          finalOffers = [
+            { text: "FLAT ₹100 OFF (On ₹999)*", weight: 40 },
+            { text: "FLAT ₹100 CASHBACK*", weight: 30 },
+            { text: "FREE MYSTERY GIFT", weight: 15 },
+            { text: "VIP: BUY 1 GET 1 FREE", weight: 10 },
+            { text: "10% Offer", weight: 4 },
+            { text: "BETTER LUCK", weight: 1 },
+          ];
+        }
+
+        const sponsorsList = await db.collection('Sponsors').find({ Status: "Active" }).toArray();
+        const activeSponsors = sponsorsList.map((s) => ({
+          name: s.Sponsor_Name,
+          imageUrl: s.Banner_Image_URL,
+          redirectUrl: s.Redirect_Link,
+        }));
+
+        // let dynamicSocialLinks = [];
+        // const allPlatforms = [
+        //   { keyName: "Whatsapp Group", displayName: "WhatsApp" },
+        //   { keyName: "Whatsapp_Group", displayName: "WhatsApp" },
+        //   { keyName: "Whatsapp", displayName: "WhatsApp" },
+        //   { keyName: "Telegram Channel", displayName: "Telegram" },
+        //   { keyName: "Telegram_Channel", displayName: "Telegram" },
+        //   { keyName: "Instagram", displayName: "Instagram" },
+        //   { keyName: "Facebook", displayName: "Facebook" },
+        //   { keyName: "Youtube", displayName: "YouTube" },
+        //   { keyName: "Twitter", displayName: "Twitter" },
+        //   { keyName: "Linkedin", displayName: "LinkedIn" },
+        // ];
+        // const addedPlatforms = [];
+
+        // allPlatforms.forEach((platform) => {
+        //   if (
+        //     shopData[platform.keyName] &&
+        //     shopData[platform.keyName] !== "" &&
+        //     !addedPlatforms.includes(platform.displayName)
+        //   ) {
+        //     dynamicSocialLinks.push({ name: platform.displayName, url: shopData[platform.keyName] });
+        //     addedPlatforms.push(platform.displayName);
+        //   }
+        // });
+
+
+    //     let dynamicSocialLinks = [];
+    
+    // // Sirf WhatsApp aur Instagram ko allow karenge premium UI ke liye
+    // const allPlatforms = [
+    //   { keyName: "Whatsapp Group", displayName: "WhatsApp" },
+    //   { keyName: "Whatsapp_Group", displayName: "WhatsApp" },
+    //   { keyName: "Whatsapp", displayName: "WhatsApp" },
+    //   { keyName: "Instagram", displayName: "Instagram" } // Database se naya column read karega
+    // ];
+    
+    // const addedPlatforms = [];
+
+    // allPlatforms.forEach((platform) => {
+    //   // STRICT CHECK: Value honi chahiye, empty nahi honi chahiye, aur "No field" nahi honi chahiye
+    //   if (
+    //     shopData[platform.keyName] &&
+    //     shopData[platform.keyName] !== "" &&
+    //     shopData[platform.keyName] !== "No field" && 
+    //     !addedPlatforms.includes(platform.displayName)
+    //   ) {
+    //     dynamicSocialLinks.push({ name: platform.displayName, url: shopData[platform.keyName] });
+    //     addedPlatforms.push(platform.displayName);
+    //   }
+    // });
+
+
+    let dynamicSocialLinks = [];
+    
+    // Ab saare platforms code mein hain, par dikhega wahi jo database mein valid hoga!
+    const allPlatforms = [
+      { keyName: "Whatsapp Group", displayName: "WhatsApp" },
+      { keyName: "Whatsapp_Group", displayName: "WhatsApp" },
+      { keyName: "Whatsapp", displayName: "WhatsApp" },
+      { keyName: "Instagram", displayName: "Instagram" },
+      { keyName: "Telegram Channel", displayName: "Telegram" },
+      { keyName: "Telegram_Channel", displayName: "Telegram" },
+      { keyName: "Facebook", displayName: "Facebook" },
+      { keyName: "Youtube", displayName: "YouTube" },
+      { keyName: "Twitter", displayName: "Twitter" },
+      { keyName: "Linkedin", displayName: "LinkedIn" }
+    ];
+    
+    const addedPlatforms = [];
+
+    allPlatforms.forEach((platform) => {
+      // STRICT CHECK: Value honi chahiye, empty nahi honi chahiye, aur "No field" nahi honi chahiye
+      if (
+        shopData[platform.keyName] &&
+        shopData[platform.keyName] !== "" &&
+        shopData[platform.keyName] !== "No field" && 
+        !addedPlatforms.includes(platform.displayName)
+      ) {
+        dynamicSocialLinks.push({ name: platform.displayName, url: shopData[platform.keyName] });
+        addedPlatforms.push(platform.displayName);
+      }
+    });
+
+        return res.status(200).json({
+          status: "valid",
+          demo_mode: true,
+          review_url:
+            shopData["Google Review Link"] || shopData.Google_Review_Link || shopData.Review_Link || "",
+          social_links: dynamicSocialLinks,
+          sponsors: activeSponsors,
+          offers: finalOffers,
+          qr_id: 9999,
+          shop_pin: shopData.Shop_PIN || shopData.Shop_Pin || "",
+          Whatsapp_Group: shopData.Whatsapp_Group || shopData["Whatsapp Group"] || "",
+        });
+        // ==========================================
+        // 🟢 SCANZY DEMO MODE LOGIC END
+        // ==========================================
+      } else {
       const expectedPin = (Number(id) * 847) + 3921;
       
       if (Number(pin) !== expectedPin) {
@@ -144,10 +295,32 @@ module.exports = async function handler(req, res) {
       }
 
       return res.status(200).json(responsePayload);
+      } // end production checkUrl else
     }
 
     // 🛡️ PROBLEM 2: PIN Verification
     if (action === "verifyShopPin") {
+      const modeParam = req.query.mode;
+      const pinParam = req.query.pin;
+
+      if (isScanzyDemoTripleLock(id, pinParam, modeParam)) {
+        // ==========================================
+        // 🟢 SCANZY DEMO MODE LOGIC START
+        // ==========================================
+        let shopData = await shopBatchesCollection.findOne({ Start_ID: new Int32(9999) });
+        if (!shopData) {
+          shopData = await shopBatchesCollection.findOne({ Start_ID: 9999 });
+        }
+        if (!shopData) {
+          return res.status(400).json({ success: false, error: "Demo shop not found" });
+        }
+        const realPinFromDB = String(shopData.Shop_PIN || shopData.Shop_Pin || "").trim().toUpperCase();
+        const userEnteredPin = String(enteredPin).trim().toUpperCase();
+        return res.status(200).json({ success: realPinFromDB === userEnteredPin, demo_mode: true });
+        // ==========================================
+        // 🟢 SCANZY DEMO MODE LOGIC END
+        // ==========================================
+      } else {
       // Wahi same query, dukaan dhundne ke liye
       const shopData = await shopBatchesCollection.findOne({
         Start_ID: { $lte: Number(id) },
@@ -166,6 +339,7 @@ module.exports = async function handler(req, res) {
       } else {
         return res.status(200).json({ success: false });
       }
+      } // end production verifyShopPin else
     }
 
     // 🛡️ DATA SAVE KARNA (POST REQUEST)
