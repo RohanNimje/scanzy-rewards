@@ -494,6 +494,94 @@ function showPhase(n) {
     }, 280);
   }
 
+  // // 🔊 Real-World Premium Glass Break Sound + Haptic Sync Engine
+  // function playGlassBreakSound() {
+  //   try {
+  //       // 🚀 SMART HAPTIC: Yeh phone ko physically jhatka dega hand mein
+  //       if (navigator.vibrate) {
+  //           navigator.vibrate([60, 40, 60, 40, 80, 60, 120]); 
+  //       }
+
+  //       // 🎵 COMPLEX AUDIO CONTEXT SYNTHESIS
+  //       const ctx = ensureAudio();
+  //       const freqs = [1400, 1650, 900, 2200, 450]; // Shrill glass pitch frequencies
+  //       freqs.forEach((f, i) => {
+  //           const o = ctx.createOscillator();
+  //           const g = ctx.createGain();
+  //           o.connect(g);
+  //           g.connect(ctx.destination);
+  //           o.type = 'sawtooth'; // Crack sharp texture ke liye
+  //           o.frequency.setValueAtTime(f, ctx.currentTime);
+  //           g.gain.setValueAtTime(0.18 / (i + 1), ctx.currentTime);
+  //           g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12 + (i * 0.02));
+  //           o.start(ctx.currentTime);
+  //           o.stop(ctx.currentTime + 0.35);
+  //       });
+  //   } catch (e) { 
+  //       console.log("Audio play blocked by browser sandbox policy"); 
+  //   }
+  // }
+
+
+  // 🔊 100% Realistic Human Feel Card Shatter Sound Engine (No Oscillators!)
+  function playGlassBreakSound() {
+    try {
+        // 🚀 PREMIUM HAPTIC: Haath mein asali jhatka lagne ke liye refined pattern
+        if (navigator.vibrate) {
+            navigator.vibrate([40, 30, 50, 40, 100]); 
+        }
+
+        const ctx = ensureAudio();
+        const now = ctx.currentTime;
+
+        // 🧠 GENIUS SOLUTION: Noise Buffer banayenge jo kanch/plastic ki crack aur friction texture dega
+        const bufferSize = ctx.sampleRate * 0.4; // 0.4 seconds ka sound duration
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        
+        // Random values fill karenge taaki organically "noise" bane, mechanical tone nahi
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const noiseNode = ctx.createBufferSource();
+        noiseNode.buffer = buffer;
+
+        // 🎛️ FILTERS: High-pass filter laga kar sound ko sharp aur crisp banayenge
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(1200, now); // Sharp snapping pitch
+        filter.frequency.exponentialRampToValueAtTime(300, now + 0.35); // Niche aate waqt friction tone
+
+        const gainNode = ctx.createGain();
+        gainNode.gain.setValueAtTime(0.3, now); // Initial loud snapping impact
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.38); // Smooth organic decay
+
+        // Sabko aapas mein connect karo
+        noiseNode.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(ctx.destination);
+
+        // 🎵 EK LOW THUD CHORD (Card ke tootne ki gूंज)
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(180, now); // Bhaari impact frequency
+        oscGain.gain.setValueAtTime(0.15, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(oscGain).connect(ctx.destination);
+
+        // Audio Start karo
+        noiseNode.start(now);
+        osc.start(now);
+        noiseNode.stop(now + 0.4);
+        osc.stop(now + 0.4);
+
+    } catch (e) { 
+        console.log("Audio play blocked by browser policy"); 
+    }
+  }
+
   // ============== CONFETTI ==============
   function confettiBurst() {
     const end = Date.now() + 1400;
@@ -795,26 +883,53 @@ function showPhase(n) {
     requestAnimationFrame(frame);
   }
 
-  // ============== TIMER ==============
-  function startCountdown(durationMs) {
-    state.timerEnd = Date.now() + durationMs;
-    const el = $('#timer');
-    function tick() {
-      const left = Math.max(0, state.timerEnd - Date.now());
-      const m = Math.floor(left / 60000);
-      const s = Math.floor((left % 60000) / 1000);
-      el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-      if (left <= 0) {
-        clearInterval(state.timerInt);
-        el.textContent = 'EXPIRED';
-        el.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-        el.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+// ============== TIMER ==============
+function startCountdown(durationMs) {
+  state.timerEnd = Date.now() + durationMs;
+  const el = $('#timer');
+  
+  function tick() {
+    const left = Math.max(0, state.timerEnd - Date.now());
+    const m = Math.floor(left / 60000);
+    const s = Math.floor((left % 60000) / 1000);
+    el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    
+    if (left <= 0) {
+      clearInterval(state.timerInt);
+      el.textContent = 'EXPIRED';
+      el.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+      el.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+
+      // 🚀 SECURITY FIX: Timer zero hote hi localStorage ko permanently 'used' mark kar do!
+      // Isse refresh karne par timer ZINDAGI mein kabhi dobara shuru nahi hoga.
+      if (currentQrId) {
+          localStorage.setItem('scanzy_status_' + currentQrId, 'used');
+      }
+
+      // 🚀 TRIGGER 1: TIMER EXPIRED SHATTER
+      const flipperCard = $('#flipper'); 
+      if (flipperCard && !flipperCard.classList.contains('broken-card-effect')) {
+          flipperCard.classList.add('broken-card-effect');
+          haptic([50, 100, 250, 50, 300]); 
+          playGlassBreakSound();
+          // Badge card ke parent/section mein lagao taaki laal chamke
+          const ticketSection = $('#ticket-section');
+          if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
+              const badge = document.createElement('div');
+              badge.className = 'red-exclamation-badge';
+              badge.innerHTML = '!';
+              // ticketSection.appendChild(badge);
+              flipperCard.parentElement.style.position = 'relative';
+              flipperCard.parentElement.appendChild(badge);
+          }
       }
     }
-    tick();
-    clearInterval(state.timerInt);
-    state.timerInt = setInterval(tick, 1000);
   }
+  
+  tick();
+  clearInterval(state.timerInt);
+  state.timerInt = setInterval(tick, 1000);
+}
 
   // ============== TICKET PARALLAX ==============
   const tilt = $('#tilt');
@@ -1065,64 +1180,110 @@ const TICKET_GIFT_BOX_MARKUP =
     if (voucherIdEl) voucherIdEl.textContent = 'SZY · ' + String(codeStr).slice(-4);
   }
 
-  function tryResumePendingLocal(shopId) {
-    currentQrId = shopId;
-    const prizeTitle = localStorage.getItem('scanzy_prize_' + shopId) || '';
-    state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
-    state.phone = localStorage.getItem('scanzy_phone_' + shopId) || '';
-    state.shopReviewUrl = localStorage.getItem('scanzy_review_url_' + shopId) || '';
-    try {
-      state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]');
-    } catch (err) { state.socialLinks = []; }
-    let sponsors = [];
-    try {
-      sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]');
-    } catch (err2) { sponsors = []; }
-    showSponsorBanner(sponsors);
+function tryResumePendingLocal(shopId) {
+  currentQrId = shopId;
+  const prizeTitle = localStorage.getItem('scanzy_prize_' + shopId) || '';
+  state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
+  state.phone = localStorage.getItem('scanzy_phone_' + shopId) || '';
+  state.shopReviewUrl = localStorage.getItem('scanzy_review_url_' + shopId) || '';
+  try {
+    state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]');
+  } catch (err) { state.socialLinks = []; }
+  let sponsors = [];
+  try {
+    sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]');
+  } catch (err2) { sponsors = []; }
+  showSponsorBanner(sponsors);
 
-    const reward = rewardFromPrizeTitle(prizeTitle);
-    state.reward = reward;
-    const code = genCode();
-    fillTicketFromReward(reward, code);
+  const reward = rewardFromPrizeTitle(prizeTitle);
+  state.reward = reward;
+  const code = genCode();
+  fillTicketFromReward(reward, code);
 
-    const timerStart = localStorage.getItem('scanzy_timer_start_' + shopId);
-    const lockEl = $('#lock-overlay');
-    if (timerStart) {
-      const elapsed = Math.floor((Date.now() - parseInt(timerStart, 10)) / 1000);
-      const remaining = 300 - elapsed;
-      if (remaining > 0) {
-        if (lockEl) lockEl.remove();
-        $('#timer-row').classList.remove('hidden');
-        $('#timer-row').classList.add('flex', 'fade-in');
-        const footerRow = $('#footer-row');
-        if (footerRow) footerRow.classList.add('hidden');
-        $('#unlocked-info').classList.remove('hidden');
-        $('#open-pin-cta').classList.add('hidden');
-        showPhase(4);
-        renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-        startCountdown(remaining * 1000);
-        state.phase = 6;
-        return;
-      }
+  const timerStart = localStorage.getItem('scanzy_timer_start_' + shopId);
+  const lockEl = $('#lock-overlay');
+  
+  if (timerStart) {
+    const elapsed = Math.floor((Date.now() - parseInt(timerStart, 10)) / 1000);
+    const remaining = 300 - elapsed;
+    if (remaining > 0) {
+      if (lockEl) lockEl.remove();
+      $('#timer-row').classList.remove('hidden');
+      $('#timer-row').classList.add('flex', 'fade-in');
+      const footerRow = $('#footer-row');
+      if (footerRow) footerRow.classList.add('hidden');
+      $('#unlocked-info').classList.remove('hidden');
+      $('#open-pin-cta').classList.add('hidden');
+      showPhase(4);
+      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+      startCountdown(remaining * 1000);
+      state.phase = 6;
+      return;
+    } else {
+
+      // 🚀 TRIGGER 2B: DOPAMINE HIT (Local Refresh - Timer expired)
       localStorage.setItem('scanzy_status_' + shopId, 'used');
-      showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
+      state.reward = { title: localStorage.getItem('scanzy_prize_' + shopId) || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
+      state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
+      
+      applyTicketTheme(state.reward.category || 'discount');
+      $('#reward-title').textContent = state.reward.title;
+      $('#reward-sub').textContent = "OFFER EXPIRED";
+      if ($('#issued-name')) $('#issued-name').textContent = state.name;
+      
+      showPhase(4);
+      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+      if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
+      // 🚀 FIX: Lock hatao, Original Text aur Red "EXPIRED" Timer wapas laao!
+      const lockEl = $('#lock-overlay');
+      if (lockEl) lockEl.remove();
+      
+      const cSub = document.querySelector('#congrats-text-outer p');
+      if (cSub) {
+          cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+          cSub.style.color = '#1e293b';
+          cSub.style.fontWeight = '800';
+          cSub.style.whiteSpace = 'nowrap';
+      }
+
+      const timerRow = $('#timer-row');
+      if (timerRow) {
+          timerRow.classList.remove('hidden');
+          timerRow.classList.add('flex');
+          const timerEl = $('#timer');
+          if (timerEl) {
+              timerEl.textContent = 'EXPIRED';
+              timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+              timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+          }
+      }
+
+      if ($('#unlocked-info')) {
+          $('#unlocked-info').classList.remove('hidden');
+          $('#unlocked-info').classList.add('fade-in');
+      }
+
+      setTimeout(() => {
+          const flipperCard = $('#flipper'); 
+          if (flipperCard) {
+              flipperCard.classList.add('broken-card-effect');
+              haptic([50, 100, 250, 50, 300]); 
+              playGlassBreakSound();
+              if (!document.querySelector('.red-exclamation-badge')) {
+                  const badge = document.createElement('div');
+                  badge.className = 'red-exclamation-badge';
+                  badge.innerHTML = '!';
+                  // ticketSection.appendChild(badge);
+                  flipperCard.parentElement.style.position = 'relative';
+                  flipperCard.parentElement.appendChild(badge);
+              }
+          }
+      }, 500);
       return;
     }
+  } // <-- YEH BRACKET CHHUT GAYA THA!
 
-  //   showPhase(4);
-  //   renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-  //   const cta = $('#open-pin-cta');
-  //   if (cta) {
-  //     if (isCardLocked()) {
-  //       cta.classList.add('hidden');
-  //     } else {
-  //       cta.classList.remove('hidden');
-  //     }
-  //   }
-  // }
-
-
-  // 🚀 OFFLINE RETAIL FIX: User dukan par wapas aaya hai! 
+  // 🚀 OFFLINE RETAIL FIX: User bina timer start kiye dukan par wapas aaya hai
   localStorage.removeItem('card_locked_' + shopId);
   swipeFlipEnabled = true;
   state.phase = 4;
@@ -1130,15 +1291,12 @@ const TICKET_GIFT_BOX_MARKUP =
   showPhase(4);
   renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
   
-  // Card ko zabardasti seedha (front) rakho
   const flipper = $('#flipper');
   if (flipper) flipper.classList.remove('flipped');
 
   const cta = $('#open-pin-cta');
-  if (cta) {
-    cta.classList.remove('hidden'); // Button hamesha dikhega
-  }
-} // <-- Function yahan khatam hota hai
+  if (cta) cta.classList.remove('hidden'); 
+}
 
   function handleCheckUrlData(data) {
     if (data.status === 'invalid_url') {
@@ -1184,11 +1342,75 @@ const TICKET_GIFT_BOX_MARKUP =
     state.socialLinks = Array.isArray(data.social_links) ? data.social_links : [];
     if (data.offers && data.offers.length) applyLiveOffersToSegments(data.offers);
 
-    if (data.status === 'used') {
+    // if (data.status === 'used') {
+    //   hideLoader();
+    //   showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
+    //   return;
+    // }
+
+    // 🚀 TRIGGER 2A: DOPAMINE HIT (Fresh Scan - Server says 'used')
+    if (data.status === 'used' || data.status === 'Claimed') {
+      localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
       hideLoader();
-      showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
+      
+      state.reward = { title: data.prize || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
+      state.name = data.name || '';
+      
+      applyTicketTheme(state.reward.category || 'discount');
+      $('#reward-title').textContent = state.reward.title;
+      $('#reward-sub').textContent = "OFFER CLAIMED";
+      if ($('#issued-name')) $('#issued-name').textContent = state.name;
+      
+      showPhase(4);
+      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+      if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
+      const lockEl = $('#lock-overlay');
+      if (lockEl) lockEl.remove();
+      
+      const cSub = document.querySelector('#congrats-text-outer p');
+      if (cSub) {
+          cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+          cSub.style.color = '#1e293b';
+          cSub.style.fontWeight = '800';
+          cSub.style.whiteSpace = 'nowrap';
+      }
+
+      const timerRow = $('#timer-row');
+      if (timerRow) {
+          timerRow.classList.remove('hidden');
+          timerRow.classList.add('flex');
+          const timerEl = $('#timer');
+          if (timerEl) {
+              timerEl.textContent = 'EXPIRED';
+              timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+              timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+          }
+      }
+
+      if ($('#unlocked-info')) {
+          $('#unlocked-info').classList.remove('hidden');
+          $('#unlocked-info').classList.add('fade-in');
+      }
+
+      // The Addictive Delay: Wait 500ms then SHATTER!
+      setTimeout(() => {
+          const flipperCard = $('#flipper'); 
+          if (flipperCard) {
+              flipperCard.classList.add('broken-card-effect');
+              haptic([50, 100, 250, 50, 300]); 
+              playGlassBreakSound();
+              if (!document.querySelector('.red-exclamation-badge')) {
+                  const badge = document.createElement('div');
+                  badge.className = 'red-exclamation-badge';
+                  badge.innerHTML = '!';
+                  // ticketSection.appendChild(badge);
+                  flipperCard.parentElement.style.position = 'relative';
+                  flipperCard.parentElement.appendChild(badge);
+              }
+          }
+      }, 500); 
       return;
-    }
+  }
 
     if (data.status === 'pending') {
       localStorage.setItem('scanzy_status_' + currentQrId, 'pending');
@@ -1277,55 +1499,6 @@ const TICKET_GIFT_BOX_MARKUP =
       haptic(15);
     });
   });
-
-  // $('#submit-rating').addEventListener('click', () => {
-  //   if (!state.rating) return;
-  //   haptic([20, 30, 60]);
-  //   // Apply category-specific theme + art to the ticket
-  //   applyTicketTheme(state.reward.category || 'discount');
-  //   // Populate ticket
-  //   $('#reward-title').textContent = state.reward.title;
-  //   $('#reward-sub').textContent = state.reward.sub;
-  //   const issuedNameEl = $('#issued-name');
-  //   if (issuedNameEl) issuedNameEl.textContent = state.name || '—';
-  //   const code = genCode();
-  //   const issuedCodeEl = $('#issued-code');
-  //   const voucherIdEl = $('#voucher-id');
-  //   if (issuedCodeEl) issuedCodeEl.textContent = code;
-  //   if (voucherIdEl) voucherIdEl.textContent = 'SZY · ' + code.slice(-4);
-  //   // Transition to Phase 4
-  //   showPhase(4);
-  //   // CELEBRATION #1
-  //   // Bada wala Congratulations Text Phase 4 mein ON karo
-  //   const cTextOuter = document.getElementById('congrats-text-outer');
-  //   if(cTextOuter) {
-  //      cTextOuter.classList.remove('hidden');
-  //      cTextOuter.classList.add('fade-in');
-  //   }
-  //   setTimeout(() => {
-  //     confettiBurst();
-  //     playSuccessChord();
-  //     haptic([40, 60, 40, 60, 100]);
-  //   }, 220);
-
-  //   if (currentQrId) {
-  //     fetch('/api/manager', {
-  //       method: 'POST',
-  //       headers: { 'Content-Type': 'application/json' },
-  //       body: JSON.stringify({
-  //         action: 'save_rating',
-  //         qrId: currentQrId,
-  //         rating: state.rating,
-  //       }),
-  //     }).catch(() => {});
-  //   }
-
-  //   renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-
-  //   if (state.shopReviewUrl && state.rating >= 1) {
-  //     window.open(state.shopReviewUrl, '_blank', 'noopener,noreferrer');
-  //   }
-  // });
 
   $('#submit-rating').addEventListener('click', () => {
     if (!state.rating) return;
@@ -1497,6 +1670,7 @@ const TICKET_GIFT_BOX_MARKUP =
       // -----------------------------------------------------
 
       startCountdown(5 * 60 * 1000);
+      // startCountdown(3000);
       confettiVIP();
       playVIPChord();
       haptic([60, 40, 60, 40, 80, 60, 120]);
@@ -1638,14 +1812,80 @@ const TICKET_GIFT_BOX_MARKUP =
     purgeStaleScanzyCache(shopId);
     let localStatus = localStorage.getItem('scanzy_status_' + shopId);
 
+    // 🚀 TRIGGER 3: HARD REFRESH DOPAMINE HIT (Live & Demo Both)
     if (localStatus === 'used') {
       setTimeout(() => {
         hideLoader();
-        showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
+        
+        let sponsors = [];
+        try { sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]'); } catch (e) {}
+        showSponsorBanner(sponsors);
+
+        state.reward = { title: localStorage.getItem('scanzy_prize_' + shopId) || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
+        state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
+        applyTicketTheme(state.reward.category || 'discount');
+        $('#reward-title').textContent = state.reward.title;
+        $('#reward-sub').textContent = "OFFER CLAIMED";
+        if ($('#issued-name')) $('#issued-name').textContent = state.name;
+        
+        try { state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]'); } catch (e) {}
+        
+        showPhase(4);
+        renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+        // 🚀 FIX 1: Refresh par Lock hatao aur Original Text wapas laao!
+        const lock = $('#lock-overlay');
+        if (lock) lock.remove();
+        
+        const cSub = document.querySelector('#congrats-text-outer p');
+        if (cSub) {
+            cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+            cSub.style.color = '#1e293b';
+            cSub.style.fontWeight = '800';
+            cSub.style.whiteSpace = 'nowrap';
+        }
+        
+        // 🚀 FIX: Timer Row aur Red "EXPIRED" label wapas laao!
+        const timerRow = $('#timer-row');
+        if (timerRow) {
+            timerRow.classList.remove('hidden');
+            timerRow.classList.add('flex');
+            const timerEl = $('#timer');
+            if (timerEl) {
+                timerEl.textContent = 'EXPIRED';
+                timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+                timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+            }
+        }
+
+        if ($('#unlocked-info')) {
+            $('#unlocked-info').classList.remove('hidden');
+            $('#unlocked-info').classList.add('fade-in');
+        }
+        if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
+
+        // The Magic Shatter After 500ms
+        setTimeout(() => {
+            const flipperCard = $('#flipper'); 
+            const ticketSection = $('#ticket-section'); 
+            if (flipperCard) {
+                flipperCard.classList.add('broken-card-effect');
+                haptic([50, 100, 250, 50, 300]); 
+                playGlassBreakSound();
+                if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
+                    const badge = document.createElement('div');
+                    badge.className = 'red-exclamation-badge';
+                    badge.innerHTML = '!';
+                    // ticketSection.appendChild(badge);
+                    flipperCard.parentElement.style.position = 'relative';
+                    flipperCard.parentElement.appendChild(badge);
+                }
+            }
+        }, 500);
+
       }, 80);
       return;
     }
-
+  
     if (localStatus === 'pending') {
       setTimeout(() => {
         hideLoader();
