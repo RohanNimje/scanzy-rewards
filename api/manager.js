@@ -197,25 +197,25 @@ module.exports = async function handler(req, res) {
       // 🛑 THE CHEAT BLOCKER: Check karo QR pehle scan hua hai kya?
       const existingScan = await db.collection('Scans_Data').findOne({ QR_ID: Number(id) });
       
-      // if (existingScan && existingScan.Status === "Claimed") {
-      //     return res.status(200).json({ status: "used" }); // Customer ko sidha "Already Claimed" dikhega!
-      // }
+      if (existingScan && existingScan.Status === "Claimed") {
+          return res.status(200).json({ status: "used" }); // Customer ko sidha "Already Claimed" dikhega!
+      }
 
-  if (existingScan && existingScan.Status === "Claimed") {
+//   if (existingScan && existingScan.Status === "Claimed") {
         
-    const shopData = await db.collection('Shop_Batches').findOne({
-        Start_ID: { $lte: Number(id) },
-        End_ID: { $gte: Number(id) }
-    });
+//     const shopData = await db.collection('Shop_Batches').findOne({
+//         Start_ID: { $lte: Number(id) },
+//         End_ID: { $gte: Number(id) }
+//     });
 
-    return res.status(200).json({ 
-        status: "used",
-        prize: existingScan.Prize || existingScan.prize || "Premium Reward",
-        name: existingScan.Name || existingScan.name || "",
-        sponsors: shopData ? (shopData.sponsors || shopData.Sponsors || []) : [],
-        social_links: shopData ? (shopData.social_links || shopData.Social_Links || []) : []
-    }); 
-}
+//     return res.status(200).json({ 
+//         status: "used",
+//         prize: existingScan.Prize || existingScan.prize || "Premium Reward",
+//         name: existingScan.Name || existingScan.name || "",
+//         sponsors: shopData ? (shopData.sponsors || shopData.Sponsors || []) : [],
+//         social_links: shopData ? (shopData.social_links || shopData.Social_Links || []) : []
+//     }); 
+// }
 
       let isPending = false;
       let oldPrize = "";

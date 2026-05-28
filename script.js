@@ -1355,166 +1355,168 @@ function tryResumePendingLocal(shopId) {
     //   return;
     // }
 
-    // 🚀 TRIGGER 2A: DOPAMINE HIT (Fresh Scan - Server says 'used')
-  //   if (data.status === 'used' || data.status === 'Claimed') {
-  //     localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
-  //     hideLoader();
+    🚀 TRIGGER 2A: DOPAMINE HIT (Fresh Scan - Server says 'used')
+    if (data.status === 'used' || data.status === 'Claimed') {
+      localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
+      hideLoader();
       
-  //     state.reward = { title: data.prize || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
-  //     state.name = data.name || '';
+      state.reward = { title: data.prize || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
+      state.name = data.name || '';
       
-  //     applyTicketTheme(state.reward.category || 'discount');
-  //     $('#reward-title').textContent = state.reward.title;
-  //     $('#reward-sub').textContent = "OFFER CLAIMED";
-  //     if ($('#issued-name')) $('#issued-name').textContent = state.name;
+      applyTicketTheme(state.reward.category || 'discount');
+      $('#reward-title').textContent = state.reward.title;
+      $('#reward-sub').textContent = "OFFER CLAIMED";
+      if ($('#issued-name')) $('#issued-name').textContent = state.name;
       
-  //     showPhase(4);
-  //     renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-  //     if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
-  //     const lockEl = $('#lock-overlay');
-  //     if (lockEl) lockEl.remove();
+      showPhase(4);
+      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+      if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
+      const lockEl = $('#lock-overlay');
+      if (lockEl) lockEl.remove();
       
-  //     const cSub = document.querySelector('#congrats-text-outer p');
-  //     if (cSub) {
-  //         cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-  //         cSub.style.color = '#1e293b';
-  //         cSub.style.fontWeight = '800';
-  //         cSub.style.whiteSpace = 'nowrap';
-  //     }
+      const cSub = document.querySelector('#congrats-text-outer p');
+      if (cSub) {
+          cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+          cSub.style.color = '#1e293b';
+          cSub.style.fontWeight = '800';
+          cSub.style.whiteSpace = 'nowrap';
+      }
 
-  //     const timerRow = $('#timer-row');
-  //     if (timerRow) {
-  //         timerRow.classList.remove('hidden');
-  //         timerRow.classList.add('flex');
-  //         const timerEl = $('#timer');
-  //         if (timerEl) {
-  //             timerEl.textContent = 'EXPIRED';
-  //             timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-  //             timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
-  //         }
-  //     }
+      const timerRow = $('#timer-row');
+      if (timerRow) {
+          timerRow.classList.remove('hidden');
+          timerRow.classList.add('flex');
+          const timerEl = $('#timer');
+          if (timerEl) {
+              timerEl.textContent = 'EXPIRED';
+              timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+              timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+          }
+      }
 
-  //     if ($('#unlocked-info')) {
-  //         $('#unlocked-info').classList.remove('hidden');
-  //         $('#unlocked-info').classList.add('fade-in');
-  //     }
+      if ($('#unlocked-info')) {
+          $('#unlocked-info').classList.remove('hidden');
+          $('#unlocked-info').classList.add('fade-in');
+      }
 
-  //     // The Addictive Delay: Wait 500ms then SHATTER!
-  //     setTimeout(() => {
-  //         const flipperCard = $('#flipper'); 
-  //         if (flipperCard) {
-  //             flipperCard.classList.add('broken-card-effect');
-  //             haptic([50, 100, 250, 50, 300]); 
-  //             playGlassBreakSound();
-  //             if (!document.querySelector('.red-exclamation-badge')) {
-  //                 const badge = document.createElement('div');
-  //                 badge.className = 'red-exclamation-badge';
-  //                 badge.innerHTML = '!';
-  //                 // ticketSection.appendChild(badge);
-  //                 flipperCard.parentElement.style.position = 'relative';
-  //                 flipperCard.parentElement.appendChild(badge);
-  //             }
-  //         }
-  //     }, 500); 
-  //     return;
-  // }
+      // The Addictive Delay: Wait 500ms then SHATTER!
+      setTimeout(() => {
+          const flipperCard = $('#flipper'); 
+          if (flipperCard) {
+              flipperCard.classList.add('broken-card-effect');
+              haptic([50, 100, 250, 50, 300]); 
+              playGlassBreakSound();
+              if (!document.querySelector('.red-exclamation-badge')) {
+                  const badge = document.createElement('div');
+                  badge.className = 'red-exclamation-badge';
+                  badge.innerHTML = '!';
+                  // ticketSection.appendChild(badge);
+                  flipperCard.parentElement.style.position = 'relative';
+                  flipperCard.parentElement.appendChild(badge);
+              }
+          }
+      }, 500); 
+      return;
+  }
 
   
-  // 🚀 TRIGGER 2A: DOPAMINE HIT (Other Mobile / Failsafe State Fix)
-  if (data.status === 'used' || data.status === 'Claimed') {
-    hideLoader();
+// ye hai otheer mobile ke liye scalable or real user experience dena ==== failed
 
-    // 🚨 CAPS MATCHING FIX: Server se aane wale Capital fields ko handle karo
-    const prizeName = data.prize || data.Prize || localStorage.getItem('scanzy_prize_' + currentQrId) || 'VIP Reward';
-    const userName = data.name || data.Name || localStorage.getItem('scanzy_name_' + currentQrId) || '';
+//   // 🚀 TRIGGER 2A: DOPAMINE HIT (Other Mobile / Failsafe State Fix)
+//   if (data.status === 'used' || data.status === 'Claimed') {
+//     hideLoader();
 
-    localStorage.setItem('scanzy_status_' + currentQrId, 'used');
-    localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
-    localStorage.setItem('scanzy_prize_' + currentQrId, prizeName);
-    localStorage.setItem('scanzy_name_' + currentQrId, userName);
+//     // 🚨 CAPS MATCHING FIX: Server se aane wale Capital fields ko handle karo
+//     const prizeName = data.prize || data.Prize || localStorage.getItem('scanzy_prize_' + currentQrId) || 'VIP Reward';
+//     const userName = data.name || data.Name || localStorage.getItem('scanzy_name_' + currentQrId) || '';
+
+//     localStorage.setItem('scanzy_status_' + currentQrId, 'used');
+//     localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
+//     localStorage.setItem('scanzy_prize_' + currentQrId, prizeName);
+//     localStorage.setItem('scanzy_name_' + currentQrId, userName);
     
-    state.reward = { title: prizeName, sub: 'Redeemed', category: 'discount' };
-    state.name = userName;
+//     state.reward = { title: prizeName, sub: 'Redeemed', category: 'discount' };
+//     state.name = userName;
     
-    // Live Ads checking (Capital & Small both safe)
-    const liveSponsors = data.sponsors || data.Sponsors || [];
-    if (liveSponsors.length > 0) {
-        showSponsorBanner(liveSponsors);
-        localStorage.setItem('scanzy_sponsors_' + currentQrId, JSON.stringify(liveSponsors));
-    } else {
-        try {
-            const localSpons = JSON.parse(localStorage.getItem('scanzy_sponsors_' + currentQrId) || '[]');
-            if(localSpons.length) showSponsorBanner(localSpons);
-        } catch(e){}
-    }
+//     // Live Ads checking (Capital & Small both safe)
+//     const liveSponsors = data.sponsors || data.Sponsors || [];
+//     if (liveSponsors.length > 0) {
+//         showSponsorBanner(liveSponsors);
+//         localStorage.setItem('scanzy_sponsors_' + currentQrId, JSON.stringify(liveSponsors));
+//     } else {
+//         try {
+//             const localSpons = JSON.parse(localStorage.getItem('scanzy_sponsors_' + currentQrId) || '[]');
+//             if(localSpons.length) showSponsorBanner(localSpons);
+//         } catch(e){}
+//     }
 
-    // Live Socials checking (Capital & Small both safe)
-    const liveSocials = data.social_links || data.Social_Links || [];
-    if (liveSocials.length > 0) {
-        state.socialLinks = liveSocials;
-        localStorage.setItem('scanzy_socials_' + currentQrId, JSON.stringify(liveSocials));
-    } else {
-        try {
-            state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + currentQrId) || '[]');
-        } catch(e){}
-    }
+//     // Live Socials checking (Capital & Small both safe)
+//     const liveSocials = data.social_links || data.Social_Links || [];
+//     if (liveSocials.length > 0) {
+//         state.socialLinks = liveSocials;
+//         localStorage.setItem('scanzy_socials_' + currentQrId, JSON.stringify(liveSocials));
+//     } else {
+//         try {
+//             state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + currentQrId) || '[]');
+//         } catch(e){}
+//     }
 
-    // UI Rendering
-    applyTicketTheme(state.reward.category || 'discount');
-    $('#reward-title').textContent = state.reward.title;
-    $('#reward-sub').textContent = "OFFER CLAIMED";
-    if ($('#issued-name')) $('#issued-name').textContent = state.name;
+//     // UI Rendering
+//     applyTicketTheme(state.reward.category || 'discount');
+//     $('#reward-title').textContent = state.reward.title;
+//     $('#reward-sub').textContent = "OFFER CLAIMED";
+//     if ($('#issued-name')) $('#issued-name').textContent = state.name;
     
-    showPhase(4);
-    renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+//     showPhase(4);
+//     renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
     
-    if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
-    const lockEl = $('#lock-overlay');
-    if (lockEl) lockEl.remove();
+//     if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
+//     const lockEl = $('#lock-overlay');
+//     if (lockEl) lockEl.remove();
     
-    const cSub = document.querySelector('#congrats-text-outer p');
-    if (cSub) {
-        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        cSub.style.color = '#1e293b';
-        cSub.style.fontWeight = '800';
-        cSub.style.whiteSpace = 'nowrap';
-    }
+//     const cSub = document.querySelector('#congrats-text-outer p');
+//     if (cSub) {
+//         cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+//         cSub.style.color = '#1e293b';
+//         cSub.style.fontWeight = '800';
+//         cSub.style.whiteSpace = 'nowrap';
+//     }
 
-    const timerRow = $('#timer-row');
-    if (timerRow) {
-        timerRow.classList.remove('hidden');
-        timerRow.classList.add('flex');
-        const timerEl = $('#timer');
-        if (timerEl) {
-            timerEl.textContent = 'EXPIRED';
-            timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-            timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
-        }
-    }
+//     const timerRow = $('#timer-row');
+//     if (timerRow) {
+//         timerRow.classList.remove('hidden');
+//         timerRow.classList.add('flex');
+//         const timerEl = $('#timer');
+//         if (timerEl) {
+//             timerEl.textContent = 'EXPIRED';
+//             timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+//             timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+//         }
+//     }
 
-    if ($('#unlocked-info')) {
-        $('#unlocked-info').classList.remove('hidden');
-        $('#unlocked-info').classList.add('fade-in');
-    }
+//     if ($('#unlocked-info')) {
+//         $('#unlocked-info').classList.remove('hidden');
+//         $('#unlocked-info').classList.add('fade-in');
+//     }
 
-    // Shatter Effect
-    setTimeout(() => {
-        const flipperCard = $('#flipper'); 
-        if (flipperCard) {
-            flipperCard.classList.add('broken-card-effect');
-            haptic([50, 100, 250, 50, 300]); 
-            playGlassBreakSound();
-            if (!document.querySelector('.red-exclamation-badge')) {
-                const badge = document.createElement('div');
-                badge.className = 'red-exclamation-badge';
-                badge.innerHTML = '!';
-                flipperCard.parentElement.style.position = 'relative';
-                flipperCard.parentElement.appendChild(badge);
-            }
-        }
-    }, 500); 
-    return;
-}
+//     // Shatter Effect
+//     setTimeout(() => {
+//         const flipperCard = $('#flipper'); 
+//         if (flipperCard) {
+//             flipperCard.classList.add('broken-card-effect');
+//             haptic([50, 100, 250, 50, 300]); 
+//             playGlassBreakSound();
+//             if (!document.querySelector('.red-exclamation-badge')) {
+//                 const badge = document.createElement('div');
+//                 badge.className = 'red-exclamation-badge';
+//                 badge.innerHTML = '!';
+//                 flipperCard.parentElement.style.position = 'relative';
+//                 flipperCard.parentElement.appendChild(badge);
+//             }
+//         }
+//     }, 500); 
+//     return;
+// }
 
 
     if (data.status === 'pending') {
