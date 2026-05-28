@@ -1419,86 +1419,99 @@ function tryResumePendingLocal(shopId) {
   //     return;
   // }
 
+    // 🚀 TRIGGER 2A: DOPAMINE HIT (Other Mobile / Failsafe State Fix)
+    if (data.status === 'used' || data.status === 'Claimed') {
+      hideLoader();
 
+      // 1. Safe State Variables & Local Caching
+      const prizeName = data.prize || localStorage.getItem('scanzy_prize_' + currentQrId) || 'VIP Reward';
+      const userName = data.name || localStorage.getItem('scanzy_name_' + currentQrId) || '';
 
-  // 🚀 TRIGGER 2A: DOPAMINE HIT (Fresh Scan / Dusre Phone Par / Cache Deleted State - Server says 'used')
-  if (data.status === 'used' || data.status === 'Claimed') {
-    hideLoader();
+      localStorage.setItem('scanzy_status_' + currentQrId, 'used');
+      localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
+      localStorage.setItem('scanzy_prize_' + currentQrId, prizeName);
+      localStorage.setItem('scanzy_name_' + currentQrId, userName);
+      
+      state.reward = { title: prizeName, sub: 'Redeemed', category: 'discount' };
+      state.name = userName;
+      
+      // 2. 🚨 SPONSOR FIX: Database se live links extract karke banner generate karo
+      if (data.sponsors && data.sponsors.length) {
+          showSponsorBanner(data.sponsors);
+      } else {
+          // Fallback agar database slow ho toh local parse karo
+          try {
+              const localSpons = JSON.parse(localStorage.getItem('scanzy_sponsors_' + currentQrId) || '[]');
+              if(localSpons.length) showSponsorBanner(localSpons);
+          } catch(e){}
+      }
 
-    // 1. 🚀 SMART FAILSAFE CACHING: Agar cache delete hua tha ya naya mobile hai, 
-    // toh data ko phir se local storage mein permanently save kar do!
-    localStorage.setItem('scanzy_status_' + currentQrId, 'used');
-    localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
-    localStorage.setItem('scanzy_prize_' + currentQrId, data.prize || 'Premium Reward');
-    localStorage.setItem('scanzy_name_' + currentQrId, data.name || '');
-    
-    // 2. Local State variables populate karo
-    state.reward = { title: data.prize || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
-    state.name = data.name || '';
-    
-    // 3. 🚨 LEAD GENERATION LOOP: Sponsors Banner ko API se live load karo
-    showSponsorBanner(data.sponsors || []);
+      // 3. 🚨 SOCIAL LINKS DOCK FIX: API ke real links uthao taaki 4 unwanted links na dikhein
+      const liveSocials = data.social_links || [];
+      if (liveSocials.length > 0) {
+          state.socialLinks = liveSocials;
+          localStorage.setItem('scanzy_socials_' + currentQrId, JSON.stringify(liveSocials));
+      }
 
-    // 4. UI Rendering Engine: Ticket Theme aur Text lagao
-    applyTicketTheme(state.reward.category || 'discount');
-    $('#reward-title').textContent = state.reward.title;
-    $('#reward-sub').textContent = "OFFER CLAIMED";
-    if ($('#issued-name')) $('#issued-name').textContent = state.name;
-    
-    // 5. Phase 4 (Card View) active karo aur community socials load karo
-    showPhase(4);
-    renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-    
-    // 6. Interaction Restrictions: CTAs aur grey lock overlays hatao
-    if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
-    const lockEl = $('#lock-overlay');
-    if (lockEl) lockEl.remove();
-    
-    // Subtitle status update
-    const cSub = document.querySelector('#congrats-text-outer p');
-    if (cSub) {
-        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        cSub.style.color = '#1e293b';
-        cSub.style.fontWeight = '800';
-        cSub.style.whiteSpace = 'nowrap';
-    }
+      // 4. UI Text Setup
+      applyTicketTheme(state.reward.category || 'discount');
+      $('#reward-title').textContent = state.reward.title;
+      $('#reward-sub').textContent = "OFFER CLAIMED";
+      if ($('#issued-name')) $('#issued-name').textContent = state.name;
+      
+      showPhase(4);
+      
+      // 🚨 Dynamic rendering calls with accurate active data mapping
+      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+      
+      if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
+      const lockEl = $('#lock-overlay');
+      if (lockEl) lockEl.remove();
+      
+      const cSub = document.querySelector('#congrats-text-outer p');
+      if (cSub) {
+          cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+          cSub.style.color = '#1e293b';
+          cSub.style.fontWeight = '800';
+          cSub.style.whiteSpace = 'nowrap';
+      }
 
-    // Timer Row ko Red "EXPIRED" label par force karo
-    const timerRow = $('#timer-row');
-    if (timerRow) {
-        timerRow.classList.remove('hidden');
-        timerRow.classList.add('flex');
-        const timerEl = $('#timer');
-        if (timerEl) {
-            timerEl.textContent = 'EXPIRED';
-            timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-            timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
-        }
-    }
+      const timerRow = $('#timer-row');
+      if (timerRow) {
+          timerRow.classList.remove('hidden');
+          timerRow.classList.add('flex');
+          const timerEl = $('#timer');
+          if (timerEl) {
+              timerEl.textContent = 'EXPIRED';
+              timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
+              timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+          }
+      }
 
-    if ($('#unlocked-info')) {
-        $('#unlocked-info').classList.remove('hidden');
-        $('#unlocked-info').classList.add('fade-in');
-    }
+      if ($('#unlocked-info')) {
+          $('#unlocked-info').classList.remove('hidden');
+          $('#unlocked-info').classList.add('fade-in');
+      }
 
-    // 7. 💥 THE PREMIUM SHATTER: Naye phone ya reset state par addictive break trigger karo
-    setTimeout(() => {
-        const flipperCard = $('#flipper'); 
-        if (flipperCard) {
-            flipperCard.classList.add('broken-card-effect');
-            haptic([50, 100, 250, 50, 300]); 
-            playGlassBreakSound();
-            if (!document.querySelector('.red-exclamation-badge')) {
-                const badge = document.createElement('div');
-                badge.className = 'red-exclamation-badge';
-                badge.innerHTML = '!';
-                flipperCard.parentElement.style.position = 'relative';
-                flipperCard.parentElement.appendChild(badge);
-            }
-        }
-    }, 500); 
-    return;
-}
+      // 5. Shatter Action
+      setTimeout(() => {
+          const flipperCard = $('#flipper'); 
+          if (flipperCard) {
+              flipperCard.classList.add('broken-card-effect');
+              haptic([50, 100, 250, 50, 300]); 
+              playGlassBreakSound();
+              if (!document.querySelector('.red-exclamation-badge')) {
+                  const badge = document.createElement('div');
+                  badge.className = 'red-exclamation-badge';
+                  badge.innerHTML = '!';
+                  flipperCard.parentElement.style.position = 'relative';
+                  flipperCard.parentElement.appendChild(badge);
+              }
+          }
+      }, 500); 
+      return;
+  }
+
 
     if (data.status === 'pending') {
       localStorage.setItem('scanzy_status_' + currentQrId, 'pending');
