@@ -178,20 +178,20 @@
     if (app) app.classList.add('hidden');
   }
 
-  function purgeStaleScanzyCache(shopId) {
-    const savedAt = localStorage.getItem('scanzy_saved_at_' + shopId);
-    if (!savedAt) return;
-    if (Date.now() - parseInt(savedAt, 10) <= CACHE_MIN_MS) return;
-    localStorage.removeItem('scanzy_status_' + shopId);
-    localStorage.removeItem('scanzy_prize_' + shopId);
-    localStorage.removeItem('scanzy_name_' + shopId);
-    localStorage.removeItem('scanzy_phone_' + shopId);
-    localStorage.removeItem('scanzy_timer_start_' + shopId);
-    localStorage.removeItem('scanzy_saved_at_' + shopId);
-    localStorage.removeItem('scanzy_sponsors_' + shopId);
-    localStorage.removeItem('scanzy_socials_' + shopId);
-    localStorage.removeItem('scanzy_review_url_' + shopId);
-  }
+  // function purgeStaleScanzyCache(shopId) {
+  //   const savedAt = localStorage.getItem('scanzy_saved_at_' + shopId);
+  //   if (!savedAt) return;
+  //   if (Date.now() - parseInt(savedAt, 10) <= CACHE_MIN_MS) return;
+  //   localStorage.removeItem('scanzy_status_' + shopId);
+  //   localStorage.removeItem('scanzy_prize_' + shopId);
+  //   localStorage.removeItem('scanzy_name_' + shopId);
+  //   localStorage.removeItem('scanzy_phone_' + shopId);
+  //   localStorage.removeItem('scanzy_timer_start_' + shopId);
+  //   localStorage.removeItem('scanzy_saved_at_' + shopId);
+  //   localStorage.removeItem('scanzy_sponsors_' + shopId);
+  //   localStorage.removeItem('scanzy_socials_' + shopId);
+  //   localStorage.removeItem('scanzy_review_url_' + shopId);
+  // }
 
   function saveDataToMongoDB(actionType, qrId, name, phone, prize, rating) {
     fetch('/api/manager', {
