@@ -1423,7 +1423,7 @@ function tryResumePendingLocal(shopId) {
     if (data.status === 'used' || data.status === 'Claimed') {
       hideLoader();
 
-      // 1. Safe State Variables & Local Caching
+      // 1. Safe State Variables & Local Caching (Backend se exact data mapping)
       const prizeName = data.prize || localStorage.getItem('scanzy_prize_' + currentQrId) || 'VIP Reward';
       const userName = data.name || localStorage.getItem('scanzy_name_' + currentQrId) || '';
 
@@ -1435,22 +1435,25 @@ function tryResumePendingLocal(shopId) {
       state.reward = { title: prizeName, sub: 'Redeemed', category: 'discount' };
       state.name = userName;
       
-      // 2. 🚨 SPONSOR FIX: Database se live links extract karke banner generate karo
-      if (data.sponsors && data.sponsors.length) {
+      // 2. 🚨 SPONSOR FIX: Backend se Pizza Ad ko catch karo
+      if (data.sponsors && data.sponsors.length > 0) {
           showSponsorBanner(data.sponsors);
       } else {
-          // Fallback agar database slow ho toh local parse karo
           try {
               const localSpons = JSON.parse(localStorage.getItem('scanzy_sponsors_' + currentQrId) || '[]');
               if(localSpons.length) showSponsorBanner(localSpons);
           } catch(e){}
       }
 
-      // 3. 🚨 SOCIAL LINKS DOCK FIX: API ke real links uthao taaki 4 unwanted links na dikhein
+      // 3. 🚨 SOCIAL LINKS DOCK FIX: Faltu 4 links block karo, sirf asali DB links lagao
       const liveSocials = data.social_links || [];
       if (liveSocials.length > 0) {
           state.socialLinks = liveSocials;
           localStorage.setItem('scanzy_socials_' + currentQrId, JSON.stringify(liveSocials));
+      } else {
+          try {
+              state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + currentQrId) || '[]');
+          } catch(e){}
       }
 
       // 4. UI Text Setup
@@ -1461,7 +1464,7 @@ function tryResumePendingLocal(shopId) {
       
       showPhase(4);
       
-      // 🚨 Dynamic rendering calls with accurate active data mapping
+      // Live rendering call
       renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
       
       if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
@@ -1493,7 +1496,7 @@ function tryResumePendingLocal(shopId) {
           $('#unlocked-info').classList.add('fade-in');
       }
 
-      // 5. Shatter Action
+      // 5. Shatter Action (Absolute Dopamine Hit)
       setTimeout(() => {
           const flipperCard = $('#flipper'); 
           if (flipperCard) {
@@ -1511,7 +1514,6 @@ function tryResumePendingLocal(shopId) {
       }, 500); 
       return;
   }
-
 
     if (data.status === 'pending') {
       localStorage.setItem('scanzy_status_' + currentQrId, 'pending');

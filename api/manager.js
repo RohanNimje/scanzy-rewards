@@ -197,9 +197,30 @@ module.exports = async function handler(req, res) {
       // 🛑 THE CHEAT BLOCKER: Check karo QR pehle scan hua hai kya?
       const existingScan = await db.collection('Scans_Data').findOne({ QR_ID: Number(id) });
       
-      if (existingScan && existingScan.Status === "Claimed") {
-          return res.status(200).json({ status: "used" }); // Customer ko sidha "Already Claimed" dikhega!
-      }
+      // if (existingScan && existingScan.Status === "Claimed") {
+      //     return res.status(200).json({ status: "used" }); // Customer ko sidha "Already Claimed" dikhega!
+      // }
+
+
+      // 🔴 THE CHEAT BLOCKER: Check karo QR pehle scan hua hai kya?
+    if (existingScan && existingScan.Status === "Claimed") {
+        
+      // 🚀 SMART DB FETCH: Naye phone ko Ads aur Social Links dene ke liye dukaan dhoondo
+      const shopData = await db.collection('Shop_Batches').findOne({
+          Start_ID: { $lte: Number(id) },
+          End_ID: { $gte: Number(id) }
+      });
+
+      // Backend se ekdum pakka data frontend ko bhejo
+      return res.status(200).json({ 
+          status: "used",
+          prize: existingScan.Prize || "Premium Reward",  // DB se Capital 'P'
+          name: existingScan.Name || "",                // DB se Capital 'N'
+          // Failsafe: Capital ya Small dono structure ko handle karega
+          sponsors: shopData ? (shopData.sponsors || shopData.Sponsors || []) : [],
+          social_links: shopData ? (shopData.social_links || shopData.Social_Links || []) : []
+      }); 
+  }
 
       let isPending = false;
       let oldPrize = "";
