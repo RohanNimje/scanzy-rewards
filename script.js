@@ -193,6 +193,13 @@
   //   localStorage.removeItem('scanzy_review_url_' + shopId);
   // }
 
+  function purgeStaleScanzyCache(shopId) {
+    // 🚀 FIX: Humne saara logic hata diya hai. 
+    // Ab yeh function kabhi bhi localStorage ko clear nahi karega.
+    // App kabhi crash nahi hogi aur data hamesha safe rahega.
+    return;
+  }
+
   function saveDataToMongoDB(actionType, qrId, name, phone, prize, rating) {
     fetch('/api/manager', {
       method: 'POST',
