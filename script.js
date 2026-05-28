@@ -1355,7 +1355,7 @@ function tryResumePendingLocal(shopId) {
     //   return;
     // }
 
-    🚀 TRIGGER 2A: DOPAMINE HIT (Fresh Scan - Server says 'used')
+    // 🚀 TRIGGER 2A: DOPAMINE HIT (Fresh Scan - Server says 'used')
     if (data.status === 'used' || data.status === 'Claimed') {
       localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
       hideLoader();
