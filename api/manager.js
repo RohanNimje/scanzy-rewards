@@ -1,4 +1,6 @@
 const { MongoClient, Int32 } = require('mongodb');
+const Hashids = require('hashids/cjs');
+const hashids = new Hashids("ScanZy_Billion_Dollar_Startup_2026", 8); // Tera Secret Password
 
 
 const uri = process.env.MONGODB_URI;
@@ -31,7 +33,20 @@ module.exports = async function handler(req, res) {
     return res.status(200).end();
   }
 
-  const { action, id, pin, enteredPin } = req.query;
+  // const { action, id, pin, enteredPin } = req.query;
+  let { action, id, pin, enteredPin } = req.query;
+
+  // 🔒 HASHIDS DECODING LOGIC
+  if (req.query.code) {
+    const decodedData = hashids.decode(req.query.code);
+    
+    if (decodedData.length === 2) {
+      id = decodedData[0];   // Code se ID nikal kar purane variable mein daal di
+      pin = decodedData[1];  // Code se PIN nikal kar purane variable mein daal di
+    } else {
+      return res.status(400).json({ status: "invalid_url", error: "Fake or Invalid QR Code" });
+    }
+  }
 
   try {
     // 🔗 MongoDB se connection jodo (0.1 second mein)
