@@ -1302,8 +1302,10 @@ function tryResumePendingLocal(shopId) {
       const cSub = document.querySelector('#congrats-text-outer p');
       if (cSub) {
           cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-          cSub.style.color = '#2563EB';
-          cSub.style.fontWeight = '800';
+          // cSub.style.color = '#2563EB';
+          // cSub.style.fontWeight = '800';
+          cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+          cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
           cSub.style.whiteSpace = 'nowrap';
       }
 
@@ -1454,8 +1456,10 @@ function tryResumePendingLocal(shopId) {
       const cSub = document.querySelector('#congrats-text-outer p');
       if (cSub) {
           cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-          cSub.style.color = '#2563EB';
-          cSub.style.fontWeight = '800';
+          // cSub.style.color = '#2563EB';
+          // cSub.style.fontWeight = '800';
+          cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+          cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
           cSub.style.whiteSpace = 'nowrap';
       }
 
@@ -1861,8 +1865,10 @@ function tryResumePendingLocal(shopId) {
       if (cTitle) cTitle.textContent = "Congratulations!";
       if (cSub) {
         cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        cSub.style.color = '#2563EB'; // Premium Luxurious Mint
-        cSub.style.fontWeight = '800';
+        // cSub.style.color = '#2563EB'; // Premium Luxurious Mint
+        // cSub.style.fontWeight = '800';
+        cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+        cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
         cSub.style.whiteSpace = 'nowrap';
       }
       // -----------------------------------------------------
@@ -2085,8 +2091,10 @@ function tryResumePendingLocal(shopId) {
         const cSub = document.querySelector('#congrats-text-outer p');
         if (cSub) {
             cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-            cSub.style.color = '#2563EB';
-            cSub.style.fontWeight = '800';
+            // cSub.style.color = '#2563EB';
+            // cSub.style.fontWeight = '800';
+            cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+            cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
             cSub.style.whiteSpace = 'nowrap';
         }
         
