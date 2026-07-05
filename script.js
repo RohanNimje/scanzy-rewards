@@ -338,6 +338,30 @@
     });
   }
 
+  // ==========================================
+// 🎨 MASTER DOPAMINE TEXT & COLOR CONTROLLER
+// ==========================================
+function setDopamineText(status) {
+    let targetText = document.querySelector('#congrats-text-outer p');
+    if (!targetText) return;
+
+    if (status === 'used') {
+        targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+        targetText.style.color = '#16A34A'; // 🟢 Green
+        targetText.style.textShadow = '0 0 12px rgba(22, 163, 74, 0.4)';
+    } 
+    else if (status === 'locked') {
+        targetText.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+        targetText.style.color = '#2563EB'; // 🔵 Blue
+        targetText.style.textShadow = '0 0 12px rgba(37, 99, 235, 0.4)';
+    } 
+    else {
+        targetText.innerHTML = '✨ You unlocked a premium reward ✨';
+        targetText.style.color = '#F59E0B'; // 🟡 Gold
+        targetText.style.textShadow = '0 2px 10px rgba(245, 158, 11, 0.5)';
+    }
+}
+  
 // ============== PHASE CONTROL (FIXED FOR BUTTON VISIBILITY) ==============
 function showPhase(n) {
   state.phase = n;
@@ -409,25 +433,15 @@ function showPhase(n) {
                 let tempStatus = localStorage.getItem('scanzy_status_' + (currentQrId || ''));
                 let tempLocked = localStorage.getItem('card_locked_' + (currentQrId || '')) === 'true';
 
-                if (tempStatus === 'used') {
-                    cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-                    cSub.style.color = '#16A34A';
-                    cSub.style.fontWeight = '';
-                } 
-                else if (tempLocked) {
-                    cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-                    cSub.style.color = '#2563EB';
-                    cSub.style.fontWeight = '800';
-                } 
-                else {
-                    cSub.innerHTML = 'You unlocked a premium reward';
-                    // cSub.style.color = '#D97706';
-                    cSub.style.color = '#F59E0B'; // Amber Gold
-                    cSub.style.textShadow = '0px 2px 10px rgba(245, 158, 11, 0.5), 0px 0px 2px rgba(0,0,0,0.5)';
-                    cSub.style.fontWeight = '';
-                }
-                cSub.style.whiteSpace = 'nowrap';
-            }
+               if (tempStatus === 'used') {
+                  setDopamineText('used');
+              } 
+              else if (tempLocked) {
+                  setDopamineText('locked');
+              } 
+              else {
+                  setDopamineText('fresh');
+              }
     
   }
 
@@ -961,20 +975,11 @@ function startCountdown(durationMs) {
           flipperCard.classList.add('broken-card-effect');
           haptic([50, 100, 250, 50, 300]); 
           playGlassBreakSound();
-        
+          setDopamineText('used');
           // if (document.querySelector('#congrats-text-outer p')) {
           //   document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
           // }
 
-          if (document.querySelector('#congrats-text-outer p')) {
-                    let targetText = document.querySelector('#congrats-text-outer p');
-                    
-                    targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-                    targetText.style.color = '#16A34A'; // 🟢 Asali Success Green
-                    // targetText.style.fontWeight = '900';
-                    targetText.style.textShadow = '0 0 15px rgba(22, 163, 74, 0.6)'; // 🔥 Dopamine Glow Effect!
-                }
-        
           // Badge card ke parent/section mein lagao taaki laal chamke
           const ticketSection = $('#ticket-section');
           if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
@@ -1301,16 +1306,19 @@ function tryResumePendingLocal(shopId) {
       const lockEl = $('#lock-overlay');
       if (lockEl) lockEl.remove();
       
-      const cSub = document.querySelector('#congrats-text-outer p');
-      if (cSub) {
-          cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-          // cSub.style.color = '#2563EB';
-          // cSub.style.fontWeight = '800';
-          cSub.style.color = '#3B82F6'; // Bright Cyber Blue
-          cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
-          cSub.style.whiteSpace = 'nowrap';
-      }
+      // const cSub = document.querySelector('#congrats-text-outer p');
+      // if (cSub) {
+      //     cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+      //     // cSub.style.color = '#2563EB';
+      //     // cSub.style.fontWeight = '800';
+      //     cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+      //     cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
+      //     cSub.style.whiteSpace = 'nowrap';
+      // }
 
+        // setDopamineText('locked');
+        setDopamineText('used');
+      
       const timerRow = $('#timer-row');
       if (timerRow) {
           timerRow.classList.remove('hidden');
@@ -1334,20 +1342,11 @@ function tryResumePendingLocal(shopId) {
               flipperCard.classList.add('broken-card-effect');
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
-            
+              setDopamineText('used');
               // if (document.querySelector('#congrats-text-outer p')) {
               //     document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
               // }
-            
-              if (document.querySelector('#congrats-text-outer p')) {
-                    let targetText = document.querySelector('#congrats-text-outer p');
-                    
-                    targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-                    targetText.style.color = '#16A34A'; // 🟢 Asali Success Green
-                    // targetText.style.fontWeight = '900';
-                    targetText.style.textShadow = '0 0 15px rgba(22, 163, 74, 0.6)'; // 🔥 Dopamine Glow Effect!
-                }
-            
+    
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
                   badge.className = 'red-exclamation-badge';
@@ -1455,15 +1454,18 @@ function tryResumePendingLocal(shopId) {
       const lockEl = $('#lock-overlay');
       if (lockEl) lockEl.remove();
       
-      const cSub = document.querySelector('#congrats-text-outer p');
-      if (cSub) {
-          cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-          // cSub.style.color = '#2563EB';
-          // cSub.style.fontWeight = '800';
-          cSub.style.color = '#3B82F6'; // Bright Cyber Blue
-          cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
-          cSub.style.whiteSpace = 'nowrap';
-      }
+      // const cSub = document.querySelector('#congrats-text-outer p');
+      // if (cSub) {
+      //     cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+      //     // cSub.style.color = '#2563EB';
+      //     // cSub.style.fontWeight = '800';
+      //     cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+      //     cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
+      //     cSub.style.whiteSpace = 'nowrap';
+      // }
+
+          // setDopamineText('locked');
+          setDopamineText('used');
 
       const timerRow = $('#timer-row');
       if (timerRow) {
@@ -1489,19 +1491,10 @@ function tryResumePendingLocal(shopId) {
               flipperCard.classList.add('broken-card-effect');
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
-            
+              setDopamineText('used');
               // if (document.querySelector('#congrats-text-outer p')) {
               //   document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
               // }
-
-              if (document.querySelector('#congrats-text-outer p')) {
-                    let targetText = document.querySelector('#congrats-text-outer p');
-                    
-                    targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-                    targetText.style.color = '#16A34A'; // 🟢 Asali Success Green
-                    // targetText.style.fontWeight = '900';
-                    targetText.style.textShadow = '0 0 15px rgba(22, 163, 74, 0.6)'; // 🔥 Dopamine Glow Effect!
-                }
             
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
@@ -1865,18 +1858,21 @@ function tryResumePendingLocal(shopId) {
       const cTitle = document.querySelector('#congrats-text-outer h2');
       const cSub = document.querySelector('#congrats-text-outer p');
       if (cTitle) cTitle.textContent = "Congratulations!";
-      if (cSub) {
-        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        // cSub.style.color = '#2563EB'; // Premium Luxurious Mint
-        // cSub.style.fontWeight = '800';
-        cSub.style.color = '#3B82F6'; // Bright Cyber Blue
-        cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
-        cSub.style.whiteSpace = 'nowrap';
-      }
+      
+      // if (cSub) {
+      //   cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+      //   // cSub.style.color = '#2563EB'; // Premium Luxurious Mint
+      //   // cSub.style.fontWeight = '800';
+      //   cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+      //   cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
+      //   cSub.style.whiteSpace = 'nowrap';
+      // }
+
+       setDopamineText('locked');
       // -----------------------------------------------------
 
       // startCountdown(5 * 60 * 1000);
-      startCountdown(3000);
+      startCountdown(9000);
       confettiVIP();
       playVIPChord();
       haptic([60, 40, 60, 40, 80, 60, 120]);
@@ -2047,22 +2043,17 @@ function tryResumePendingLocal(shopId) {
   // ==========================================
     // 🔥 3-STATE PROFESSIONAL TEXT LOGIC (CRASH FIX)
     // ==========================================
-    let isLocked = localStorage.getItem('card_locked_' + currentQrId) === 'true';
-    let mySafeText = document.querySelector('#congrats-text-outer p');
+    let localStatus = localStorage.getItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''));
+    let isLocked = localStorage.getItem('card_locked_' + (typeof currentQrId !== 'undefined' ? currentQrId : '')) === 'true';
 
-    if (mySafeText) {
-        if (localStatus === 'used') {
-            mySafeText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓'; 
-            mySafeText.style.color = '#16A34A';
-        } 
-        else if (isLocked) {
-            mySafeText.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-            mySafeText.style.color = '#2563EB';
-        } 
-        else {
-            mySafeText.innerHTML = 'You unlocked a premium reward';
-            mySafeText.style.color = '#D97706';
-        }
+    if (localStatus === 'used') {
+        setDopamineText('used');
+    } 
+    else if (isLocked) {
+        setDopamineText('locked');
+    } 
+    else {
+        setDopamineText('fresh');
     }
     
 
@@ -2090,15 +2081,17 @@ function tryResumePendingLocal(shopId) {
         const lock = $('#lock-overlay');
         if (lock) lock.remove();
         
-        const cSub = document.querySelector('#congrats-text-outer p');
-        if (cSub) {
-            cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-            // cSub.style.color = '#2563EB';
-            // cSub.style.fontWeight = '800';
-            cSub.style.color = '#3B82F6'; // Bright Cyber Blue
-            cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
-            cSub.style.whiteSpace = 'nowrap';
-        }
+        // const cSub = document.querySelector('#congrats-text-outer p');
+        // if (cSub) {
+        //     cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+        //     // cSub.style.color = '#2563EB';
+        //     // cSub.style.fontWeight = '800';
+        //     cSub.style.color = '#3B82F6'; // Bright Cyber Blue
+        //     cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
+        //     cSub.style.whiteSpace = 'nowrap';
+        // }
+
+          setDopamineText('used');
         
         // 🚀 FIX: Timer Row aur Red "EXPIRED" label wapas laao!
         const timerRow = $('#timer-row');
@@ -2127,10 +2120,11 @@ function tryResumePendingLocal(shopId) {
                 flipperCard.classList.add('broken-card-effect');
                 haptic([50, 100, 250, 50, 300]); 
                 playGlassBreakSound();
-              
-                if (document.querySelector('#congrats-text-outer p')) {
-                    document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-                }
+                localStorage.setItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''), 'used');
+                setDopamineText('used');
+                // if (document.querySelector('#congrats-text-outer p')) {
+                //     document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+                // }
               
                 if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
                     const badge = document.createElement('div');
