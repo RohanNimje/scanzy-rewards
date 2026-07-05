@@ -1867,8 +1867,8 @@ function tryResumePendingLocal(shopId) {
       }
       // -----------------------------------------------------
 
-      startCountdown(5 * 60 * 1000);
-      // startCountdown(3000);
+      // startCountdown(5 * 60 * 1000);
+      startCountdown(3000);
       confettiVIP();
       playVIPChord();
       haptic([60, 40, 60, 40, 80, 60, 120]);
