@@ -2018,12 +2018,15 @@ function tryResumePendingLocal(shopId) {
     if (mySafeText) {
         if (localStatus === 'used') {
             mySafeText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓'; 
+            mySafeText.style.color = '#16A34A';
         } 
         else if (isLocked) {
             mySafeText.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+            mySafeText.style.color = '#2563EB';
         } 
         else {
             mySafeText.innerHTML = 'You unlocked a premium reward';
+            mySafeText.style.color = '#D97706';
         }
     }
     
