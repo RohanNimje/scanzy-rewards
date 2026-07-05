@@ -936,6 +936,8 @@ function startCountdown(durationMs) {
           flipperCard.classList.add('broken-card-effect');
           haptic([50, 100, 250, 50, 300]); 
           playGlassBreakSound();
+          // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
+          cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
           // Badge card ke parent/section mein lagao taaki laal chamke
           const ticketSection = $('#ticket-section');
           if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
@@ -1293,6 +1295,10 @@ function tryResumePendingLocal(shopId) {
               flipperCard.classList.add('broken-card-effect');
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
+            
+              // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
+              cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+            
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
                   badge.className = 'red-exclamation-badge';
@@ -1432,6 +1438,8 @@ function tryResumePendingLocal(shopId) {
               flipperCard.classList.add('broken-card-effect');
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
+              // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
+              cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
                   badge.className = 'red-exclamation-badge';
@@ -2030,6 +2038,8 @@ function tryResumePendingLocal(shopId) {
                 flipperCard.classList.add('broken-card-effect');
                 haptic([50, 100, 250, 50, 300]); 
                 playGlassBreakSound();
+              // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
+                cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
                 if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
                     const badge = document.createElement('div');
                     badge.className = 'red-exclamation-badge';
