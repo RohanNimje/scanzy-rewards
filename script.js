@@ -411,17 +411,17 @@ function showPhase(n) {
 
                 if (tempStatus === 'used') {
                     cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-                    cSub.style.color = '';
+                    cSub.style.color = '#16A34A';
                     cSub.style.fontWeight = '';
                 } 
                 else if (tempLocked) {
                     cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-                    cSub.style.color = '#1e293b';
+                    cSub.style.color = '#2563EB';
                     cSub.style.fontWeight = '800';
                 } 
                 else {
                     cSub.innerHTML = 'You unlocked a premium reward';
-                    cSub.style.color = '';
+                    cSub.style.color = '#D97706';
                     cSub.style.fontWeight = '';
                 }
                 cSub.style.whiteSpace = 'nowrap';
