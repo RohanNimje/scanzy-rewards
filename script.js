@@ -398,12 +398,35 @@ function showPhase(n) {
   // Review ke baad normal initial Phase 4 text hamesha dikhao. 
     // Final lock text PIN dalne ke baad 'completeUnlockFlow' se aayega.
     if (cTitle) cTitle.textContent = "Congratulations!";
+    // if (cSub) {
+    //   cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
+    //   cSub.style.color = '';
+    //   cSub.style.fontWeight = '';
+    //   cSub.style.whiteSpace = '';
+    // }
+
     if (cSub) {
-      cSub.textContent = "YOU UNLOCKED A PREMIUM REWARD";
-      cSub.style.color = '';
-      cSub.style.fontWeight = '';
-      cSub.style.whiteSpace = '';
-    }
+                let tempStatus = localStorage.getItem('scanzy_status_' + (currentQrId || ''));
+                let tempLocked = localStorage.getItem('scanzy_locked_' + (currentQrId || '')) === 'true';
+
+                if (tempStatus === 'used') {
+                    cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+                    cSub.style.color = '';
+                    cSub.style.fontWeight = '';
+                } 
+                else if (tempLocked || tempStatus === 'pending') {
+                    cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+                    cSub.style.color = '#1e293b';
+                    cSub.style.fontWeight = '800';
+                } 
+                else {
+                    cSub.innerHTML = 'You unlocked a premium reward';
+                    cSub.style.color = '';
+                    cSub.style.fontWeight = '';
+                }
+                cSub.style.whiteSpace = 'nowrap';
+            }
+    
   }
 
   const dock = $('#socials-dock');
