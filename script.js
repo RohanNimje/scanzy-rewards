@@ -1876,24 +1876,46 @@ function tryResumePendingLocal(shopId) {
   }
 
   // ============== URL gate + manager bootstrap (live.js brain) ==============
-  (function validateUrlAndBootstrap() {
+  // (function validateUrlAndBootstrap() {
+  //   const shopId = urlParams.get('id');
+  //   const pin = urlParams.get('pin');
+
+  //   if (urlParams.get('rohan_godmode') === 'active') {
+  //     localStorage.clear();
+  //     alert('CTO Mode: storage cleared.');
+  //     window.history.replaceState({}, document.title, window.location.pathname + '?id=' + shopId + '&pin=' + pin);
+  //   }
+
+  //   if (!shopId || !pin || String(shopId).trim() === '') {
+  //     hideLoader();
+  //     showFatal('Invalid link', 'Please scan a valid QR code at the billing counter.');
+  //     return;
+  //   }
+
+  //   currentQrId = shopId;
+  //   securityPin = pin;
+  
+(function validateUrlAndBootstrap() {
     const shopId = urlParams.get('id');
     const pin = urlParams.get('pin');
+    const code = urlParams.get('code'); // 👈 YEH NAYI LINE ADD KAR
 
     if (urlParams.get('rohan_godmode') === 'active') {
-      localStorage.clear();
-      alert('CTO Mode: storage cleared.');
-      window.history.replaceState({}, document.title, window.location.pathname + '?id=' + shopId + '&pin=' + pin);
+        localStorage.clear();
+        alert('CTO Mode: storage cleared.');
+        window.history.replaceState({}, document.title, window.location.pathname + '?id=' + shopId + '&pin=' + pin);
     }
 
-    if (!shopId || !pin || String(shopId).trim() === '') {
-      hideLoader();
-      showFatal('Invalid link', 'Please scan a valid QR code at the billing counter.');
-      return;
+    // 👈 YAHAN CONDITION CHANGE KARO (Agar 'code' hai toh error mat do)
+    if (!code && (!shopId || !pin || String(shopId).trim() === '')) {
+        hideLoader();
+        showFatal('Invalid link', 'Please scan a valid QR code at the billing counter.');
+        return;
     }
 
-    currentQrId = shopId;
-    securityPin = pin;
+    currentQrId = shopId || code; // 👈 YAHAN BHI UPDATE KARO
+    securityPin = pin || '';      // 👈 AUR YAHAN BHI
+  
 
     // ==========================================
     // 🟢 SCANZY DEMO MODE LOGIC START
