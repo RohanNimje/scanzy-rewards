@@ -57,12 +57,29 @@
     return links;
   }
 
+  // function buildCheckUrlQuery(shopId, pin) {
+  //   let q = '/api/manager?action=checkUrl&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin);
+  //   if (isScanzyDemoMode()) q += '&mode=' + DEMO_MODE_PARAM;
+  //   return q;
+  // }
+
   function buildCheckUrlQuery(shopId, pin) {
-    let q = '/api/manager?action=checkUrl&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin);
+    const code = urlParams.get('code'); // Naya code uthao
+    let q = '/api/manager?action=checkUrl';
+
+    // Agar Hashid (naya QR) hai, toh 'code' bhejo
+    if (code) {
+        q += '&code=' + encodeURIComponent(code);
+    } 
+    // Agar purana QR hai, toh 'id' aur 'pin' bhejo
+    else {
+        q += '&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin);
+    }
+
     if (isScanzyDemoMode()) q += '&mode=' + DEMO_MODE_PARAM;
     return q;
-  }
-
+}
+  
   function buildVerifyPinQuery(shopId, enteredPin) {
     let q = '/api/manager?action=verifyShopPin&id=' + encodeURIComponent(shopId)
       + '&enteredPin=' + encodeURIComponent(enteredPin);
