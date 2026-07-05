@@ -1971,6 +1971,19 @@ function tryResumePendingLocal(shopId) {
     purgeStaleScanzyCache(shopId);
     let localStatus = localStorage.getItem('scanzy_status_' + shopId);
 
+    let isLocked = localStorage.getItem('scanzy_locked_' + currentQrId) === 'true';
+    
+    if (localStatus === 'used') {
+        cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓'; 
+    } 
+    else if (isLocked) {
+        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+    } 
+    else {
+        cSub.innerHTML = 'You unlocked a premium reward';
+    }
+    
+
     // 🚀 TRIGGER 3: HARD REFRESH DOPAMINE HIT (Live & Demo Both)
     if (localStatus === 'used') {
       setTimeout(() => {
