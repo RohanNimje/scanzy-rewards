@@ -407,14 +407,14 @@ function showPhase(n) {
 
     if (cSub) {
                 let tempStatus = localStorage.getItem('scanzy_status_' + (currentQrId || ''));
-                let tempLocked = localStorage.getItem('scanzy_locked_' + (currentQrId || '')) === 'true';
+                let tempLocked = localStorage.getItem('card_locked_' + (currentQrId || '')) === 'true';
 
                 if (tempStatus === 'used') {
                     cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
                     cSub.style.color = '';
                     cSub.style.fontWeight = '';
                 } 
-                else if (tempLocked || tempStatus === 'pending') {
+                else if (tempLocked) {
                     cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
                     cSub.style.color = '#1e293b';
                     cSub.style.fontWeight = '800';
@@ -2012,7 +2012,7 @@ function tryResumePendingLocal(shopId) {
   // ==========================================
     // 🔥 3-STATE PROFESSIONAL TEXT LOGIC (CRASH FIX)
     // ==========================================
-    let isLocked = localStorage.getItem('scanzy_locked_' + currentQrId) === 'true';
+    let isLocked = localStorage.getItem('card_locked_' + currentQrId) === 'true';
     let mySafeText = document.querySelector('#congrats-text-outer p');
 
     if (mySafeText) {
