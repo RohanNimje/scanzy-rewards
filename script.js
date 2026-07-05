@@ -2161,5 +2161,5 @@ function tryResumePendingLocal(shopId) {
         hideLoader();
         showFatal('Network error', 'Please check your connection and try again.');
       });
-  })();
-})();
+//   })();
+// })();
