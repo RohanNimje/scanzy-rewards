@@ -2056,8 +2056,7 @@ function tryResumePendingLocal(shopId) {
         setDopamineText('fresh');
     }
     
-
-    // 🚀 TRIGGER 3: HARD REFRESH DOPAMINE HIT (Live & Demo Both)
+// 🚀 TRIGGER 3: HARD REFRESH DOPAMINE HIT (Live & Demo Both)
     if (localStatus === 'used') {
       setTimeout(() => {
         hideLoader();
@@ -2072,29 +2071,17 @@ function tryResumePendingLocal(shopId) {
         $('#reward-title').textContent = state.reward.title;
         $('#reward-sub').textContent = "OFFER CLAIMED";
         if ($('#issued-name')) $('#issued-name').textContent = state.name;
-        // if ($('#issued-name').length) $('#issued-name').text(state.name);
         
         try { state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]'); } catch (e) {}
         
         showPhase(4);
         renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-        // 🚀 FIX 1: Refresh par Lock hatao aur Original Text wapas laao!
+        
         const lock = $('#lock-overlay');
         if (lock) lock.remove();
-        
-        // const cSub = document.querySelector('#congrats-text-outer p');
-        // if (cSub) {
-        //     cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        //     // cSub.style.color = '#2563EB';
-        //     // cSub.style.fontWeight = '800';
-        //     cSub.style.color = '#3B82F6'; // Bright Cyber Blue
-        //     cSub.style.textShadow = '0 0 12px rgba(59, 130, 246, 0.7)'; // Heavy neon background glow
-        //     cSub.style.whiteSpace = 'nowrap';
-        // }
 
-          setDopamineText('used');
+        setDopamineText('used');
         
-        // 🚀 FIX: Timer Row aur Red "EXPIRED" label wapas laao!
         const timerRow = $('#timer-row');
         if (timerRow) {
             timerRow.classList.remove('hidden');
@@ -2123,15 +2110,11 @@ function tryResumePendingLocal(shopId) {
                 playGlassBreakSound();
                 localStorage.setItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''), 'used');
                 setDopamineText('used');
-                // if (document.querySelector('#congrats-text-outer p')) {
-                //     document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-                // }
               
                 if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
                     const badge = document.createElement('div');
                     badge.className = 'red-exclamation-badge';
                     badge.innerHTML = '!';
-                    // ticketSection.appendChild(badge);
                     flipperCard.parentElement.style.position = 'relative';
                     flipperCard.parentElement.appendChild(badge);
                 }
@@ -2161,5 +2144,5 @@ function tryResumePendingLocal(shopId) {
         hideLoader();
         showFatal('Network error', 'Please check your connection and try again.');
       });
-//   })();
-// })();
+  })();
+})();
