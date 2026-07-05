@@ -1331,6 +1331,11 @@ function tryResumePendingLocal(shopId) {
     // 👈 YEH 3 LINES ADD KAR (Backend se aayi hui Asli ID set karne ke liye)
     if (data.qr_id) {
         currentQrId = String(data.qr_id);
+      // 🔥 NAYI LINES: Code aur Asli ID ka connection memory mein save karo
+        const urlCode = new URLSearchParams(window.location.search).get('code');
+        if (urlCode) {
+            localStorage.setItem('scanzy_map_' + urlCode, currentQrId);
+        }
     }
 
     // ==========================================
