@@ -1293,7 +1293,7 @@ function tryResumePendingLocal(shopId) {
       const cSub = document.querySelector('#congrats-text-outer p');
       if (cSub) {
           cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-          cSub.style.color = '#1e293b';
+          cSub.style.color = '#2563EB';
           cSub.style.fontWeight = '800';
           cSub.style.whiteSpace = 'nowrap';
       }
@@ -1436,7 +1436,7 @@ function tryResumePendingLocal(shopId) {
       const cSub = document.querySelector('#congrats-text-outer p');
       if (cSub) {
           cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-          cSub.style.color = '#1e293b';
+          cSub.style.color = '#2563EB';
           cSub.style.fontWeight = '800';
           cSub.style.whiteSpace = 'nowrap';
       }
@@ -1834,7 +1834,7 @@ function tryResumePendingLocal(shopId) {
       if (cTitle) cTitle.textContent = "Congratulations!";
       if (cSub) {
         cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        cSub.style.color = '#1e293b'; // Premium Luxurious Mint
+        cSub.style.color = '#2563EB'; // Premium Luxurious Mint
         cSub.style.fontWeight = '800';
         cSub.style.whiteSpace = 'nowrap';
       }
@@ -2058,7 +2058,7 @@ function tryResumePendingLocal(shopId) {
         const cSub = document.querySelector('#congrats-text-outer p');
         if (cSub) {
             cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-            cSub.style.color = '#1e293b';
+            cSub.style.color = '#2563EB';
             cSub.style.fontWeight = '800';
             cSub.style.whiteSpace = 'nowrap';
         }
