@@ -2044,7 +2044,7 @@ function tryResumePendingLocal(shopId) {
     // 🔥 3-STATE PROFESSIONAL TEXT LOGIC (CRASH FIX)
     // ==========================================
     localStatus = localStorage.getItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''));
-    isLocked = localStorage.getItem('card_locked_' + (typeof currentQrId !== 'undefined' ? currentQrId : '')) === 'true';
+    let isLocked = localStorage.getItem('card_locked_' + (typeof currentQrId !== 'undefined' ? currentQrId : '')) === 'true';
 
     if (localStatus === 'used') {
         setDopamineText('used');
@@ -2072,6 +2072,7 @@ function tryResumePendingLocal(shopId) {
         $('#reward-title').textContent = state.reward.title;
         $('#reward-sub').textContent = "OFFER CLAIMED";
         if ($('#issued-name')) $('#issued-name').textContent = state.name;
+        // if ($('#issued-name').length) $('#issued-name').text(state.name);
         
         try { state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]'); } catch (e) {}
         
