@@ -936,8 +936,11 @@ function startCountdown(durationMs) {
           flipperCard.classList.add('broken-card-effect');
           haptic([50, 100, 250, 50, 300]); 
           playGlassBreakSound();
-          // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
-          cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+        
+          if (document.querySelector('#congrats-text-outer p')) {
+            document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+          }
+        
           // Badge card ke parent/section mein lagao taaki laal chamke
           const ticketSection = $('#ticket-section');
           if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
@@ -1296,8 +1299,9 @@ function tryResumePendingLocal(shopId) {
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
             
-              // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
-              cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+              if (document.querySelector('#congrats-text-outer p')) {
+                  document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+              }
             
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
@@ -1438,8 +1442,11 @@ function tryResumePendingLocal(shopId) {
               flipperCard.classList.add('broken-card-effect');
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
-              // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
-              cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+            
+              if (document.querySelector('#congrats-text-outer p')) {
+                document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+              }
+            
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
                   badge.className = 'red-exclamation-badge';
@@ -1979,16 +1986,22 @@ function tryResumePendingLocal(shopId) {
     purgeStaleScanzyCache(shopId);
     let localStatus = localStorage.getItem('scanzy_status_' + shopId);
 
+  // ==========================================
+    // 🔥 3-STATE PROFESSIONAL TEXT LOGIC (CRASH FIX)
+    // ==========================================
     let isLocked = localStorage.getItem('scanzy_locked_' + currentQrId) === 'true';
-    
-    if (localStatus === 'used') {
-        cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓'; 
-    } 
-    else if (isLocked) {
-        cSub.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-    } 
-    else {
-        cSub.innerHTML = 'You unlocked a premium reward';
+    let mySafeText = document.querySelector('#congrats-text-outer p');
+
+    if (mySafeText) {
+        if (localStatus === 'used') {
+            mySafeText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓'; 
+        } 
+        else if (isLocked) {
+            mySafeText.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+        } 
+        else {
+            mySafeText.innerHTML = 'You unlocked a premium reward';
+        }
     }
     
 
@@ -2051,8 +2064,11 @@ function tryResumePendingLocal(shopId) {
                 flipperCard.classList.add('broken-card-effect');
                 haptic([50, 100, 250, 50, 300]); 
                 playGlassBreakSound();
-              // 👈 BAS YAHAN PAR YEH NAYI LINE ADD KARNI HAI
-                cSub.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+              
+                if (document.querySelector('#congrats-text-outer p')) {
+                    document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+                }
+              
                 if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
                     const badge = document.createElement('div');
                     badge.className = 'red-exclamation-badge';
