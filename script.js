@@ -960,9 +960,18 @@ function startCountdown(durationMs) {
           haptic([50, 100, 250, 50, 300]); 
           playGlassBreakSound();
         
+          // if (document.querySelector('#congrats-text-outer p')) {
+          //   document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+          // }
+
           if (document.querySelector('#congrats-text-outer p')) {
-            document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-          }
+                    let targetText = document.querySelector('#congrats-text-outer p');
+                    
+                    targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+                    targetText.style.color = '#16A34A'; // 🟢 Asali Success Green
+                    // targetText.style.fontWeight = '900';
+                    targetText.style.textShadow = '0 0 15px rgba(22, 163, 74, 0.6)'; // 🔥 Dopamine Glow Effect!
+                }
         
           // Badge card ke parent/section mein lagao taaki laal chamke
           const ticketSection = $('#ticket-section');
@@ -1322,9 +1331,18 @@ function tryResumePendingLocal(shopId) {
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
             
+              // if (document.querySelector('#congrats-text-outer p')) {
+              //     document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+              // }
+            
               if (document.querySelector('#congrats-text-outer p')) {
-                  document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-              }
+                    let targetText = document.querySelector('#congrats-text-outer p');
+                    
+                    targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+                    targetText.style.color = '#16A34A'; // 🟢 Asali Success Green
+                    // targetText.style.fontWeight = '900';
+                    targetText.style.textShadow = '0 0 15px rgba(22, 163, 74, 0.6)'; // 🔥 Dopamine Glow Effect!
+                }
             
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
@@ -1466,9 +1484,18 @@ function tryResumePendingLocal(shopId) {
               haptic([50, 100, 250, 50, 300]); 
               playGlassBreakSound();
             
+              // if (document.querySelector('#congrats-text-outer p')) {
+              //   document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+              // }
+
               if (document.querySelector('#congrats-text-outer p')) {
-                document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-              }
+                    let targetText = document.querySelector('#congrats-text-outer p');
+                    
+                    targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+                    targetText.style.color = '#16A34A'; // 🟢 Asali Success Green
+                    // targetText.style.fontWeight = '900';
+                    targetText.style.textShadow = '0 0 15px rgba(22, 163, 74, 0.6)'; // 🔥 Dopamine Glow Effect!
+                }
             
               if (!document.querySelector('.red-exclamation-badge')) {
                   const badge = document.createElement('div');
