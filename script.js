@@ -1917,9 +1917,12 @@ function tryResumePendingLocal(shopId) {
   //   securityPin = pin;
   
 (function validateUrlAndBootstrap() {
-    const shopId = urlParams.get('id');
+    let shopId = urlParams.get('id');
     const pin = urlParams.get('pin');
     const code = urlParams.get('code'); // 👈 YEH NAYI LINE ADD KAR
+  
+  // 🔥 NAYI LINE: Refresh par check karo ki is code ki Asli ID hume pata hai ya nahi
+    let savedRealId = code ? localStorage.getItem('scanzy_map_' + code) : null;
 
     if (urlParams.get('rohan_godmode') === 'active') {
         localStorage.clear();
@@ -1934,8 +1937,9 @@ function tryResumePendingLocal(shopId) {
         return;
     }
 
-    currentQrId = shopId || code; // 👈 YAHAN BHI UPDATE KARO
+    currentQrId = savedRealId || shopId || code; // 👈 YAHAN BHI UPDATE KARO
     securityPin = pin || '';      // 👈 AUR YAHAN BHI
+    shopId = currentQrId;
   
 
     // ==========================================
