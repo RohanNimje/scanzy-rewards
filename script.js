@@ -421,7 +421,9 @@ function showPhase(n) {
                 } 
                 else {
                     cSub.innerHTML = 'You unlocked a premium reward';
-                    cSub.style.color = '#D97706';
+                    // cSub.style.color = '#D97706';
+                    cSub.style.color = '#F59E0B'; // Amber Gold
+                    cSub.style.textShadow = '0px 2px 10px rgba(245, 158, 11, 0.5), 0px 0px 2px rgba(0,0,0,0.5)';
                     cSub.style.fontWeight = '';
                 }
                 cSub.style.whiteSpace = 'nowrap';
