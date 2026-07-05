@@ -2043,8 +2043,8 @@ function tryResumePendingLocal(shopId) {
   // ==========================================
     // 🔥 3-STATE PROFESSIONAL TEXT LOGIC (CRASH FIX)
     // ==========================================
-    let localStatus = localStorage.getItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''));
-    let isLocked = localStorage.getItem('card_locked_' + (typeof currentQrId !== 'undefined' ? currentQrId : '')) === 'true';
+    localStatus = localStorage.getItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''));
+    isLocked = localStorage.getItem('card_locked_' + (typeof currentQrId !== 'undefined' ? currentQrId : '')) === 'true';
 
     if (localStatus === 'used') {
         setDopamineText('used');
