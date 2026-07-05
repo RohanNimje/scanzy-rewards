@@ -1311,6 +1311,10 @@ function tryResumePendingLocal(shopId) {
       showFatal('Link not valid', 'Security validation failed. Please scan a valid QR.');
       return;
     }
+    // 👈 YEH 3 LINES ADD KAR (Backend se aayi hui Asli ID set karne ke liye)
+    if (data.qr_id) {
+        currentQrId = String(data.qr_id);
+    }
 
     // ==========================================
     // 🟢 SCANZY DEMO MODE LOGIC START
