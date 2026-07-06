@@ -226,7 +226,10 @@ module.exports = async function handler(req, res) {
               usedSponsors = usedSponsorsList.map(s => ({
                   name:        s.Sponsor_Name,
                   imageUrl:    s.Banner_Image_URL,
-                  redirectUrl: s.Redirect_Link
+                  redirectUrl: s.Redirect_Link,
+                  Sponsor_Name: s.Sponsor_Name,
+                  Banner_Image_URL: s.Banner_Image_URL,
+                  Redirect_Link:    s.Redirect_Link
               }));
           }
 
