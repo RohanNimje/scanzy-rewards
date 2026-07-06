@@ -455,7 +455,8 @@ function showPhase(n) {
     dock.classList.add('hidden');
     dock.classList.remove('slide-up');
   }
-}
+} // END else if (n >= 4) wheel branch
+} // END showPhase
 
 
   // ============== AUDIO (live.js Web Audio: tick / win / click + v0 chords) ==============
