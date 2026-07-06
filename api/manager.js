@@ -213,24 +213,63 @@ module.exports = async function handler(req, res) {
       const existingScan = await db.collection('Scans_Data').findOne({ QR_ID: Number(id) });
       
       if (existingScan && existingScan.Status === "Claimed") {
-          return res.status(200).json({ status: "used" }); // Customer ko sidha "Already Claimed" dikhega!
+          // 🔥 FIX: Sirf 'used' bhejne se naya device toot jaata tha.
+          // Ab hum puri dukaan ki context bhi bhejte hain taaki UI sahi dikhe.
+          const usedShopData = await db.collection('Shop_Batches').findOne({
+              Start_ID: { $lte: Number(id) },
+              End_ID:   { $gte: Number(id) }
+          });
+
+          let usedSponsors = [];
+          if (usedShopData) {
+              const usedSponsorsList = await db.collection('Sponsors').find({ Status: "Active" }).toArray();
+              usedSponsors = usedSponsorsList.map(s => ({
+                  name:        s.Sponsor_Name,
+                  imageUrl:    s.Banner_Image_URL,
+                  redirectUrl: s.Redirect_Link
+              }));
+          }
+
+          let usedSocialLinks = [];
+          if (usedShopData) {
+              const usedPlatforms = [
+                  { keyName: "Whatsapp Group",    displayName: "WhatsApp"  },
+                  { keyName: "Whatsapp_Group",    displayName: "WhatsApp"  },
+                  { keyName: "Whatsapp",          displayName: "WhatsApp"  },
+                  { keyName: "Instagram",         displayName: "Instagram" },
+                  { keyName: "Telegram Channel",  displayName: "Telegram"  },
+                  { keyName: "Telegram_Channel",  displayName: "Telegram"  },
+                  { keyName: "Facebook",          displayName: "Facebook"  },
+                  { keyName: "Youtube",           displayName: "YouTube"   },
+                  { keyName: "Twitter",           displayName: "Twitter"   },
+                  { keyName: "Linkedin",          displayName: "LinkedIn"  }
+              ];
+              const usedAdded = [];
+              usedPlatforms.forEach(platform => {
+                  if (
+                      usedShopData[platform.keyName] &&
+                      usedShopData[platform.keyName] !== "" &&
+                      usedShopData[platform.keyName] !== "No field" &&
+                      !usedAdded.includes(platform.displayName)
+                  ) {
+                      usedSocialLinks.push({ name: platform.displayName, url: usedShopData[platform.keyName] });
+                      usedAdded.push(platform.displayName);
+                  }
+              });
+          }
+
+          return res.status(200).json({
+              status:       "used",
+              prize:        existingScan.Prize || existingScan.prize || "Premium Reward",
+              name:         existingScan.Name  || existingScan.name  || "",
+              sponsors:     usedSponsors,
+              social_links: usedSocialLinks,
+              review_url:   usedShopData
+                                ? (usedShopData["Google Review Link"] || usedShopData.Google_Review_Link || usedShopData.Review_Link || "")
+                                : "",
+              qr_id:        Number(id)
+          });
       }
-
-//   if (existingScan && existingScan.Status === "Claimed") {
-        
-//     const shopData = await db.collection('Shop_Batches').findOne({
-//         Start_ID: { $lte: Number(id) },
-//         End_ID: { $gte: Number(id) }
-//     });
-
-//     return res.status(200).json({ 
-//         status: "used",
-//         prize: existingScan.Prize || existingScan.prize || "Premium Reward",
-//         name: existingScan.Name || existingScan.name || "",
-//         sponsors: shopData ? (shopData.sponsors || shopData.Sponsors || []) : [],
-//         social_links: shopData ? (shopData.social_links || shopData.Social_Links || []) : []
-//     }); 
-// }
 
       let isPending = false;
       let oldPrize = "";

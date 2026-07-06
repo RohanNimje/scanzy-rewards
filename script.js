@@ -69,17 +69,17 @@
 
     // Agar Hashid (naya QR) hai, toh 'code' bhejo
     if (code) {
-        q += '&code=' + encodeURIComponent(code);
-    } 
+      q += '&code=' + encodeURIComponent(code);
+    }
     // Agar purana QR hai, toh 'id' aur 'pin' bhejo
     else {
-        q += '&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin);
+      q += '&id=' + encodeURIComponent(shopId) + '&pin=' + encodeURIComponent(pin);
     }
 
     if (isScanzyDemoMode()) q += '&mode=' + DEMO_MODE_PARAM;
     return q;
-}
-  
+  }
+
   function buildVerifyPinQuery(shopId, enteredPin) {
     let q = '/api/manager?action=verifyShopPin&id=' + encodeURIComponent(shopId)
       + '&enteredPin=' + encodeURIComponent(enteredPin);
@@ -107,8 +107,8 @@
   };
 
   // ============== UTIL ==============
-  const $ = (s, r=document) => r.querySelector(s);
-  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const haptic = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
   let swipeFlipEnabled = true;
@@ -144,20 +144,20 @@
     if (phase1ScrollListenerAttached) return;
     window.addEventListener('scroll', updatePhase1ScrollHintForScroll, { passive: true });
     // 🚀 BSS YEH WALA RECTANGLE WAPAS ADD KARNA HAI CLICK KE LIYE
-  const el = document.getElementById('phase1-scroll-hint');
-  if (el) {
-    // 1. Pehle iska pointer event enable karo taaki click pakad sake
-    el.style.pointerEvents = 'auto'; 
-    el.style.cursor = 'pointer';
+    const el = document.getElementById('phase1-scroll-hint');
+    if (el) {
+      // 1. Pehle iska pointer event enable karo taaki click pakad sake
+      el.style.pointerEvents = 'auto';
+      el.style.cursor = 'pointer';
 
-    // 2. Click karne par smoothly niche scroll karo
-    el.addEventListener('click', function() {
-      window.scrollTo({
-        top: document.body.scrollHeight, // S8 aur M31 par stats ko perfect view mein laane ke liye
-        behavior: 'smooth'
+      // 2. Click karne par smoothly niche scroll karo
+      el.addEventListener('click', function () {
+        window.scrollTo({
+          top: document.body.scrollHeight, // S8 aur M31 par stats ko perfect view mein laane ke liye
+          behavior: 'smooth'
+        });
       });
-    });
-  }
+    }
     phase1ScrollListenerAttached = true;
   }
   // ==========================================
@@ -230,7 +230,7 @@
         rating: rating || 0,
         // rating: actionType === 'claim' ? undefined : (rating || 0),
       }),
-    }).then(r => r.json()).catch(() => {});
+    }).then(r => r.json()).catch(() => { });
   }
 
   let sponsorHasViewed = false;
@@ -245,17 +245,17 @@
         sponsorName,
         trackType,
       }),
-    }).catch(() => {});
+    }).catch(() => { });
   }
 
- function showSponsorBanner(sponsorsList) {
+  function showSponsorBanner(sponsorsList) {
     const titleEl = $('#sponsor-title-text');
     const subEl = $('#sponsor-sub-text');
     const visitEl = $('#sponsor-visit-btn');
     const iconSlot = $('#sponsor-icon-slot');
     const expImg = $('#sponsor-expanded-img');
     const container = $('#sponsor-banner-container');
-    
+
     if (!titleEl || !visitEl) return;
     if (!sponsorsList || !sponsorsList.length) return;
 
@@ -281,18 +281,18 @@
       img.className = 'w-full h-full object-cover rounded-xl';
       iconSlot.appendChild(img);
     }
-    
+
     // Set big image naturally
     if (expImg && ad.imageUrl) {
       expImg.src = ad.imageUrl;
     }
-    
+
     if (container) {
       container.onclick = (e) => {
         // Track clikcs if expanded view is visible
         const expView = $('#sponsor-expanded-view');
         if (expView && !expView.classList.contains('hidden')) {
-          if(ad.redirectUrl && ad.redirectUrl !== '#') window.open(ad.redirectUrl, '_blank');
+          if (ad.redirectUrl && ad.redirectUrl !== '#') window.open(ad.redirectUrl, '_blank');
           if (!sponsorHasClicked) {
             trackSponsorEvent(ad.name, 'Clicked');
             sponsorHasClicked = true;
@@ -339,118 +339,118 @@
   }
 
   // ==========================================
-// 🎨 MASTER DOPAMINE TEXT & COLOR CONTROLLER
-// ==========================================
-function setDopamineText(status) {
+  // 🎨 MASTER DOPAMINE TEXT & COLOR CONTROLLER
+  // ==========================================
+  function setDopamineText(status) {
     let targetText = document.querySelector('#congrats-text-outer p');
     if (!targetText) return;
 
     if (status === 'used') {
-        targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-        targetText.style.color = '#16A34A'; // 🟢 Green
-        targetText.style.textShadow = '0 0 12px rgba(22, 163, 74, 0.4)';
-    } 
+      targetText.innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
+      targetText.style.color = '#16A34A'; // 🟢 Green
+      targetText.style.textShadow = '0 0 12px rgba(22, 163, 74, 0.4)';
+    }
     else if (status === 'locked') {
-        targetText.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
-        targetText.style.color = '#2563EB'; // 🔵 Blue
-        targetText.style.textShadow = '0 0 12px rgba(37, 99, 235, 0.4)';
-    } 
+      targetText.innerHTML = 'REWARD SUCCESSFULLY CLAIMED & LOCKED ✓';
+      targetText.style.color = '#2563EB'; // 🔵 Blue
+      targetText.style.textShadow = '0 0 12px rgba(37, 99, 235, 0.4)';
+    }
     else {
-        targetText.innerHTML = '✨ You unlocked a premium reward ✨';
-        targetText.style.color = '#F59E0B'; // 🟡 Gold
-        targetText.style.textShadow = '0 2px 10px rgba(245, 158, 11, 0.5)';
+      targetText.innerHTML = '✨ You unlocked a premium reward ✨';
+      targetText.style.color = '#F59E0B'; // 🟡 Gold
+      targetText.style.textShadow = '0 2px 10px rgba(245, 158, 11, 0.5)';
     }
-}
-  
-// ============== PHASE CONTROL (FIXED FOR BUTTON VISIBILITY) ==============
-function showPhase(n) {
-  state.phase = n;
-  const appRoot = $('#app');
-  if (appRoot) appRoot.dataset.phase = String(n);
-  $$('.phase').forEach(p => p.classList.remove('active'));
-
-  // Phase 1 scroll hint: visible only in Phase 1, never elsewhere.
-  if (n === 1) {
-    ensurePhase1ScrollHintListeners();
-    updatePhase1ScrollHintForScroll();
-  } else {
-    hardHidePhase1ScrollHint();
-  }
-  
-  // Toggling simple hidden classes, NO fixed CSS heights
-  const expView = $('#sponsor-expanded-view');
-  const cmpView = $('#sponsor-compact-view');
-  if(n >= 4) {
-    if(expView) expView.classList.remove('hidden');
-    if(cmpView) cmpView.classList.add('hidden');
-  } else {
-    if(expView) expView.classList.add('hidden');
-    if(cmpView) cmpView.classList.remove('hidden');
   }
 
-  const wheelStage = $('#wheel-stage');
-  if (n === 1) {
-    wheelStage.classList.remove('hidden');
-    wheelStage.classList.add('wheel-blurred');
-    wheelStage.classList.remove('wheel-sharp');
-    $('#phase-1').classList.add('active');
-  } else if (n === 2) {
-    wheelStage.classList.remove('hidden');
-    wheelStage.classList.add('wheel-sharp');
-    wheelStage.classList.remove('wheel-blurred');
-    $('#phase-2').classList.add('active');
-  } else if (n === 3) {
-    wheelStage.classList.remove('hidden');
-    wheelStage.classList.add('wheel-blurred');
-    wheelStage.classList.remove('wheel-sharp');
-    $('#phase-3').classList.add('active');
-  } else if (n >= 4) {
-    wheelStage.classList.add('hidden');
-    $('#ticket-section').classList.add('active');
-    
-    // Enforce Congratulations Text Visibility Always
-    const congratsOuter = document.getElementById('congrats-text-outer');
-    if (congratsOuter) {
-      congratsOuter.classList.remove('hidden');
-      congratsOuter.style.display = 'block'; 
+  // ============== PHASE CONTROL (FIXED FOR BUTTON VISIBILITY) ==============
+  function showPhase(n) {
+    state.phase = n;
+    const appRoot = $('#app');
+    if (appRoot) appRoot.dataset.phase = String(n);
+    $$('.phase').forEach(p => p.classList.remove('active'));
+
+    // Phase 1 scroll hint: visible only in Phase 1, never elsewhere.
+    if (n === 1) {
+      ensurePhase1ScrollHintListeners();
+      updatePhase1ScrollHintForScroll();
+    } else {
+      hardHidePhase1ScrollHint();
     }
 
-    // Exact matching tags according to line 156 (h2) and line 157 (p)
-    const cTitle = document.querySelector('#congrats-text-outer h2');
-    const cSub = document.querySelector('#congrats-text-outer p');
-    
-  // Review ke baad normal initial Phase 4 text hamesha dikhao. 
-    // Final lock text PIN dalne ke baad 'completeUnlockFlow' se aayega.
-    if (cTitle) cTitle.textContent = "Congratulations!";
-    
-    if (cSub) {
-                let tempStatus = localStorage.getItem('scanzy_status_' + (currentQrId || ''));
-                let tempLocked = localStorage.getItem('card_locked_' + (currentQrId || '')) === 'true';
-
-               if (tempStatus === 'used') {
-                  setDopamineText('used');
-              } 
-              else if (tempLocked) {
-                  setDopamineText('locked');
-              } 
-              else {
-                  setDopamineText('fresh');
-              }
-    
-  }
-
-  const dock = $('#socials-dock');
-  if (n >= 4) {
-    if (dock.classList.contains('hidden')) {
-      dock.classList.remove('hidden');
-      dock.classList.add('slide-up');
+    // Toggling simple hidden classes, NO fixed CSS heights
+    const expView = $('#sponsor-expanded-view');
+    const cmpView = $('#sponsor-compact-view');
+    if (n >= 4) {
+      if (expView) expView.classList.remove('hidden');
+      if (cmpView) cmpView.classList.add('hidden');
+    } else {
+      if (expView) expView.classList.add('hidden');
+      if (cmpView) cmpView.classList.remove('hidden');
     }
-  } else {
-    dock.classList.add('hidden');
-    dock.classList.remove('slide-up');
-  }
-} // END else if (n >= 4) wheel branch
-} // END showPhase
+
+    const wheelStage = $('#wheel-stage');
+    if (n === 1) {
+      wheelStage.classList.remove('hidden');
+      wheelStage.classList.add('wheel-blurred');
+      wheelStage.classList.remove('wheel-sharp');
+      $('#phase-1').classList.add('active');
+    } else if (n === 2) {
+      wheelStage.classList.remove('hidden');
+      wheelStage.classList.add('wheel-sharp');
+      wheelStage.classList.remove('wheel-blurred');
+      $('#phase-2').classList.add('active');
+    } else if (n === 3) {
+      wheelStage.classList.remove('hidden');
+      wheelStage.classList.add('wheel-blurred');
+      wheelStage.classList.remove('wheel-sharp');
+      $('#phase-3').classList.add('active');
+    } else if (n >= 4) {
+      wheelStage.classList.add('hidden');
+      $('#ticket-section').classList.add('active');
+
+      // Enforce Congratulations Text Visibility Always
+      const congratsOuter = document.getElementById('congrats-text-outer');
+      if (congratsOuter) {
+        congratsOuter.classList.remove('hidden');
+        congratsOuter.style.display = 'block';
+      }
+
+      // Exact matching tags according to line 156 (h2) and line 157 (p)
+      const cTitle = document.querySelector('#congrats-text-outer h2');
+      const cSub = document.querySelector('#congrats-text-outer p');
+
+      // Review ke baad normal initial Phase 4 text hamesha dikhao. 
+      // Final lock text PIN dalne ke baad 'completeUnlockFlow' se aayega.
+      if (cTitle) cTitle.textContent = "Congratulations!";
+
+      if (cSub) {
+        let tempStatus = localStorage.getItem('scanzy_status_' + (currentQrId || ''));
+        let tempLocked = localStorage.getItem('card_locked_' + (currentQrId || '')) === 'true';
+
+        if (tempStatus === 'used') {
+          setDopamineText('used');
+        }
+        else if (tempLocked) {
+          setDopamineText('locked');
+        }
+        else {
+          setDopamineText('fresh');
+        }
+
+      }
+
+      const dock = $('#socials-dock');
+      if (n >= 4) {
+        if (dock.classList.contains('hidden')) {
+          dock.classList.remove('hidden');
+          dock.classList.add('slide-up');
+        }
+      } else {
+        dock.classList.add('hidden');
+        dock.classList.remove('slide-up');
+      }
+    } // END else if (n >= 4) wheel branch
+  } // END showPhase
 
 
   // ============== AUDIO (live.js Web Audio: tick / win / click + v0 chords) ==============
@@ -521,7 +521,7 @@ function showPhase(n) {
     return a;
   }
 
-  function tone(freq, dur=0.18, type='sine', gainPeak=0.12, delay=0) {
+  function tone(freq, dur = 0.18, type = 'sine', gainPeak = 0.12, delay = 0) {
     const a = ensureAudio();
     const t0 = a.currentTime + delay;
     const o = a.createOscillator();
@@ -552,62 +552,63 @@ function showPhase(n) {
     }, 280);
   }
 
+
   // 🔊 100% Realistic Human Feel Card Shatter Sound Engine (No Oscillators!)
   function playGlassBreakSound() {
     try {
-        // 🚀 PREMIUM HAPTIC: Haath mein asali jhatka lagne ke liye refined pattern
-        if (navigator.vibrate) {
-            navigator.vibrate([40, 30, 50, 40, 100]); 
-        }
+      // 🚀 PREMIUM HAPTIC: Haath mein asali jhatka lagne ke liye refined pattern
+      if (navigator.vibrate) {
+        navigator.vibrate([40, 30, 50, 40, 100]);
+      }
 
-        const ctx = ensureAudio();
-        const now = ctx.currentTime;
+      const ctx = ensureAudio();
+      const now = ctx.currentTime;
 
-        // 🧠 GENIUS SOLUTION: Noise Buffer banayenge jo kanch/plastic ki crack aur friction texture dega
-        const bufferSize = ctx.sampleRate * 0.4; // 0.4 seconds ka sound duration
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        
-        // Random values fill karenge taaki organically "noise" bane, mechanical tone nahi
-        for (let i = 0; i < bufferSize; i++) {
-            data[i] = Math.random() * 2 - 1;
-        }
+      // 🧠 GENIUS SOLUTION: Noise Buffer banayenge jo kanch/plastic ki crack aur friction texture dega
+      const bufferSize = ctx.sampleRate * 0.4; // 0.4 seconds ka sound duration
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
 
-        const noiseNode = ctx.createBufferSource();
-        noiseNode.buffer = buffer;
+      // Random values fill karenge taaki organically "noise" bane, mechanical tone nahi
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
 
-        // 🎛️ FILTERS: High-pass filter laga kar sound ko sharp aur crisp banayenge
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'highpass';
-        filter.frequency.setValueAtTime(1200, now); // Sharp snapping pitch
-        filter.frequency.exponentialRampToValueAtTime(300, now + 0.35); // Niche aate waqt friction tone
+      const noiseNode = ctx.createBufferSource();
+      noiseNode.buffer = buffer;
 
-        const gainNode = ctx.createGain();
-        gainNode.gain.setValueAtTime(0.3, now); // Initial loud snapping impact
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.38); // Smooth organic decay
+      // 🎛️ FILTERS: High-pass filter laga kar sound ko sharp aur crisp banayenge
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(1200, now); // Sharp snapping pitch
+      filter.frequency.exponentialRampToValueAtTime(300, now + 0.35); // Niche aate waqt friction tone
 
-        // Sabko aapas mein connect karo
-        noiseNode.connect(filter);
-        filter.connect(gainNode);
-        gainNode.connect(ctx.destination);
+      const gainNode = ctx.createGain();
+      gainNode.gain.setValueAtTime(0.3, now); // Initial loud snapping impact
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.38); // Smooth organic decay
 
-        // 🎵 EK LOW THUD CHORD (Card ke tootne ki gूंज)
-        const osc = ctx.createOscillator();
-        const oscGain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(180, now); // Bhaari impact frequency
-        oscGain.gain.setValueAtTime(0.15, now);
-        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(oscGain).connect(ctx.destination);
+      // Sabko aapas mein connect karo
+      noiseNode.connect(filter);
+      filter.connect(gainNode);
+      gainNode.connect(ctx.destination);
 
-        // Audio Start karo
-        noiseNode.start(now);
-        osc.start(now);
-        noiseNode.stop(now + 0.4);
-        osc.stop(now + 0.4);
+      // 🎵 EK LOW THUD CHORD (Card ke tootne ki gूंज)
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(180, now); // Bhaari impact frequency
+      oscGain.gain.setValueAtTime(0.15, now);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(oscGain).connect(ctx.destination);
 
-    } catch (e) { 
-        console.log("Audio play blocked by browser policy"); 
+      // Audio Start karo
+      noiseNode.start(now);
+      osc.start(now);
+      noiseNode.stop(now + 0.4);
+      osc.stop(now + 0.4);
+
+    } catch (e) {
+      console.log("Audio play blocked by browser policy");
     }
   }
 
@@ -639,12 +640,12 @@ function showPhase(n) {
   // ============== WHEEL (default 6 segments; API can replace via applyLiveOffersToSegments) ==============
   const OFFER_WHEEL_COLORS = ['#0f172a', '#5b21b6', '#065f46', '#3730a3', '#9f1239', '#b45309'];
   let SEGMENTS = [
-    { label: '₹50 OFF',     color: '#0f172a', text: '#ffffff', reward: { title: '₹50 OFF',      sub: 'On purchases above ₹299',     category: 'discount'  } },
-    { label: 'FREE GIFT',   color: '#5b21b6', text: '#ffffff', reward: { title: 'Free Gift',    sub: 'Surprise gift at the counter', category: 'gift'      } },
-    { label: '10% OFF',     color: '#065f46', text: '#ffffff', reward: { title: '10% OFF',      sub: 'On your entire bill today',    category: 'discount'  } },
-    { label: 'ICE CREAM',   color: '#3730a3', text: '#ffffff', reward: { title: 'Free Ice Cream', sub: 'Any single scoop · on us',   category: 'ice-cream' } },
-    { label: '₹100 OFF',    color: '#9f1239', text: '#ffffff', reward: { title: '₹100 OFF',     sub: 'On purchases above ₹499',     category: 'discount'  } },
-    { label: 'FREE COFFEE', color: '#b45309', text: '#ffffff', reward: { title: 'Free Coffee',  sub: 'Any small beverage, on us',   category: 'coffee'    } },
+    { label: '₹50 OFF', color: '#0f172a', text: '#ffffff', reward: { title: '₹50 OFF', sub: 'On purchases above ₹299', category: 'discount' } },
+    { label: 'FREE GIFT', color: '#5b21b6', text: '#ffffff', reward: { title: 'Free Gift', sub: 'Surprise gift at the counter', category: 'gift' } },
+    { label: '10% OFF', color: '#065f46', text: '#ffffff', reward: { title: '10% OFF', sub: 'On your entire bill today', category: 'discount' } },
+    { label: 'ICE CREAM', color: '#3730a3', text: '#ffffff', reward: { title: 'Free Ice Cream', sub: 'Any single scoop · on us', category: 'ice-cream' } },
+    { label: '₹100 OFF', color: '#9f1239', text: '#ffffff', reward: { title: '₹100 OFF', sub: 'On purchases above ₹499', category: 'discount' } },
+    { label: 'FREE COFFEE', color: '#b45309', text: '#ffffff', reward: { title: 'Free Coffee', sub: 'Any small beverage, on us', category: 'coffee' } },
   ];
 
   function guessCategoryFromLabel(text) {
@@ -702,11 +703,11 @@ function showPhase(n) {
 
     // ── Outer chrome bezel (silver gradient) ─────────────────────
     const bezel = wctx.createLinearGradient(0, CY - R - 24, 0, CY + R + 24);
-    bezel.addColorStop(0,   '#f1f5f9');
-    bezel.addColorStop(0.45,'#94a3b8');
+    bezel.addColorStop(0, '#f1f5f9');
+    bezel.addColorStop(0.45, '#94a3b8');
     bezel.addColorStop(0.5, '#64748b');
-    bezel.addColorStop(0.55,'#94a3b8');
-    bezel.addColorStop(1,   '#1e293b');
+    bezel.addColorStop(0.55, '#94a3b8');
+    bezel.addColorStop(1, '#1e293b');
     wctx.beginPath();
     wctx.arc(CX, CY, R + 24, 0, Math.PI * 2);
     wctx.fillStyle = bezel;
@@ -731,9 +732,9 @@ function showPhase(n) {
       wctx.arc(CX, CY, R, a0, a1);
       wctx.closePath();
       const grad = wctx.createRadialGradient(CX, CY, R * 0.18, CX, CY, R);
-      grad.addColorStop(0,   shade(s.color, 26));
+      grad.addColorStop(0, shade(s.color, 26));
       grad.addColorStop(0.55, shade(s.color, 6));
-      grad.addColorStop(1,   shade(s.color, -10));
+      grad.addColorStop(1, shade(s.color, -10));
       wctx.fillStyle = grad;
       wctx.fill();
 
@@ -751,7 +752,7 @@ function showPhase(n) {
 
 
       wctx.save();
-      
+
       // 1. Boundary Clipping: Text ko sirf apne segment ke andar restrict karne ke liye path banaya
       wctx.beginPath();
       wctx.moveTo(CX, CY);
@@ -765,26 +766,26 @@ function showPhase(n) {
       wctx.textAlign = 'right';
       wctx.textBaseline = 'middle';
       wctx.fillStyle = s.text;
-      
+
       // STRICTLY 30px BOLD (No size scaling, no horizontal squeezing!)
       wctx.font = '800 30px Inter';
-      
+
       wctx.shadowColor = 'rgba(0,0,0,0.45)';
       wctx.shadowBlur = 6;
       wctx.shadowOffsetY = 2;
-      
+
       // Exact same text placement and alignment
       wctx.fillText(s.label, R - 38, 0);
-      
+
       wctx.restore();
-      
+
     });
 
     // ── Top vignette (subtle) ────────────────────────────────────
     const gloss = wctx.createLinearGradient(0, CY - R, 0, CY + R);
-    gloss.addColorStop(0,   'rgba(255,255,255,0.14)');
+    gloss.addColorStop(0, 'rgba(255,255,255,0.14)');
     gloss.addColorStop(0.5, 'rgba(255,255,255,0)');
-    gloss.addColorStop(1,   'rgba(0,0,0,0.20)');
+    gloss.addColorStop(1, 'rgba(0,0,0,0.20)');
     wctx.beginPath();
     wctx.arc(CX, CY, R, 0, Math.PI * 2);
     wctx.fillStyle = gloss;
@@ -816,9 +817,9 @@ function showPhase(n) {
     wctx.beginPath();
     wctx.arc(CX, CY, 70, 0, Math.PI * 2);
     const hubBezel = wctx.createLinearGradient(0, CY - 70, 0, CY + 70);
-    hubBezel.addColorStop(0,   '#f8fafc');
+    hubBezel.addColorStop(0, '#f8fafc');
     hubBezel.addColorStop(0.5, '#cbd5e1');
-    hubBezel.addColorStop(1,   '#475569');
+    hubBezel.addColorStop(1, '#475569');
     wctx.fillStyle = hubBezel;
     wctx.fill();
 
@@ -850,11 +851,11 @@ function showPhase(n) {
   }
   function shade(hex, amt) {
     // Shift hex lightness by amt (positive=lighter, negative=darker)
-    const c = hex.replace('#','');
-    const r = clamp255(parseInt(c.substring(0,2),16) + amt);
-    const g = clamp255(parseInt(c.substring(2,4),16) + amt);
-    const b = clamp255(parseInt(c.substring(4,6),16) + amt);
-    return '#' + [r,g,b].map(x => x.toString(16).padStart(2,'0')).join('');
+    const c = hex.replace('#', '');
+    const r = clamp255(parseInt(c.substring(0, 2), 16) + amt);
+    const g = clamp255(parseInt(c.substring(2, 4), 16) + amt);
+    const b = clamp255(parseInt(c.substring(4, 6), 16) + amt);
+    return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
   }
   function clamp255(v) { return Math.max(0, Math.min(255, v)); }
 
@@ -912,65 +913,62 @@ function showPhase(n) {
     requestAnimationFrame(frame);
   }
 
-// ============== TIMER ==============
-function startCountdown(durationMs) {
-  state.timerEnd = Date.now() + durationMs;
-  const el = $('#timer');
-  
-  function tick() {
-    const left = Math.max(0, state.timerEnd - Date.now());
-    const m = Math.floor(left / 60000);
-    const s = Math.floor((left % 60000) / 1000);
-    el.textContent = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-    
-    if (left <= 0) {
-      clearInterval(state.timerInt);
-      el.textContent = 'EXPIRED';
-      el.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-      el.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+  // ============== TIMER ==============
+  function startCountdown(durationMs) {
+    state.timerEnd = Date.now() + durationMs;
+    const el = $('#timer');
 
-      // 🚀 SECURITY FIX: Timer zero hote hi localStorage ko permanently 'used' mark kar do!
-      // Isse refresh karne par timer ZINDAGI mein kabhi dobara shuru nahi hoga.
-      if (currentQrId) {
+    function tick() {
+      const left = Math.max(0, state.timerEnd - Date.now());
+      const m = Math.floor(left / 60000);
+      const s = Math.floor((left % 60000) / 1000);
+      el.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+
+      if (left <= 0) {
+        clearInterval(state.timerInt);
+        el.textContent = 'EXPIRED';
+        el.classList.remove('text-emerald-700', 'bg-emerald-50', 'ring-emerald-200');
+        el.classList.add('text-rose-600', 'bg-rose-50', 'ring-rose-200');
+
+        // 🚀 SECURITY FIX: Timer zero hote hi localStorage ko permanently 'used' mark kar do!
+        // Isse refresh karne par timer ZINDAGI mein kabhi dobara shuru nahi hoga.
+        if (currentQrId) {
           localStorage.setItem('scanzy_status_' + currentQrId, 'used');
-      }
+        }
 
-      // 🚀 TRIGGER 1: TIMER EXPIRED SHATTER
-      const flipperCard = $('#flipper'); 
-      if (flipperCard && !flipperCard.classList.contains('broken-card-effect')) {
+        // 🚀 TRIGGER 1: TIMER EXPIRED SHATTER
+        const flipperCard = $('#flipper');
+        if (flipperCard && !flipperCard.classList.contains('broken-card-effect')) {
           flipperCard.classList.add('broken-card-effect');
-          haptic([50, 100, 250, 50, 300]); 
+          haptic([50, 100, 250, 50, 300]);
           playGlassBreakSound();
           setDopamineText('used');
-          // if (document.querySelector('#congrats-text-outer p')) {
-          //   document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-          // }
 
           // Badge card ke parent/section mein lagao taaki laal chamke
           const ticketSection = $('#ticket-section');
           if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
-              const badge = document.createElement('div');
-              badge.className = 'red-exclamation-badge';
-              badge.innerHTML = '!';
-              // ticketSection.appendChild(badge);
-              flipperCard.parentElement.style.position = 'relative';
-              flipperCard.parentElement.appendChild(badge);
+            const badge = document.createElement('div');
+            badge.className = 'red-exclamation-badge';
+            badge.innerHTML = '!';
+            // ticketSection.appendChild(badge);
+            flipperCard.parentElement.style.position = 'relative';
+            flipperCard.parentElement.appendChild(badge);
           }
+        }
       }
     }
+
+    tick();
+    clearInterval(state.timerInt);
+    state.timerInt = setInterval(tick, 1000);
   }
-  
-  tick();
-  clearInterval(state.timerInt);
-  state.timerInt = setInterval(tick, 1000);
-}
 
   // ============== TICKET PARALLAX ==============
   const tilt = $('#tilt');
   function applyTilt(x, y) {
     if (!tilt) return;
     const rx = (-y * 10).toFixed(2);
-    const ry = ( x * 14).toFixed(2);
+    const ry = (x * 14).toFixed(2);
     const tz = '6px';
     tilt.style.transform = `perspective(1100px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${tz})`;
   }
@@ -1053,14 +1051,14 @@ function startCountdown(durationMs) {
    * @param {Array<{type: string, url?: string, label?: string}>} linksArray
    */
 
-window.renderDynamicSocials = function renderDynamicSocials(linksArray) {
+  window.renderDynamicSocials = function renderDynamicSocials(linksArray) {
     const grid = $('#socials-grid');
     if (!grid) return;
     grid.innerHTML = '';
-    
+
     // SMART GRID LOGIC: Sankhya ke hisab se columns badlo
-    grid.className = 'grid gap-2 w-full'; 
-    
+    grid.className = 'grid gap-2 w-full';
+
     if (linksArray.length === 1) {
       grid.classList.add('grid-cols-1');
     } else if (linksArray.length === 2) {
@@ -1077,38 +1075,38 @@ window.renderDynamicSocials = function renderDynamicSocials(linksArray) {
       a.href = link.url || '#';
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
-      
+
       // Button styling
       if (linksArray.length === 1) {
-         a.className = 'social-btn group flex flex-row items-center justify-center gap-3 rounded-xl py-3.5 px-4 shadow-elev w-full';
-         a.innerHTML = `
+        a.className = 'social-btn group flex flex-row items-center justify-center gap-3 rounded-xl py-3.5 px-4 shadow-elev w-full';
+        a.innerHTML = `
           <span class="opacity-95">${conf.icon}</span>
           <span class="text-[14px] font-bold tracking-wide">${link.label || conf.name}</span>
          `;
       } else {
-         // Jab 2 ya 3 links honge, boxes thode bade aur balanced dikhenge
-         a.className = 'social-btn group flex flex-col items-center justify-center gap-1.5 rounded-xl py-3 px-2 shadow-elev w-full';
-         a.innerHTML = `
+        // Jab 2 ya 3 links honge, boxes thode bade aur balanced dikhenge
+        a.className = 'social-btn group flex flex-col items-center justify-center gap-1.5 rounded-xl py-3 px-2 shadow-elev w-full';
+        a.innerHTML = `
           <span class="opacity-95">${conf.icon}</span>
           <span class="text-[11px] font-bold tracking-tight">${link.label || conf.name}</span>
          `;
       }
-      
+
       a.style.background = conf.bg;
       a.style.color = conf.fg;
       grid.appendChild(a);
     });
-};
+  };
 
 
   // ============== DYNAMIC TICKET CATEGORY ENGINE ==============
   // Card gradient (bg/bg2) is RANDOM per ticket render — independent of prize category.
   // CATEGORY_THEMES still supplies accent chips only; dataset.category stays tied to prize for semantics.
   // Left art is ALWAYS the gift box (brand lock).
- // Purana 🎁 markup hata kar ye naya <img> markup daalein
-// script.js mein line 1023 ke paas isey paste karein
-const TICKET_GIFT_BOX_MARKUP =
-  '<img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1777962468/White-gift-box-with-red-bow-premium-vector-PNG_2_irnzqc.png" class="ticket-gift-img" alt="Premium Gift Box">';
+  // Purana 🎁 markup hata kar ye naya <img> markup daalein
+  // script.js mein line 1023 ke paas isey paste karein
+  const TICKET_GIFT_BOX_MARKUP =
+    '<img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1777962468/White-gift-box-with-red-bow-premium-vector-PNG_2_irnzqc.png" class="ticket-gift-img" alt="Premium Gift Box">';
   /** Premium dark gradient endpoints — each ticket render picks one pair at random */
   // const PREMIUM_TICKET_GRADIENTS = [
   //   { bg: '#6d28d9', bg2: '#1e1b4b' },  /* deep violet → midnight blue */
@@ -1122,23 +1120,23 @@ const TICKET_GIFT_BOX_MARKUP =
   const PREMIUM_TICKET_GRADIENTS = [
 
     // 1. Royal Magenta (Deep Pink/Ruby to Charcoal) - Modern aur flashy
-    { bg: '#be123c', bg2: '#4c0519' }, 
-    
+    { bg: '#be123c', bg2: '#4c0519' },
+
     // 3. Midnight Emerald (Rich Green to Forest) - Paisa aur luxury ka feel
-    { bg: '#047857', bg2: '#022c22' }, 
-    
+    { bg: '#047857', bg2: '#022c22' },
+
     // 4. Exclusive Gold (Amber Gold to Dark Chocolate) - VIP/Premium feel
-    { bg: '#b45309', bg2: '#291c0a' }, 
-    
+    { bg: '#b45309', bg2: '#291c0a' },
+
     // 5. Ocean Depth (Bright Cyan/Blue to Deep Navy) - Saaf aur cool
-    { bg: '#0369a1', bg2: '#082f49' }, 
-    
+    { bg: '#0369a1', bg2: '#082f49' },
+
     // 6. Ultra Violet (Pure Purple to Ink Black) - Mystical aur deep
-    { bg: '#69a51a', bg2: '#3883a1' }, 
+    { bg: '#69a51a', bg2: '#3883a1' },
 
     { bg: '#100603', bg2: '#c0b8b4' },
-    
-];
+
+  ];
 
   function pickRandomPremiumGradient() {
     const pool = PREMIUM_TICKET_GRADIENTS;
@@ -1181,8 +1179,8 @@ const TICKET_GIFT_BOX_MARKUP =
   function genCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let s = '';
-    for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random()*chars.length)];
-    return s.slice(0,4) + '-' + s.slice(4);
+    for (let i = 0; i < 8; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s.slice(0, 4) + '-' + s.slice(4);
   }
 
   function applyManagerPayloadToStorage(data) {
@@ -1214,122 +1212,119 @@ const TICKET_GIFT_BOX_MARKUP =
     if (voucherIdEl) voucherIdEl.textContent = 'SZY · ' + String(codeStr).slice(-4);
   }
 
-function tryResumePendingLocal(shopId) {
-  currentQrId = shopId;
-  const prizeTitle = localStorage.getItem('scanzy_prize_' + shopId) || '';
-  state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
-  state.phone = localStorage.getItem('scanzy_phone_' + shopId) || '';
-  state.shopReviewUrl = localStorage.getItem('scanzy_review_url_' + shopId) || '';
-  try {
-    state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]');
-  } catch (err) { state.socialLinks = []; }
-  let sponsors = [];
-  try {
-    sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]');
-  } catch (err2) { sponsors = []; }
-  showSponsorBanner(sponsors);
+  function tryResumePendingLocal(shopId) {
+    currentQrId = shopId;
+    const prizeTitle = localStorage.getItem('scanzy_prize_' + shopId) || '';
+    state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
+    state.phone = localStorage.getItem('scanzy_phone_' + shopId) || '';
+    state.shopReviewUrl = localStorage.getItem('scanzy_review_url_' + shopId) || '';
+    try {
+      state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]');
+    } catch (err) { state.socialLinks = []; }
+    let sponsors = [];
+    try {
+      sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]');
+    } catch (err2) { sponsors = []; }
+    showSponsorBanner(sponsors);
 
-  const reward = rewardFromPrizeTitle(prizeTitle);
-  state.reward = reward;
-  const code = genCode();
-  fillTicketFromReward(reward, code);
+    const reward = rewardFromPrizeTitle(prizeTitle);
+    state.reward = reward;
+    const code = genCode();
+    fillTicketFromReward(reward, code);
 
-  const timerStart = localStorage.getItem('scanzy_timer_start_' + shopId);
-  const lockEl = $('#lock-overlay');
-  
-  if (timerStart) {
-    const elapsed = Math.floor((Date.now() - parseInt(timerStart, 10)) / 1000);
-    const remaining = 300 - elapsed;
-    if (remaining > 0) {
-      if (lockEl) lockEl.remove();
-      $('#timer-row').classList.remove('hidden');
-      $('#timer-row').classList.add('flex', 'fade-in');
-      const footerRow = $('#footer-row');
-      if (footerRow) footerRow.classList.add('hidden');
-      $('#unlocked-info').classList.remove('hidden');
-      $('#open-pin-cta').classList.add('hidden');
-      showPhase(4);
-      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-      startCountdown(remaining * 1000);
-      state.phase = 6;
-      return;
-    } else {
+    const timerStart = localStorage.getItem('scanzy_timer_start_' + shopId);
+    const lockEl = $('#lock-overlay');
 
-      // 🚀 TRIGGER 2B: DOPAMINE HIT (Local Refresh - Timer expired)
-      localStorage.setItem('scanzy_status_' + shopId, 'used');
-      state.reward = { title: localStorage.getItem('scanzy_prize_' + shopId) || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
-      state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
-      
-      applyTicketTheme(state.reward.category || 'discount');
-      $('#reward-title').textContent = state.reward.title;
-      $('#reward-sub').textContent = "OFFER EXPIRED";
-      if ($('#issued-name')) $('#issued-name').textContent = state.name;
-      
-      showPhase(4);
-      renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-      if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
-      // 🚀 FIX: Lock hatao, Original Text aur Red "EXPIRED" Timer wapas laao!
-      const lockEl = $('#lock-overlay');
-      if (lockEl) lockEl.remove();
+    if (timerStart) {
+      const elapsed = Math.floor((Date.now() - parseInt(timerStart, 10)) / 1000);
+      const remaining = 300 - elapsed;
+      if (remaining > 0) {
+        if (lockEl) lockEl.remove();
+        $('#timer-row').classList.remove('hidden');
+        $('#timer-row').classList.add('flex', 'fade-in');
+        const footerRow = $('#footer-row');
+        if (footerRow) footerRow.classList.add('hidden');
+        $('#unlocked-info').classList.remove('hidden');
+        $('#open-pin-cta').classList.add('hidden');
+        showPhase(4);
+        renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+        startCountdown(remaining * 1000);
+        state.phase = 6;
+        return;
+      } else {
+
+        // 🚀 TRIGGER 2B: DOPAMINE HIT (Local Refresh - Timer expired)
+        localStorage.setItem('scanzy_status_' + shopId, 'used');
+        state.reward = { title: localStorage.getItem('scanzy_prize_' + shopId) || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
+        state.name = localStorage.getItem('scanzy_name_' + shopId) || '';
+
+        applyTicketTheme(state.reward.category || 'discount');
+        $('#reward-title').textContent = state.reward.title;
+        $('#reward-sub').textContent = "OFFER EXPIRED";
+        if ($('#issued-name')) $('#issued-name').textContent = state.name;
+
+        showPhase(4);
+        renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
+        if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
+        // 🚀 FIX: Lock hatao, Original Text aur Red "EXPIRED" Timer wapas laao!
+        const lockEl = $('#lock-overlay');
+        if (lockEl) lockEl.remove();
         // setDopamineText('locked');
         setDopamineText('used');
-      
-      const timerRow = $('#timer-row');
-      if (timerRow) {
+
+        const timerRow = $('#timer-row');
+        if (timerRow) {
           timerRow.classList.remove('hidden');
           timerRow.classList.add('flex');
           const timerEl = $('#timer');
           if (timerEl) {
-              timerEl.textContent = 'EXPIRED';
-              timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-              timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
+            timerEl.textContent = 'EXPIRED';
+            timerEl.classList.remove('text-emerald-700', 'bg-emerald-50', 'ring-emerald-200');
+            timerEl.classList.add('text-rose-600', 'bg-rose-50', 'ring-rose-200');
           }
-      }
+        }
 
-      if ($('#unlocked-info')) {
+        if ($('#unlocked-info')) {
           $('#unlocked-info').classList.remove('hidden');
           $('#unlocked-info').classList.add('fade-in');
-      }
+        }
 
-      setTimeout(() => {
-          const flipperCard = $('#flipper'); 
+        setTimeout(() => {
+          const flipperCard = $('#flipper');
           if (flipperCard) {
-              flipperCard.classList.add('broken-card-effect');
-              haptic([50, 100, 250, 50, 300]); 
-              playGlassBreakSound();
-              setDopamineText('used');
-              // if (document.querySelector('#congrats-text-outer p')) {
-              //     document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-              // }
-    
-              if (!document.querySelector('.red-exclamation-badge')) {
-                  const badge = document.createElement('div');
-                  badge.className = 'red-exclamation-badge';
-                  badge.innerHTML = '!';
-                  // ticketSection.appendChild(badge);
-                  flipperCard.parentElement.style.position = 'relative';
-                  flipperCard.parentElement.appendChild(badge);
-              }
+            flipperCard.classList.add('broken-card-effect');
+            haptic([50, 100, 250, 50, 300]);
+            playGlassBreakSound();
+            setDopamineText('used');
+
+            if (!document.querySelector('.red-exclamation-badge')) {
+              const badge = document.createElement('div');
+              badge.className = 'red-exclamation-badge';
+              badge.innerHTML = '!';
+              // ticketSection.appendChild(badge);
+              flipperCard.parentElement.style.position = 'relative';
+              flipperCard.parentElement.appendChild(badge);
+            }
           }
-      }, 500);
-      return;
+        }, 500);
+        return;
+      }
     }
-  } // <-- YEH BRACKET CHHUT GAYA THA!
 
-  // 🚀 OFFLINE RETAIL FIX: User bina timer start kiye dukan par wapas aaya hai
-  localStorage.removeItem('card_locked_' + shopId);
-  swipeFlipEnabled = true;
-  state.phase = 4;
+    // 🚀 OFFLINE RETAIL FIX: User bina timer start kiye dukan par wapas aaya hai
+    localStorage.removeItem('card_locked_' + shopId);
+    swipeFlipEnabled = true;
+    state.phase = 4;
 
-  showPhase(4);
-  renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-  
-  const flipper = $('#flipper');
-  if (flipper) flipper.classList.remove('flipped');
+    showPhase(4);
+    renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
 
-  const cta = $('#open-pin-cta');
-  if (cta) cta.classList.remove('hidden'); 
-}
+    const flipper = $('#flipper');
+    if (flipper) flipper.classList.remove('flipped');
+
+    const cta = $('#open-pin-cta');
+    if (cta) cta.classList.remove('hidden');
+  }
 
   function handleCheckUrlData(data) {
     if (data.status === 'invalid_url') {
@@ -1339,12 +1334,12 @@ function tryResumePendingLocal(shopId) {
     }
     // 👈 YEH 3 LINES ADD KAR (Backend se aayi hui Asli ID set karne ke liye)
     if (data.qr_id) {
-        currentQrId = String(data.qr_id);
+      currentQrId = String(data.qr_id);
       // 🔥 NAYI LINES: Code aur Asli ID ka connection memory mein save karo
-        const urlCode = new URLSearchParams(window.location.search).get('code');
-        if (urlCode) {
-            localStorage.setItem('scanzy_map_' + urlCode, currentQrId);
-        }
+      const urlCode = new URLSearchParams(window.location.search).get('code');
+      if (urlCode) {
+        localStorage.setItem('scanzy_map_' + urlCode, currentQrId);
+      }
     }
 
     // ==========================================
@@ -1384,74 +1379,67 @@ function tryResumePendingLocal(shopId) {
     state.socialLinks = Array.isArray(data.social_links) ? data.social_links : [];
     if (data.offers && data.offers.length) applyLiveOffersToSegments(data.offers);
 
-    // if (data.status === 'used') {
-    //   hideLoader();
-    //   showFatal('Already claimed', 'This coupon has already been redeemed at the counter.', '✅');
-    //   return;
-    // }
-
     // 🚀 TRIGGER 2A: DOPAMINE HIT (Fresh Scan - Server says 'used')
     if (data.status === 'used' || data.status === 'Claimed') {
       localStorage.setItem('scanzy_claimed_' + currentQrId, 'true');
       hideLoader();
-      
+
       state.reward = { title: data.prize || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
       state.name = data.name || '';
-      
+
       applyTicketTheme(state.reward.category || 'discount');
       $('#reward-title').textContent = state.reward.title;
       $('#reward-sub').textContent = "OFFER CLAIMED";
       if ($('#issued-name')) $('#issued-name').textContent = state.name;
-      
+
       showPhase(4);
       renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
       if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
       const lockEl = $('#lock-overlay');
       if (lockEl) lockEl.remove();
-          // setDopamineText('locked');
-          setDopamineText('used');
+
+
+      // setDopamineText('locked');
+      setDopamineText('used');
 
       const timerRow = $('#timer-row');
       if (timerRow) {
-          timerRow.classList.remove('hidden');
-          timerRow.classList.add('flex');
-          const timerEl = $('#timer');
-          if (timerEl) {
-              timerEl.textContent = 'EXPIRED';
-              timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-              timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
-          }
+        timerRow.classList.remove('hidden');
+        timerRow.classList.add('flex');
+        const timerEl = $('#timer');
+        if (timerEl) {
+          timerEl.textContent = 'EXPIRED';
+          timerEl.classList.remove('text-emerald-700', 'bg-emerald-50', 'ring-emerald-200');
+          timerEl.classList.add('text-rose-600', 'bg-rose-50', 'ring-rose-200');
+        }
       }
 
       if ($('#unlocked-info')) {
-          $('#unlocked-info').classList.remove('hidden');
-          $('#unlocked-info').classList.add('fade-in');
+        $('#unlocked-info').classList.remove('hidden');
+        $('#unlocked-info').classList.add('fade-in');
       }
 
       // The Addictive Delay: Wait 500ms then SHATTER!
       setTimeout(() => {
-          const flipperCard = $('#flipper'); 
-          if (flipperCard) {
-              flipperCard.classList.add('broken-card-effect');
-              haptic([50, 100, 250, 50, 300]); 
-              playGlassBreakSound();
-              setDopamineText('used');
-              // if (document.querySelector('#congrats-text-outer p')) {
-              //   document.querySelector('#congrats-text-outer p').innerHTML = 'OFFER VERIFIED & REDEEMED ✓';
-              // }
-            
-              if (!document.querySelector('.red-exclamation-badge')) {
-                  const badge = document.createElement('div');
-                  badge.className = 'red-exclamation-badge';
-                  badge.innerHTML = '!';
-                  // ticketSection.appendChild(badge);
-                  flipperCard.parentElement.style.position = 'relative';
-                  flipperCard.parentElement.appendChild(badge);
-              }
+        const flipperCard = $('#flipper');
+        if (flipperCard) {
+          flipperCard.classList.add('broken-card-effect');
+          haptic([50, 100, 250, 50, 300]);
+          playGlassBreakSound();
+          setDopamineText('used');
+
+          if (!document.querySelector('.red-exclamation-badge')) {
+            const badge = document.createElement('div');
+            badge.className = 'red-exclamation-badge';
+            badge.innerHTML = '!';
+            // ticketSection.appendChild(badge);
+            flipperCard.parentElement.style.position = 'relative';
+            flipperCard.parentElement.appendChild(badge);
           }
-      }, 500); 
+        }
+      }, 500);
       return;
-  }
+    }
 
     if (data.status === 'pending') {
       localStorage.setItem('scanzy_status_' + currentQrId, 'pending');
@@ -1494,7 +1482,7 @@ function tryResumePendingLocal(shopId) {
     playClickSound();
     state.name = name;
     state.phone = phone;
-    
+
     // Fade out form
     const p1 = $('#phase-1');
     p1.classList.add('fade-out');
@@ -1520,7 +1508,7 @@ function tryResumePendingLocal(shopId) {
 
   // Phase 3: Stars
   let chosenRating = 0;
-  const ratingLabels = ['Tap to rate','Could be better','It was okay','Pretty good!','Great experience','Loved it!'];
+  const ratingLabels = ['Tap to rate', 'Could be better', 'It was okay', 'Pretty good!', 'Great experience', 'Loved it!'];
   $$('#stars .star').forEach(btn => {
     btn.addEventListener('mouseenter', () => {
       const v = +btn.dataset.v;
@@ -1544,10 +1532,10 @@ function tryResumePendingLocal(shopId) {
   $('#submit-rating').addEventListener('click', () => {
     if (!state.rating) return;
     haptic([20, 30, 60]);
-    
+
     // Apply category-specific theme + art to the ticket
     applyTicketTheme(state.reward.category || 'discount');
-    
+
     // Populate ticket
     $('#reward-title').textContent = state.reward.title;
     $('#reward-sub').textContent = state.reward.sub;
@@ -1569,21 +1557,21 @@ function tryResumePendingLocal(shopId) {
           qrId: currentQrId,
           rating: state.rating,
         }),
-      }).catch(() => {});
+      }).catch(() => { });
     }
 
     // 2. Ek function banaya jo sirf tab chalega jab tum wapas aaoge
     const finishAndCelebrate = () => {
       // Transition to Phase 4 (Yahan Pop-up band hoga aur Card aayega)
       showPhase(4);
-      
+
       // Bada wala Congratulations Text Phase 4 mein ON karo
       const cTextOuter = document.getElementById('congrats-text-outer');
-      if(cTextOuter) {
-         cTextOuter.classList.remove('hidden');
-         cTextOuter.classList.add('fade-in');
+      if (cTextOuter) {
+        cTextOuter.classList.remove('hidden');
+        cTextOuter.classList.add('fade-in');
       }
-      
+
       // Confetti aur haptic celebration
       setTimeout(() => {
         confettiBurst();
@@ -1597,13 +1585,13 @@ function tryResumePendingLocal(shopId) {
     // 3. Asli Magic: Check karo naya tab kholna hai ya nahi
     if (state.shopReviewUrl && state.rating >= 1) {
       window.open(state.shopReviewUrl, '_blank', 'noopener,noreferrer');
-      
+
       // 🚀 MAGIC: Jab user wapas ScanZy app wale tab par aayega, tabhi yeh function chalega!
       const onReturn = () => {
         finishAndCelebrate();
         window.removeEventListener('focus', onReturn);
       };
-      
+
       // Browser ko bolo ki wapas aane ka wait kare
       window.addEventListener('focus', onReturn);
     } else {
@@ -1611,7 +1599,7 @@ function tryResumePendingLocal(shopId) {
       finishAndCelebrate();
     }
   });
-  
+
 
   // Phase 4 -> 5: Open PIN (flip)
   $('#open-pin-cta').addEventListener('click', () => {
@@ -1686,7 +1674,7 @@ function tryResumePendingLocal(shopId) {
     const openCta = $('#open-pin-cta');
     if (openCta) openCta.classList.add('hidden');
     $('#flipper').classList.remove('flipped');
-    
+
     // 950ms delay: Pehle card ghusega, phir naye animations aayenge
     setTimeout(() => {
       const lock = $('#lock-overlay');
@@ -1702,7 +1690,8 @@ function tryResumePendingLocal(shopId) {
       const cTitle = document.querySelector('#congrats-text-outer h2');
       const cSub = document.querySelector('#congrats-text-outer p');
       if (cTitle) cTitle.textContent = "Congratulations!";
-         setDopamineText('locked');
+
+      setDopamineText('locked');
       // -----------------------------------------------------
 
       startCountdown(5 * 60 * 1000);
@@ -1711,7 +1700,7 @@ function tryResumePendingLocal(shopId) {
       playVIPChord();
       haptic([60, 40, 60, 40, 80, 60, 120]);
       state.phase = 6;
-    }, 950); 
+    }, 950);
   }
 
   $('#verify-pin').addEventListener('click', () => {
@@ -1722,10 +1711,10 @@ function tryResumePendingLocal(shopId) {
     // LOADING ANIMATION LOGIC
     const setVerifying = (isLoading) => {
       if (verifyBtn) {
-          verifyBtn.disabled = isLoading;
-          verifyBtn.innerHTML = isLoading 
-            ? '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-[#1c1917]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Verifying...' 
-            : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify & Unlock';
+        verifyBtn.disabled = isLoading;
+        verifyBtn.innerHTML = isLoading
+          ? '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-[#1c1917]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Verifying...'
+          : '<svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5 9-11" stroke-linecap="round" stroke-linejoin="round"/></svg> Verify & Unlock';
       }
       if (!pinInput) return;
       if (isLoading) {
@@ -1742,9 +1731,9 @@ function tryResumePendingLocal(shopId) {
     };
 
     const v = pinInput.value.trim();
-    
+
     // KEYBOARD BAND KARO
-    if(pinInput) pinInput.blur();
+    if (pinInput) pinInput.blur();
 
     if (!v || v.length < 2) {
       $('#pin-error').textContent = 'PIN required to unlock your reward.';
@@ -1804,31 +1793,31 @@ function tryResumePendingLocal(shopId) {
     wheelEl.style.height = target + 'px';
   }
 
-(function validateUrlAndBootstrap() {
+  (function validateUrlAndBootstrap() {
     let shopId = urlParams.get('id');
     const pin = urlParams.get('pin');
     const code = urlParams.get('code'); // 👈 YEH NAYI LINE ADD KAR
-  
-  // 🔥 NAYI LINE: Refresh par check karo ki is code ki Asli ID hume pata hai ya nahi
+
+    // 🔥 NAYI LINE: Refresh par check karo ki is code ki Asli ID hume pata hai ya nahi
     let savedRealId = code ? localStorage.getItem('scanzy_map_' + code) : null;
 
     if (urlParams.get('rohan_godmode') === 'active') {
-        localStorage.clear();
-        alert('CTO Mode: storage cleared.');
-        window.history.replaceState({}, document.title, window.location.pathname + '?id=' + shopId + '&pin=' + pin);
+      localStorage.clear();
+      alert('CTO Mode: storage cleared.');
+      window.history.replaceState({}, document.title, window.location.pathname + '?id=' + shopId + '&pin=' + pin);
     }
 
     // 👈 YAHAN CONDITION CHANGE KARO (Agar 'code' hai toh error mat do)
     if (!code && (!shopId || !pin || String(shopId).trim() === '')) {
-        hideLoader();
-        showFatal('Invalid link', 'Please scan a valid QR code at the billing counter.');
-        return;
+      hideLoader();
+      showFatal('Invalid link', 'Please scan a valid QR code at the billing counter.');
+      return;
     }
 
     currentQrId = savedRealId || shopId || code; // 👈 YAHAN BHI UPDATE KARO
     securityPin = pin || '';      // 👈 AUR YAHAN BHI
     shopId = currentQrId;
-  
+
 
     // ==========================================
     // 🟢 SCANZY DEMO MODE LOGIC START
@@ -1854,29 +1843,29 @@ function tryResumePendingLocal(shopId) {
     purgeStaleScanzyCache(shopId);
     let localStatus = localStorage.getItem('scanzy_status_' + shopId);
 
-  // ==========================================
+    // ==========================================
     // 🔥 3-STATE PROFESSIONAL TEXT LOGIC (CRASH FIX)
     // ==========================================
     localStatus = localStorage.getItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''));
     let isLocked = localStorage.getItem('card_locked_' + (typeof currentQrId !== 'undefined' ? currentQrId : '')) === 'true';
 
     if (localStatus === 'used') {
-        setDopamineText('used');
-    } 
-    else if (isLocked) {
-        setDopamineText('locked');
-    } 
-    else {
-        setDopamineText('fresh');
+      setDopamineText('used');
     }
-    
-// 🚀 TRIGGER 3: HARD REFRESH DOPAMINE HIT (Live & Demo Both)
+    else if (isLocked) {
+      setDopamineText('locked');
+    }
+    else {
+      setDopamineText('fresh');
+    }
+
+    // 🚀 TRIGGER 3: HARD REFRESH DOPAMINE HIT (Live & Demo Both)
     if (localStatus === 'used') {
       setTimeout(() => {
         hideLoader();
-        
+
         let sponsors = [];
-        try { sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]'); } catch (e) {}
+        try { sponsors = JSON.parse(localStorage.getItem('scanzy_sponsors_' + shopId) || '[]'); } catch (e) { }
         showSponsorBanner(sponsors);
 
         state.reward = { title: localStorage.getItem('scanzy_prize_' + shopId) || 'Premium Reward', sub: 'Redeemed', category: 'discount' };
@@ -1885,60 +1874,60 @@ function tryResumePendingLocal(shopId) {
         $('#reward-title').textContent = state.reward.title;
         $('#reward-sub').textContent = "OFFER CLAIMED";
         if ($('#issued-name')) $('#issued-name').textContent = state.name;
-        
-        try { state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]'); } catch (e) {}
-        
+
+        try { state.socialLinks = JSON.parse(localStorage.getItem('scanzy_socials_' + shopId) || '[]'); } catch (e) { }
+
         showPhase(4);
         renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
-        
+
         const lock = $('#lock-overlay');
         if (lock) lock.remove();
 
         setDopamineText('used');
-        
+
         const timerRow = $('#timer-row');
         if (timerRow) {
-            timerRow.classList.remove('hidden');
-            timerRow.classList.add('flex');
-            const timerEl = $('#timer');
-            if (timerEl) {
-                timerEl.textContent = 'EXPIRED';
-                timerEl.classList.remove('text-emerald-700','bg-emerald-50','ring-emerald-200');
-                timerEl.classList.add('text-rose-600','bg-rose-50','ring-rose-200');
-            }
+          timerRow.classList.remove('hidden');
+          timerRow.classList.add('flex');
+          const timerEl = $('#timer');
+          if (timerEl) {
+            timerEl.textContent = 'EXPIRED';
+            timerEl.classList.remove('text-emerald-700', 'bg-emerald-50', 'ring-emerald-200');
+            timerEl.classList.add('text-rose-600', 'bg-rose-50', 'ring-rose-200');
+          }
         }
 
         if ($('#unlocked-info')) {
-            $('#unlocked-info').classList.remove('hidden');
-            $('#unlocked-info').classList.add('fade-in');
+          $('#unlocked-info').classList.remove('hidden');
+          $('#unlocked-info').classList.add('fade-in');
         }
         if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
 
         // The Magic Shatter After 500ms
         setTimeout(() => {
-            const flipperCard = $('#flipper'); 
-            const ticketSection = $('#ticket-section'); 
-            if (flipperCard) {
-                flipperCard.classList.add('broken-card-effect');
-                haptic([50, 100, 250, 50, 300]); 
-                playGlassBreakSound();
-                localStorage.setItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''), 'used');
-                setDopamineText('used');
-              
-                if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
-                    const badge = document.createElement('div');
-                    badge.className = 'red-exclamation-badge';
-                    badge.innerHTML = '!';
-                    flipperCard.parentElement.style.position = 'relative';
-                    flipperCard.parentElement.appendChild(badge);
-                }
+          const flipperCard = $('#flipper');
+          const ticketSection = $('#ticket-section');
+          if (flipperCard) {
+            flipperCard.classList.add('broken-card-effect');
+            haptic([50, 100, 250, 50, 300]);
+            playGlassBreakSound();
+            localStorage.setItem('scanzy_status_' + (typeof currentQrId !== 'undefined' ? currentQrId : ''), 'used');
+            setDopamineText('used');
+
+            if (ticketSection && !document.querySelector('.red-exclamation-badge')) {
+              const badge = document.createElement('div');
+              badge.className = 'red-exclamation-badge';
+              badge.innerHTML = '!';
+              flipperCard.parentElement.style.position = 'relative';
+              flipperCard.parentElement.appendChild(badge);
             }
+          }
         }, 500);
 
       }, 80);
       return;
     }
-  
+
     if (localStatus === 'pending') {
       setTimeout(() => {
         hideLoader();
