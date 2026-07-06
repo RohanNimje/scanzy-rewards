@@ -1391,7 +1391,13 @@
       $('#reward-title').textContent = state.reward.title;
       $('#reward-sub').textContent = "OFFER CLAIMED";
       if ($('#issued-name')) $('#issued-name').textContent = state.name;
-
+      
+      // 🌟 STEP 2: Shop's Top Header Partner Banner Display
+      if (data.sponsors && data.sponsors.length > 0) {
+        showSponsorBanner(data.sponsors);
+        localStorage.setItem('scanzy_sponsors_' + currentQrId, JSON.stringify(data.sponsors));
+      }
+      
       showPhase(4);
       renderDynamicSocials(linksFromApiSocialData(state.socialLinks));
       if ($('#open-pin-cta')) $('#open-pin-cta').classList.add('hidden');
