@@ -860,7 +860,8 @@
   function clamp255(v) { return Math.max(0, Math.min(255, v)); }
 
   function spin(callback) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
     const seg = (Math.PI * 2) / SEGMENTS.length;
     const idx = pickSpinIndex();
     const winSeg = SEGMENTS[idx];
