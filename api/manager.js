@@ -521,14 +521,14 @@ module.exports = async function handler(req, res) {
                 // return res.status(200).json({ status: 'success', qrId: latestInteraction.QR_ID });
               // ✅ ID ko backend par hi secure hashid mein convert karo
                 const currentQrNumber = Number(latestInteraction.QR_ID);
-                const calculatedPin = (currentQrNumber * 847) + 3921;[cite: 2]
-                
+                const calculatedPin = (currentQrNumber * 847) + 3921;
+            
                 // 🔥 FRESH INSTANCE FOR LOCAL SCOPE CRASH FIX
                 const HashidsRequire = require('hashids/cjs');
-                const instanceHashids = new HashidsRequire("ScanZy_Billion_Dollar_Startup_2026", 8);[cite: 2]
-                
-                const secureHash = instanceHashids.encode(currentQrNumber, calculatedPin);[cite: 2]
-                return res.status(200).json({ status: 'success', qrId: secureHash });[cite: 1]
+                const instanceHashids = new HashidsRequire("ScanZy_Billion_Dollar_Startup_2026", 8);
+            
+                const secureHash = instanceHashids.encode(currentQrNumber, calculatedPin);
+                return res.status(200).json({ status: 'success', qrId: secureHash });  
             } else {
                 // Agar latest 'Claimed' hai, toh purane 'Pending' cards ignore ho jayenge!
                 return res.status(200).json({ status: 'not_found' });
