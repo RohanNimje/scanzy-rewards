@@ -504,16 +504,16 @@ module.exports = async function handler(req, res) {
             // );
 
           // 🔥 FIX: findOne se sort nahi chalta tha, isiliye find().sort().limit(1) lagaya taaki hamesha LATEST entry mile!
-        const latestInteractionList = await db.collection("Scans_Data")
-            .find({
-                $or: [{ Phone: phoneStr }, { Phone: Number(phoneStr) }],
-                QR_ID: { $gte: shopRecord.Start_ID, $lte: shopRecord.End_ID }
-            })
-            .sort({ _id: -1 })
-            .limit(1)
-            .toArray();
-
-        const latestInteraction = latestInteractionList[0] || null;
+            const latestInteractionList = await db.collection("Scans_Data")
+                .find({
+                    $or: [{ Phone: phoneStr }, { Phone: Number(phoneStr) }],
+                    QR_ID: { $gte: shopRecord.Start_ID, $lte: shopRecord.End_ID }
+                })
+                .sort({ _id: -1 })
+                .limit(1)
+                .toArray();
+    
+            const latestInteraction = latestInteractionList[0] || null;
 
             // 🛡️ STEP 3: Agar aakhiri entry 'Pending' hai, tabhi darwaza khulega
             if (latestInteraction && latestInteraction.Status.toLowerCase() === 'pending') {
