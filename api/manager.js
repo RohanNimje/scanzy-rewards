@@ -520,7 +520,7 @@ module.exports = async function handler(req, res) {
                 await db.collection("Rate_Limits").deleteOne({ Phone: phoneStr });
                 // return res.status(200).json({ status: 'success', qrId: latestInteraction.QR_ID });
               // ✅ ID ko backend par hi secure hashid mein convert karo
-                const secureHash = hashids.encode(latestInteraction.QR_ID);
+                const secureHash = hashids.encode(Number(latestInteraction.QR_ID));
                 return res.status(200).json({ status: 'success', qrId: secureHash });
             } else {
                 // Agar latest 'Claimed' hai, toh purane 'Pending' cards ignore ho jayenge!
