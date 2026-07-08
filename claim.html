@@ -879,8 +879,10 @@
                 if (data.status === 'success' && data.qrId) {
                     SFX.success();
                     setTimeout(function() {
-                        var pin = (Number(data.qrId) * 847) + 3921; 
-                        window.location.href = APP_URL + '?id=' + data.qrId + '&pin=' + pin;
+                        // var pin = (Number(data.qrId) * 847) + 3921; 
+                        // window.location.href = APP_URL + '?id=' + data.qrId + '&pin=' + pin;
+                        // ✅ NAYA BULLETPROOF HASHID REDIRECTION:
+                        window.location.href = APP_URL + '?code=' + data.qrId;
                     }, 650);
                 } else if (data.message && data.message.includes('Wait')) {
                     SFX.error();
