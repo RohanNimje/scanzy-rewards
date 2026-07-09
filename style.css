@@ -17,6 +17,13 @@ body {
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.01em;
   color: var(--ink);
+  /* 📱 DESKTOP SITE FIX (Future Safe & Scalable) */
+  width: 100%;
+  max-width: 480px !important; /* Desktop par app ko mobile-size frame mein lock karega */
+  margin: 0 auto !important;   /* Desktop par page ko perfect center karega */
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
 }
 .font-serif-display { font-family: 'Instrument Serif', serif; letter-spacing: -0.02em; }
 
