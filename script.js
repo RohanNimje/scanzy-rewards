@@ -1108,7 +1108,7 @@
   // Purana 🎁 markup hata kar ye naya <img> markup daalein
   // script.js mein line 1023 ke paas isey paste karein
   const TICKET_GIFT_BOX_MARKUP =
-    '<img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1777962468/White-gift-box-with-red-bow-premium-vector-PNG_2_irnzqc.png" class="ticket-gift-img" alt="Premium Gift Box">';
+    '<img src="https://res.cloudinary.com/doyiqcna9/image/upload/v1783670814/White-gift-box-with-red-bow-premium-vector-PNG_2_d8vtov.png" class="ticket-gift-img" alt="Premium Gift Box">';
   /** Premium dark gradient endpoints — each ticket render picks one pair at random */
   // const PREMIUM_TICKET_GRADIENTS = [
   //   { bg: '#6d28d9', bg2: '#1e1b4b' },  /* deep violet → midnight blue */
