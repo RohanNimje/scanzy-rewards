@@ -21,7 +21,7 @@
 
   const SCANZY_DEMO_SPONSOR = {
     name: 'LinkedIn Profile',
-    imageUrl: 'https://res.cloudinary.com/doyiqcna9/image/upload/v1779251646/linkedinbanner_lnmpgg.png',
+    imageUrl: 'https://res.cloudinary.com/doyiqcna9/image/upload/v1783670060/linkedinbanner_sfxt0t.png',
     redirectUrl: 'https://www.linkedin.com/in/rohannimje',
   };
 
